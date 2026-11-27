@@ -7,10 +7,13 @@
         ".": "./src/index.ts"
     },
     "scripts": {
+        "dev": "bun --watch src/index.ts",
+        "start": "bun run src/index.ts",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "@aurora/database": "workspace:*",
-        "@aurora/env": "workspace:*"
+        "@aurora/env": "workspace:*",
+        "hono": "^4.13.23"
     }
 }

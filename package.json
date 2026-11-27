@@ -7,12 +7,17 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "bun --filter './apps/*' dev",
+    "dev:web": "bun --filter @aurora/frontend dev",
+    "dev:backend": "bun --filter @aurora/backend dev",
+    "build": "bun --filter @aurora/frontend build",
+    "start:web": "bun --filter @aurora/frontend start",
+    "start:backend": "bun --filter @aurora/backend start",
+    "lint": "bun --filter @aurora/frontend lint",
     "typecheck": "bun --filter '*' typecheck"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "typescript": "^7.0.2"
-  },
-  "module": "index.ts",
-  "type": "module"
+  }
 }
