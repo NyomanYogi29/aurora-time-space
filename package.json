@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "bun --filter './apps/*' dev",
     "dev:web": "bun --filter @aurora/frontend dev",
+    "dev:ui-prototype": "bun --filter @aurora/ui-prototype dev",
     "dev:backend": "bun --filter @aurora/backend dev",
     "build": "bun --filter @aurora/frontend build",
     "start:web": "bun --filter @aurora/frontend start",

@@ -7,14 +7,6 @@ const port = Number(getEnvOrDefault("PORT", "3001"));
 const corsOrigin = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000");
 
 const app = new Hono()
-  .use("*", logger())
-  .use(
-    "*",
-    cors({
-      origin: corsOrigin,
-      credentials: true,
-    }),
-  )
   .get("/", (c) => {
     return c.json({
       status: "ok",
@@ -28,6 +20,16 @@ const app = new Hono()
       timestamp: new Date().toISOString(),
     });
   });
+
+app.use("*", logger());
+
+app.use(
+  "*",
+  cors({
+    origin: corsOrigin,
+    credentials: true,
+  }),
+);
 
 export { app };
 export type AppType = typeof app;
