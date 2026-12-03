@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -12,22 +12,26 @@ const VALID_CATEGORIES: SpaceCategory[] = [
   'MUSIC_STUDIO',
 ];
 
+function resolveCategory(param: SpaceCategory | null): 'ALL' | SpaceCategory {
+  return param && VALID_CATEGORIES.includes(param) ? param : 'ALL';
+}
+
 function SpacesCatalogContent() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category') as SpaceCategory | null;
 
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<'ALL' | SpaceCategory>('ALL');
+  const [prevCategoryParam, setPrevCategoryParam] = useState(categoryParam);
+  const [category, setCategory] = useState<'ALL' | SpaceCategory>(() =>
+    resolveCategory(categoryParam),
+  );
   const [city, setCity] = useState('ALL');
   const [maxBudget, setMaxBudget] = useState<number>(500000);
 
-  useEffect(() => {
-    if (categoryParam && VALID_CATEGORIES.includes(categoryParam)) {
-      setCategory(categoryParam);
-    } else {
-      setCategory('ALL');
-    }
-  }, [categoryParam]);
+  if (categoryParam !== prevCategoryParam) {
+    setPrevCategoryParam(categoryParam);
+    setCategory(resolveCategory(categoryParam));
+  }
 
   const resetFilters = () => {
     setSearch('');
