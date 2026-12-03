@@ -2,11 +2,27 @@ import { env, getEnvOrDefault } from "@aurora/env";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { auth } from "./lib/auth";
 
 const port = Number(getEnvOrDefault("PORT", "3001"));
 const corsOrigin = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000");
 
-const app = new Hono()
+const baseApp = new Hono();
+
+baseApp.use("*", logger());
+baseApp.use(
+  "*",
+  cors({
+    origin: corsOrigin,
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["POST", "GET", "OPTIONS"],
+    credentials: true,
+  }),
+);
+
+baseApp.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+const app = baseApp
   .get("/", (c) => {
     return c.json({
       status: "ok",
@@ -20,16 +36,6 @@ const app = new Hono()
       timestamp: new Date().toISOString(),
     });
   });
-
-app.use("*", logger());
-
-app.use(
-  "*",
-  cors({
-    origin: corsOrigin,
-    credentials: true,
-  }),
-);
 
 export { app };
 export type AppType = typeof app;

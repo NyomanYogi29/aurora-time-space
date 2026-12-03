@@ -1,6 +1,6 @@
 import axios, { type AxiosError, type AxiosRequestConfig } from "axios";
 import { clientEnv } from "@aurora/env/client";
-import type { ApiSuccessResponse } from "@/types/api";
+import type { ApiSuccessResponse } from "@aurora/types";
 
 export const apiClient = axios.create({
   baseURL: clientEnv.NEXT_PUBLIC_API_URL,
