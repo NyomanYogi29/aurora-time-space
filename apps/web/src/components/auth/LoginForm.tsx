@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@aurora/ui/components/ui/button";
 import { cn } from "@aurora/ui/lib/utils";
 import { GoogleIcon } from "./google-icon";
+import { PasswordInput } from "./password-input";
 
 export interface LoginFormProps {
   onSubmit?: (values: {
@@ -41,7 +42,7 @@ export function LoginForm({
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background px-4 py-12">
+    <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-background px-4 py-8">
       <div
         className={cn(
           "w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8",
@@ -93,15 +94,13 @@ export function LoginForm({
                 Lupa password anda?
               </Link>
             </div>
-            <input
+            <PasswordInput
               id="login-password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-10 w-full rounded-full border border-transparent bg-muted px-4 text-sm text-foreground placeholder:text-muted-foreground transition-colors outline-none focus:border-ring focus:bg-card focus:ring-3 focus:ring-ring/20"
             />
           </div>
 
