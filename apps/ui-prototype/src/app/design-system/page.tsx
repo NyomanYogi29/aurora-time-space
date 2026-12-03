@@ -9,7 +9,8 @@ export default function DesignSystemPage() {
           Sistem Desain &amp; Token Semantik Aurora Time Space
         </h1>
         <p className="text-sm text-(--text-secondary) mt-1 max-w-prose">
-          Standar palet netral 90-10, skala spasi 8px, radius tajam 6px–8px, dan kontras tipografi untuk seluruh komponen antarmuka.
+          Standar palet netral 90-10, skala spasi 8px, radius tajam 6px–8px, dan
+          kontras tipografi untuk seluruh komponen antarmuka.
         </p>
       </div>
 
@@ -21,18 +22,26 @@ export default function DesignSystemPage() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <div className="p-4 rounded-lg border border-(--border-subtle) bg-(--bg-canvas)">
             <div className="font-mono-tabular font-semibold">--bg-canvas</div>
-            <div className="text-(--text-muted) mt-1">#FAFAFA • Base Halaman</div>
+            <div className="text-(--text-muted) mt-1">
+              #FAFAFA • Base Halaman
+            </div>
           </div>
           <div className="p-4 rounded-lg border border-(--border-subtle) bg-(--bg-surface)">
             <div className="font-mono-tabular font-semibold">--bg-surface</div>
-            <div className="text-(--text-muted) mt-1">#FFFFFF • Surface Card</div>
+            <div className="text-(--text-muted) mt-1">
+              #FFFFFF • Surface Card
+            </div>
           </div>
           <div className="p-4 rounded-lg border border-(--border-subtle) bg-(--text-primary) text-white">
-            <div className="font-mono-tabular font-semibold">--text-primary</div>
+            <div className="font-mono-tabular font-semibold">
+              --text-primary
+            </div>
             <div className="text-zinc-300 mt-1">#18181B • Teks Utama</div>
           </div>
           <div className="p-4 rounded-lg bg-(--accent-primary) text-(--accent-contrast)">
-            <div className="font-mono-tabular font-semibold">--accent-primary</div>
+            <div className="font-mono-tabular font-semibold">
+              --accent-primary
+            </div>
             <div className="text-white/90 mt-1">#F28B66 • Primary CTA</div>
           </div>
         </div>
@@ -45,7 +54,9 @@ export default function DesignSystemPage() {
         </h2>
         <div className="p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-4">
           <div>
-            <span className="text-xs text-(--text-muted)">Heading H1 (Bold, -0.02em)</span>
+            <span className="text-xs text-(--text-muted)">
+              Heading H1 (Bold, -0.02em)
+            </span>
             <div className="text-2xl font-bold tracking-[-0.02em]">
               Pesan Meeting Room &amp; Studio Musik dalam 2 Menit
             </div>

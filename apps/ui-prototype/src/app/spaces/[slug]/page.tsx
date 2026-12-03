@@ -1,10 +1,10 @@
-import { Suspense } from 'react';
-import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { CATEGORY_LABELS, MOCK_SPACES } from '@/data/mockData';
-import SlotBookingWidget from './SlotBookingWidget';
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CATEGORY_LABELS, MOCK_SPACES } from "@/data/mockData";
+import SlotBookingWidget from "./SlotBookingWidget";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,11 +19,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const space = MOCK_SPACES.find((s) => s.slug === slug);
-  if (!space) return { title: 'Ruangan Tidak Ditemukan — Aurora Time Space' };
+  if (!space) return { title: "Ruangan Tidak Ditemukan — Aurora Time Space" };
 
   return {
     title: `${space.name} (${CATEGORY_LABELS[space.category]}) — Aurora Time Space`,
-    description: `${space.description} Tarif Rp ${space.pricePerHour.toLocaleString('id-ID')}/jam di ${space.city}.`,
+    description: `${space.description} Tarif Rp ${space.pricePerHour.toLocaleString("id-ID")}/jam di ${space.city}.`,
   };
 }
 
@@ -33,17 +33,17 @@ async function SpaceDetailContent({ params }: Props) {
   if (!space) notFound();
 
   const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
     name: `${space.name} — ${space.venueName}`,
     description: space.description,
     address: {
-      '@type': 'PostalAddress',
+      "@type": "PostalAddress",
       streetAddress: space.address,
       addressLocality: space.city,
-      addressCountry: 'ID',
+      addressCountry: "ID",
     },
-    priceRange: `Rp ${space.pricePerHour.toLocaleString('id-ID')} / jam`,
+    priceRange: `Rp ${space.pricePerHour.toLocaleString("id-ID")} / jam`,
   };
 
   return (
@@ -56,11 +56,17 @@ async function SpaceDetailContent({ params }: Props) {
       {/* Breadcrumb & Header */}
       <div className="space-y-4 pb-6 border-b border-(--border-subtle)">
         <nav className="flex items-center gap-2 text-xs text-(--text-muted)">
-          <Link href="/" className="hover:text-(--text-primary)">Beranda</Link>
+          <Link href="/" className="hover:text-(--text-primary)">
+            Beranda
+          </Link>
           <span>/</span>
-          <Link href="/spaces" className="hover:text-(--text-primary)">Katalog Ruang</Link>
+          <Link href="/spaces" className="hover:text-(--text-primary)">
+            Katalog Ruang
+          </Link>
           <span>/</span>
-          <span className="text-(--text-primary) font-medium line-clamp-1">{space.name}</span>
+          <span className="text-(--text-primary) font-medium line-clamp-1">
+            {space.name}
+          </span>
         </nav>
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -84,8 +90,11 @@ async function SpaceDetailContent({ params }: Props) {
           <div className="md:text-right font-mono-tabular">
             <div className="text-xs text-(--text-muted)">Tarif Sewa</div>
             <div className="text-2xl font-bold text-(--text-primary)">
-              Rp {space.pricePerHour.toLocaleString('id-ID')}
-              <span className="text-xs font-normal text-(--text-muted)"> / jam</span>
+              Rp {space.pricePerHour.toLocaleString("id-ID")}
+              <span className="text-xs font-normal text-(--text-muted)">
+                {" "}
+                / jam
+              </span>
             </div>
           </div>
         </div>

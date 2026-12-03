@@ -1,9 +1,9 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { CATEGORY_LABELS, MOCK_SPACES } from '@/data/mockData';
+import Image from "next/image";
+import Link from "next/link";
+import { CATEGORY_LABELS, MOCK_SPACES } from "@/data/mockData";
 
 export default function LandingPage() {
-  const approvedSpaces = MOCK_SPACES.filter((s) => s.status === 'APPROVED');
+  const approvedSpaces = MOCK_SPACES.filter((s) => s.status === "APPROVED");
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-12 space-y-16">
@@ -15,10 +15,13 @@ export default function LandingPage() {
               Denpasar &amp; Badung • Booking Per Jam
             </span>
             <h1 className="text-2xl md:text-4xl font-bold tracking-[-0.02em] leading-tight text-(--text-primary)">
-              Pesan Meeting Room, Coworking Space, dan Studio Musik dalam 2 Menit.
+              Pesan Meeting Room, Coworking Space, dan Studio Musik dalam 2
+              Menit.
             </h1>
             <p className="text-[15px] leading-relaxed text-(--text-secondary) max-w-prose">
-              Bandingkan tarif per jam, periksa spesifikasi peralatan, kunci slot jadwal selama 15 menit agar tidak bentrok, dan terima E-Ticket otomatis di dashboard maupun WhatsApp.
+              Bandingkan tarif per jam, periksa spesifikasi peralatan, kunci
+              slot jadwal selama 15 menit agar tidak bentrok, dan terima
+              E-Ticket otomatis di dashboard maupun WhatsApp.
             </p>
           </div>
 
@@ -56,29 +59,30 @@ export default function LandingPage() {
             Kategori Ruangan
           </h2>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Pilih tipe ruangan sesuai kebutuhan kerja, rapat tim, atau latihan musik Anda.
+            Pilih tipe ruangan sesuai kebutuhan kerja, rapat tim, atau latihan
+            musik Anda.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
             {
-              cat: 'MEETING_ROOM',
-              title: 'Meeting Room',
-              desc: 'Ruang rapat tertutup dengan layar presentasi 4K, papan tulis kaca, dan koneksi HDMI.',
-              price: 'Rp 110.000',
+              cat: "MEETING_ROOM",
+              title: "Meeting Room",
+              desc: "Ruang rapat tertutup dengan layar presentasi 4K, papan tulis kaca, dan koneksi HDMI.",
+              price: "Rp 110.000",
             },
             {
-              cat: 'COWORKING_SPACE',
-              title: 'Coworking Space',
-              desc: 'Meja kerja ergonomis dengan Wi-Fi fiber simetris, stopkontak di tiap meja, dan ruang tenang.',
-              price: 'Rp 65.000',
+              cat: "COWORKING_SPACE",
+              title: "Coworking Space",
+              desc: "Meja kerja ergonomis dengan Wi-Fi fiber simetris, stopkontak di tiap meja, dan ruang tenang.",
+              price: "Rp 65.000",
             },
             {
-              cat: 'MUSIC_STUDIO',
-              title: 'Music Studio',
-              desc: 'Ruang akustik kedap suara lengkap dengan set drum, ampli gitar/bass, dan mixer audio.',
-              price: 'Rp 95.000',
+              cat: "MUSIC_STUDIO",
+              title: "Music Studio",
+              desc: "Ruang akustik kedap suara lengkap dengan set drum, ampli gitar/bass, dan mixer audio.",
+              price: "Rp 95.000",
             },
           ].map((item) => (
             <Link
@@ -87,7 +91,9 @@ export default function LandingPage() {
               className="group p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) transition flex flex-col justify-between"
             >
               <div>
-                <h3 className="text-base font-semibold text-(--text-primary)">{item.title}</h3>
+                <h3 className="text-base font-semibold text-(--text-primary)">
+                  {item.title}
+                </h3>
                 <p className="text-sm text-(--text-secondary) mt-2 leading-relaxed max-w-prose">
                   {item.desc}
                 </p>
@@ -113,7 +119,8 @@ export default function LandingPage() {
               Ruangan Siap Dipesan
             </h2>
             <p className="text-[13px] text-(--text-muted) mt-1">
-              Seluruh listing telah melalui verifikasi kelayakan fasilitas oleh admin platform.
+              Seluruh listing telah melalui verifikasi kelayakan fasilitas oleh
+              admin platform.
             </p>
           </div>
           <Link
@@ -144,7 +151,9 @@ export default function LandingPage() {
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-(--text-muted)">
                     <span>{CATEGORY_LABELS[space.category]}</span>
-                    <span className="font-mono-tabular">Maks. {space.capacity} org</span>
+                    <span className="font-mono-tabular">
+                      Maks. {space.capacity} org
+                    </span>
                   </div>
                   <h3 className="text-base font-semibold text-(--text-primary) mt-1 line-clamp-1">
                     {space.name}
@@ -157,7 +166,7 @@ export default function LandingPage() {
                 <div className="mt-5 pt-4 border-t border-(--border-subtle) flex items-center justify-between">
                   <div className="font-mono-tabular">
                     <span className="text-sm font-bold text-(--text-primary)">
-                      Rp {space.pricePerHour.toLocaleString('id-ID')}
+                      Rp {space.pricePerHour.toLocaleString("id-ID")}
                     </span>
                     <span className="text-xs text-(--text-muted)">/jam</span>
                   </div>

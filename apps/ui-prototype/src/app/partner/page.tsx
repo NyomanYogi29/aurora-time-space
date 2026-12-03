@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 import {
   CATEGORY_LABELS,
   MOCK_SPACES,
   type SpaceCategory,
   type SpaceStatus,
-} from '@/data/mockData';
+} from "@/data/mockData";
 
 interface PartnerSpace {
   id: string;
@@ -20,16 +20,18 @@ interface PartnerSpace {
 }
 
 const MASTER_FACILITIES = [
-  'Proyektor / TV 4K',
-  'Whiteboard Kaca',
-  'Wi-Fi Fiber 300 Mbps',
-  'Set Drum Akustik',
-  'Ampli Gitar & Bass',
-  'Mixer & Mic Kondensor',
+  "Proyektor / TV 4K",
+  "Whiteboard Kaca",
+  "Wi-Fi Fiber 300 Mbps",
+  "Set Drum Akustik",
+  "Ampli Gitar & Bass",
+  "Mixer & Mic Kondensor",
 ];
 
 export default function PartnerBackpage() {
-  const [activeTab, setActiveTab] = useState<'SPACES' | 'MAINTENANCE'>('SPACES');
+  const [activeTab, setActiveTab] = useState<"SPACES" | "MAINTENANCE">(
+    "SPACES",
+  );
   const [spaces, setSpaces] = useState<PartnerSpace[]>(
     MOCK_SPACES.map((s) => ({
       id: s.id,
@@ -40,50 +42,54 @@ export default function PartnerBackpage() {
       capacity: s.capacity,
       facilities: s.facilities.map((f) => f.name),
       status: s.status,
-    }))
+    })),
   );
 
   // Form State Tambah Ruangan
   const [showForm, setShowForm] = useState(false);
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState<SpaceCategory>('MEETING_ROOM');
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState<SpaceCategory>("MEETING_ROOM");
   const [price, setPrice] = useState(120000);
   const [capacity, setCapacity] = useState(8);
   const [selectedFacs, setSelectedFacs] = useState<string[]>([
-    'Proyektor / TV 4K',
-    'Wi-Fi Fiber 300 Mbps',
+    "Proyektor / TV 4K",
+    "Wi-Fi Fiber 300 Mbps",
   ]);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Form State Blokir Jadwal Maintenance
-  const [maintSpace, setMaintSpace] = useState(MOCK_SPACES[0]?.name ?? 'Bima Executive Boardroom');
-  const [maintDate, setMaintDate] = useState('2026-12-06');
-  const [maintSlot, setMaintSlot] = useState('13:00 - 15:00');
-  const [maintReason, setMaintReason] = useState('Perawatan rutin AC & kalibrasi audio');
+  const [maintSpace, setMaintSpace] = useState(
+    MOCK_SPACES[0]?.name ?? "Bima Executive Boardroom",
+  );
+  const [maintDate, setMaintDate] = useState("2026-12-06");
+  const [maintSlot, setMaintSlot] = useState("13:00 - 15:00");
+  const [maintReason, setMaintReason] = useState(
+    "Perawatan rutin AC & kalibrasi audio",
+  );
   const [maintLogs, setMaintLogs] = useState([
     {
-      id: 'mt-1',
-      space: 'Nakula Acoustic & Recording Studio',
-      date: '2026-12-05',
-      slot: '13:00 - 14:00',
-      reason: 'Ganti head snare drum & cek mixer',
+      id: "mt-1",
+      space: "Nakula Acoustic & Recording Studio",
+      date: "2026-12-05",
+      slot: "13:00 - 14:00",
+      reason: "Ganti head snare drum & cek mixer",
     },
   ]);
 
   const toggleFacility = (fac: string) => {
     setSelectedFacs((prev) =>
-      prev.includes(fac) ? prev.filter((f) => f !== fac) : [...prev, fac]
+      prev.includes(fac) ? prev.filter((f) => f !== fac) : [...prev, fac],
     );
   };
 
   const handleCreateSpace = (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 4) {
-      setFormError('Nama ruangan wajib diisi minimal 4 karakter.');
+      setFormError("Nama ruangan wajib diisi minimal 4 karakter.");
       return;
     }
     if (price < 10000) {
-      setFormError('Tarif sewa per jam minimal Rp 10.000.');
+      setFormError("Tarif sewa per jam minimal Rp 10.000.");
       return;
     }
 
@@ -91,15 +97,15 @@ export default function PartnerBackpage() {
     const newItem: PartnerSpace = {
       id: `sp-${Date.now()}`,
       name: name.trim(),
-      venueName: 'Aurora Hub Renon',
+      venueName: "Aurora Hub Renon",
       category,
       pricePerHour: price,
       capacity,
       facilities: selectedFacs,
-      status: 'PENDING_REVIEW',
+      status: "PENDING_REVIEW",
     };
     setSpaces((prev) => [newItem, ...prev]);
-    setName('');
+    setName("");
     setShowForm(false);
   };
 
@@ -133,12 +139,12 @@ export default function PartnerBackpage() {
         <button
           type="button"
           onClick={() => {
-            setActiveTab('SPACES');
+            setActiveTab("SPACES");
             setShowForm(!showForm);
           }}
           className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer"
         >
-          {showForm ? 'Tutup Form' : '+ Tambah Ruangan Baru'}
+          {showForm ? "Tutup Form" : "+ Tambah Ruangan Baru"}
         </button>
       </div>
 
@@ -146,22 +152,22 @@ export default function PartnerBackpage() {
       <div className="flex items-center gap-2 border-b border-(--border-subtle)">
         <button
           type="button"
-          onClick={() => setActiveTab('SPACES')}
+          onClick={() => setActiveTab("SPACES")}
           className={`pb-3 px-1 text-[13px] font-semibold border-b-2 transition cursor-pointer ${
-            activeTab === 'SPACES'
-              ? 'border-(--accent-primary) text-(--text-primary)'
-              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
+            activeTab === "SPACES"
+              ? "border-(--accent-primary) text-(--text-primary)"
+              : "border-transparent text-(--text-muted) hover:text-(--text-primary)"
           }`}
         >
           Daftar Ruangan ({spaces.length})
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('MAINTENANCE')}
+          onClick={() => setActiveTab("MAINTENANCE")}
           className={`pb-3 px-1 ml-4 text-[13px] font-semibold border-b-2 transition cursor-pointer ${
-            activeTab === 'MAINTENANCE'
-              ? 'border-(--accent-primary) text-(--text-primary)'
-              : 'border-transparent text-(--text-muted) hover:text-(--text-primary)'
+            activeTab === "MAINTENANCE"
+              ? "border-(--accent-primary) text-(--text-primary)"
+              : "border-transparent text-(--text-muted) hover:text-(--text-primary)"
           }`}
         >
           Blokir Jadwal Maintenance ({maintLogs.length})
@@ -169,7 +175,7 @@ export default function PartnerBackpage() {
       </div>
 
       {/* TAB 1: DAFTAR RUANGAN & FORM CRUD */}
-      {activeTab === 'SPACES' && (
+      {activeTab === "SPACES" && (
         <div className="space-y-6">
           {showForm && (
             <form
@@ -181,7 +187,9 @@ export default function PartnerBackpage() {
                   Daftarkan Ruangan Baru
                 </h2>
                 <p className="text-xs text-(--text-muted) mt-0.5">
-                  Listing baru berstatus <span className="font-mono-tabular">PENDING_REVIEW</span> hingga disetujui Admin.
+                  Listing baru berstatus{" "}
+                  <span className="font-mono-tabular">PENDING_REVIEW</span>{" "}
+                  hingga disetujui Admin.
                 </p>
               </div>
 
@@ -193,7 +201,9 @@ export default function PartnerBackpage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-(--text-primary)">Nama Ruangan</label>
+                  <label className="text-xs font-medium text-(--text-primary)">
+                    Nama Ruangan
+                  </label>
                   <input
                     type="text"
                     value={name}
@@ -204,10 +214,14 @@ export default function PartnerBackpage() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-(--text-primary)">Kategori</label>
+                  <label className="text-xs font-medium text-(--text-primary)">
+                    Kategori
+                  </label>
                   <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as SpaceCategory)}
+                    onChange={(e) =>
+                      setCategory(e.target.value as SpaceCategory)
+                    }
                     className="px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas)"
                   >
                     <option value="MEETING_ROOM">Meeting Room</option>
@@ -255,8 +269,8 @@ export default function PartnerBackpage() {
                         key={fac}
                         className={`flex items-center gap-2 p-2.5 rounded-md border cursor-pointer ${
                           checked
-                            ? 'border-(--text-primary) bg-(--bg-subtle) font-medium'
-                            : 'border-(--border-subtle) bg-(--bg-canvas) text-(--text-secondary)'
+                            ? "border-(--text-primary) bg-(--bg-subtle) font-medium"
+                            : "border-(--border-subtle) bg-(--bg-canvas) text-(--text-secondary)"
                         }`}
                       >
                         <input
@@ -310,25 +324,25 @@ export default function PartnerBackpage() {
                         {sp.name}
                       </div>
                       <div className="text-xs text-(--text-muted) mt-0.5 line-clamp-1">
-                        {sp.facilities.join(', ') || 'Tanpa fasilitas tambahan'}
+                        {sp.facilities.join(", ") || "Tanpa fasilitas tambahan"}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-(--text-secondary)">
                       {CATEGORY_LABELS[sp.category]}
                     </td>
                     <td className="py-3.5 px-4 font-mono-tabular font-semibold text-(--text-primary)">
-                      Rp {sp.pricePerHour.toLocaleString('id-ID')}
+                      Rp {sp.pricePerHour.toLocaleString("id-ID")}
                     </td>
                     <td className="py-3.5 px-4 font-mono-tabular text-(--text-secondary)">
                       {sp.capacity} org
                     </td>
                     <td className="py-3.5 px-4">
-                      {sp.status === 'APPROVED' && (
+                      {sp.status === "APPROVED" && (
                         <span className="px-2.5 py-0.5 rounded-md bg-(--status-success-bg) text-(--status-success-text) font-mono-tabular text-xs font-semibold">
                           APPROVED
                         </span>
                       )}
-                      {sp.status === 'PENDING_REVIEW' && (
+                      {sp.status === "PENDING_REVIEW" && (
                         <span className="px-2.5 py-0.5 rounded-md bg-(--status-warning-bg) text-(--status-warning-text) font-mono-tabular text-xs font-semibold">
                           PENDING_REVIEW
                         </span>
@@ -343,7 +357,7 @@ export default function PartnerBackpage() {
       )}
 
       {/* TAB 2: BLOKIR JADWAL MAINTENANCE */}
-      {activeTab === 'MAINTENANCE' && (
+      {activeTab === "MAINTENANCE" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleAddMaintenance}
@@ -353,11 +367,14 @@ export default function PartnerBackpage() {
               Kunci Slot Maintenance
             </h2>
             <p className="text-xs text-(--text-muted)">
-              Slot yang dikunci otomatis tampil tidak tersedia pada kalender Customer.
+              Slot yang dikunci otomatis tampil tidak tersedia pada kalender
+              Customer.
             </p>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-(--text-primary)">Pilih Ruangan</label>
+              <label className="text-xs font-medium text-(--text-primary)">
+                Pilih Ruangan
+              </label>
               <select
                 value={maintSpace}
                 onChange={(e) => setMaintSpace(e.target.value)}
@@ -373,7 +390,9 @@ export default function PartnerBackpage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-(--text-primary)">Tanggal</label>
+                <label className="text-xs font-medium text-(--text-primary)">
+                  Tanggal
+                </label>
                 <input
                   type="date"
                   value={maintDate}
@@ -382,7 +401,9 @@ export default function PartnerBackpage() {
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-(--text-primary)">Rentang Jam</label>
+                <label className="text-xs font-medium text-(--text-primary)">
+                  Rentang Jam
+                </label>
                 <input
                   type="text"
                   value={maintSlot}
@@ -393,7 +414,9 @@ export default function PartnerBackpage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-(--text-primary)">Alasan Pemblokiran</label>
+              <label className="text-xs font-medium text-(--text-primary)">
+                Alasan Pemblokiran
+              </label>
               <input
                 type="text"
                 value={maintReason}
@@ -415,13 +438,22 @@ export default function PartnerBackpage() {
               Jadwal Maintenance Aktif
             </div>
             {maintLogs.map((item) => (
-              <div key={item.id} className="p-4 flex items-center justify-between gap-4 text-xs">
+              <div
+                key={item.id}
+                className="p-4 flex items-center justify-between gap-4 text-xs"
+              >
                 <div>
-                  <div className="font-semibold text-(--text-primary)">{item.space}</div>
-                  <div className="text-(--text-muted) mt-0.5">{item.reason}</div>
+                  <div className="font-semibold text-(--text-primary)">
+                    {item.space}
+                  </div>
+                  <div className="text-(--text-muted) mt-0.5">
+                    {item.reason}
+                  </div>
                 </div>
                 <div className="text-right font-mono-tabular shrink-0">
-                  <div className="font-semibold text-(--text-primary)">{item.date}</div>
+                  <div className="font-semibold text-(--text-primary)">
+                    {item.date}
+                  </div>
                   <div className="text-(--text-muted)">{item.slot}</div>
                 </div>
               </div>

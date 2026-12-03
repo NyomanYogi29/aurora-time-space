@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { MOCK_SPACES } from '@/data/mockData';
+import { useState } from "react";
+import Link from "next/link";
+import { MOCK_SPACES } from "@/data/mockData";
 
 interface Message {
   id: string;
-  sender: 'user' | 'ai';
+  sender: "user" | "ai";
   text: string;
   isBlocked?: boolean;
   recommendedSlug?: string;
@@ -16,12 +16,12 @@ interface Message {
 export default function AIChatDrawer() {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(true);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: 'm1',
-      sender: 'ai',
-      text: 'Halo, saya Rora. Sebutkan kategori ruangan (Meeting Room, Coworking, atau Studio Musik), kapasitas orang, dan budget per jam yang Anda cari.',
+      id: "m1",
+      sender: "ai",
+      text: "Halo, saya Rora. Sebutkan kategori ruangan (Meeting Room, Coworking, atau Studio Musik), kapasitas orang, dan budget per jam yang Anda cari.",
     },
   ]);
 
@@ -29,42 +29,50 @@ export default function AIChatDrawer() {
     const query = (customPrompt ?? input).trim();
     if (!query) return;
 
-    const userMsg: Message = { id: `u-${Date.now()}`, sender: 'user', text: query };
+    const userMsg: Message = {
+      id: `u-${Date.now()}`,
+      sender: "user",
+      text: query,
+    };
     const lower = query.toLowerCase();
 
     // Guardrail Layer 1: Deteksi pertanyaan di luar domain penyewaan ruangan
     const isOffTopic =
-      lower.includes('integral') ||
-      lower.includes('matematika') ||
-      lower.includes('python') ||
-      lower.includes('coding') ||
-      lower.includes('javascript') ||
-      lower.includes('resep');
+      lower.includes("integral") ||
+      lower.includes("matematika") ||
+      lower.includes("python") ||
+      lower.includes("coding") ||
+      lower.includes("javascript") ||
+      lower.includes("resep");
 
     let aiReply: Message;
 
     if (isOffTopic) {
       aiReply = {
         id: `a-${Date.now() + 1}`,
-        sender: 'ai',
+        sender: "ai",
         isBlocked: true,
-        text: 'Maaf, saya hanya membantu pencarian jadwal, fasilitas, dan tarif sewa Meeting Room, Coworking Space, atau Music Studio di Aurora Time Space.',
+        text: "Maaf, saya hanya membantu pencarian jadwal, fasilitas, dan tarif sewa Meeting Room, Coworking Space, atau Music Studio di Aurora Time Space.",
       };
-    } else if (lower.includes('studio') || lower.includes('musik') || lower.includes('drum')) {
-      const studio = MOCK_SPACES.find((s) => s.category === 'MUSIC_STUDIO');
+    } else if (
+      lower.includes("studio") ||
+      lower.includes("musik") ||
+      lower.includes("drum")
+    ) {
+      const studio = MOCK_SPACES.find((s) => s.category === "MUSIC_STUDIO");
       if (studio) {
         aiReply = {
           id: `a-${Date.now() + 1}`,
-          sender: 'ai',
-          text: `Tersedia ${studio.name} di ${studio.city} dengan tarif Rp ${studio.pricePerHour.toLocaleString('id-ID')}/jam (kapasitas ${studio.capacity} orang).`,
+          sender: "ai",
+          text: `Tersedia ${studio.name} di ${studio.city} dengan tarif Rp ${studio.pricePerHour.toLocaleString("id-ID")}/jam (kapasitas ${studio.capacity} orang).`,
           recommendedSlug: studio.slug,
           recommendedTitle: studio.name,
         };
       } else {
         aiReply = {
           id: `a-${Date.now() + 1}`,
-          sender: 'ai',
-          text: 'Saat ini belum ada studio musik yang tersedia di katalog.',
+          sender: "ai",
+          text: "Saat ini belum ada studio musik yang tersedia di katalog.",
         };
       }
     } else {
@@ -72,22 +80,22 @@ export default function AIChatDrawer() {
       if (room) {
         aiReply = {
           id: `a-${Date.now() + 1}`,
-          sender: 'ai',
-          text: `Rekomendasi tersedia: ${room.name} di ${room.city} dengan tarif Rp ${room.pricePerHour.toLocaleString('id-ID')}/jam (maks. ${room.capacity} orang).`,
+          sender: "ai",
+          text: `Rekomendasi tersedia: ${room.name} di ${room.city} dengan tarif Rp ${room.pricePerHour.toLocaleString("id-ID")}/jam (maks. ${room.capacity} orang).`,
           recommendedSlug: room.slug,
           recommendedTitle: room.name,
         };
       } else {
         aiReply = {
           id: `a-${Date.now() + 1}`,
-          sender: 'ai',
-          text: 'Saat ini belum ada ruangan yang tersedia di katalog.',
+          sender: "ai",
+          text: "Saat ini belum ada ruangan yang tersedia di katalog.",
         };
       }
     }
 
     setMessages((prev) => [...prev, userMsg, aiReply]);
-    setInput('');
+    setInput("");
   };
 
   return (
@@ -99,7 +107,7 @@ export default function AIChatDrawer() {
         className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-(--text-primary) hover:bg-zinc-800 text-white text-xs font-semibold shadow-md flex items-center gap-2 cursor-pointer"
       >
         <span className="w-2 h-2 rounded-xs bg-(--accent-primary)" />
-        <span>{isOpen ? 'Tutup Rora AI' : 'Tanya Rora AI'}</span>
+        <span>{isOpen ? "Tutup Rora AI" : "Tanya Rora AI"}</span>
       </button>
 
       {/* Drawer Panel */}
@@ -108,15 +116,19 @@ export default function AIChatDrawer() {
           {/* Header + Simulasi Status Auth */}
           <div className="p-4 border-b border-(--border-subtle) bg-(--bg-subtle) flex items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-bold text-(--text-primary)">Rora • Asisten Ruang</div>
-              <div className="text-[11px] text-(--text-muted)">Database Grounded + Guardrails</div>
+              <div className="text-xs font-bold text-(--text-primary)">
+                Rora • Asisten Ruang
+              </div>
+              <div className="text-[11px] text-(--text-muted)">
+                Database Grounded + Guardrails
+              </div>
             </div>
             <button
               type="button"
               onClick={() => setIsLoggedIn(!isLoggedIn)}
               className="px-2 py-1 rounded-md border border-(--border-subtle) bg-(--bg-surface) text-[11px] font-medium text-(--text-secondary) cursor-pointer"
             >
-              Mode: {isLoggedIn ? 'Customer' : 'Guest'}
+              Mode: {isLoggedIn ? "Customer" : "Guest"}
             </button>
           </div>
 
@@ -127,7 +139,8 @@ export default function AIChatDrawer() {
                 Login Diperlukan untuk Konsultasi AI
               </h3>
               <p className="text-xs text-(--text-muted) leading-relaxed">
-                Sesuai kebijakan akses RBAC, silakan masuk atau daftarkan nomor WhatsApp Anda terlebih dahulu sebelum menggunakan asisten AI.
+                Sesuai kebijakan akses RBAC, silakan masuk atau daftarkan nomor
+                WhatsApp Anda terlebih dahulu sebelum menggunakan asisten AI.
               </p>
               <div className="flex justify-center gap-2 pt-1">
                 <Link
@@ -153,15 +166,15 @@ export default function AIChatDrawer() {
                 {messages.map((m) => (
                   <div
                     key={m.id}
-                    className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}
+                    className={`flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`}
                   >
                     <div
                       className={`max-w-[85%] p-3 rounded-lg leading-relaxed ${
-                        m.sender === 'user'
-                          ? 'bg-(--text-primary) text-white'
+                        m.sender === "user"
+                          ? "bg-(--text-primary) text-white"
                           : m.isBlocked
-                          ? 'bg-(--status-danger-bg) text-(--status-danger-text)'
-                          : 'bg-(--bg-subtle) text-(--text-primary)'
+                            ? "bg-(--status-danger-bg) text-(--status-danger-text)"
+                            : "bg-(--bg-subtle) text-(--text-primary)"
                       }`}
                     >
                       {m.text}
@@ -185,14 +198,16 @@ export default function AIChatDrawer() {
               <div className="px-4 py-2 border-t border-(--border-subtle) bg-(--bg-canvas) flex gap-1.5 overflow-x-auto text-[11px]">
                 <button
                   type="button"
-                  onClick={() => handleSend('Cari studio musik di bawah 100rb')}
+                  onClick={() => handleSend("Cari studio musik di bawah 100rb")}
                   className="px-2.5 py-1 rounded-md border border-(--border-subtle) bg-(--bg-surface) whitespace-nowrap text-(--text-secondary) cursor-pointer"
                 >
                   Cari studio musik
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleSend('Kerjakan soal integral matematika')}
+                  onClick={() =>
+                    handleSend("Kerjakan soal integral matematika")
+                  }
                   className="px-2.5 py-1 rounded-md border border-red-200 bg-(--status-danger-bg) whitespace-nowrap text-(--status-danger-text) cursor-pointer"
                 >
                   Uji Guardrail (MTK)

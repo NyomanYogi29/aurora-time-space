@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { Suspense } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Suspense } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const NAV_LINKS = [
-  { href: '/spaces', label: 'Eksplorasi Ruang' },
-  { href: '/dashboard', label: 'Reservasi Saya' },
-  { href: '/partner', label: 'Partner' },
-  { href: '/admin', label: 'Admin' },
+  { href: "/spaces", label: "Eksplorasi Ruang" },
+  { href: "/dashboard", label: "Reservasi Saya" },
+  { href: "/partner", label: "Partner" },
+  { href: "/admin", label: "Admin" },
 ];
 
 function NavLinksList() {
@@ -24,8 +24,8 @@ function NavLinksList() {
             href={item.href}
             className={`transition ${
               isActive
-                ? 'text-(--text-primary) font-semibold'
-                : 'text-(--text-muted) hover:text-(--text-primary)'
+                ? "text-(--text-primary) font-semibold"
+                : "text-(--text-muted) hover:text-(--text-primary)"
             }`}
           >
             {item.label}

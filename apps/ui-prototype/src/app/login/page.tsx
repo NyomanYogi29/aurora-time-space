@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push('/dashboard');
+    router.push("/dashboard");
   };
 
   return (
@@ -19,13 +19,16 @@ export default function LoginPage() {
             Masuk ke Akun
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Gunakan akun terdaftar atau pilih pintasan peran untuk simulasi RBAC.
+            Gunakan akun terdaftar atau pilih pintasan peran untuk simulasi
+            RBAC.
           </p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-(--text-primary)">Alamat Email</label>
+            <label className="text-xs font-medium text-(--text-primary)">
+              Alamat Email
+            </label>
             <input
               type="email"
               required
@@ -35,7 +38,9 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-(--text-primary)">Kata Sandi</label>
+            <label className="text-xs font-medium text-(--text-primary)">
+              Kata Sandi
+            </label>
             <input
               type="password"
               required
@@ -80,8 +85,11 @@ export default function LoginPage() {
         </div>
 
         <p className="text-xs text-(--text-muted) text-center">
-          Belum punya akun?{' '}
-          <Link href="/register" className="font-semibold text-(--accent-primary) hover:underline">
+          Belum punya akun?{" "}
+          <Link
+            href="/register"
+            className="font-semibold text-(--accent-primary) hover:underline"
+          >
             Daftar Akun Baru
           </Link>
         </p>

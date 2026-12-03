@@ -1,30 +1,33 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { type SpaceItem } from '@/data/mockData';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { type SpaceItem } from "@/data/mockData";
 
 const ALL_SLOTS = [
-  '09:00 - 10:00',
-  '10:00 - 11:00',
-  '11:00 - 12:00',
-  '13:00 - 14:00',
-  '14:00 - 15:00',
-  '15:00 - 16:00',
-  '16:00 - 17:00',
-  '17:00 - 18:00',
+  "09:00 - 10:00",
+  "10:00 - 11:00",
+  "11:00 - 12:00",
+  "13:00 - 14:00",
+  "14:00 - 15:00",
+  "15:00 - 16:00",
+  "16:00 - 17:00",
+  "17:00 - 18:00",
 ];
 
 export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
   const router = useRouter();
-  const [date, setDate] = useState('2026-12-05');
-  const [selectedSlots, setSelectedSlots] = useState<string[]>(['10:00 - 11:00', '11:00 - 12:00']);
+  const [date, setDate] = useState("2026-12-05");
+  const [selectedSlots, setSelectedSlots] = useState<string[]>([
+    "10:00 - 11:00",
+    "11:00 - 12:00",
+  ]);
   const [conflictError, setConflictError] = useState<string | null>(null);
 
   const toggleSlot = (slot: string) => {
     setConflictError(null);
     setSelectedSlots((prev) =>
-      prev.includes(slot) ? prev.filter((s) => s !== slot) : [...prev, slot]
+      prev.includes(slot) ? prev.filter((s) => s !== slot) : [...prev, slot],
     );
   };
 
@@ -39,13 +42,16 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
       spaceName: space.name,
       venueName: space.venueName,
       date,
-      slots: `${selectedSlots.join(', ')} (${selectedSlots.length} Jam)`,
+      slots: `${selectedSlots.join(", ")} (${selectedSlots.length} Jam)`,
       totalPrice,
-      status: 'PENDING_PAYMENT',
+      status: "PENDING_PAYMENT",
     };
 
-    sessionStorage.setItem('aurora_latest_booking', JSON.stringify(draftBooking));
-    router.push('/dashboard');
+    sessionStorage.setItem(
+      "aurora_latest_booking",
+      JSON.stringify(draftBooking),
+    );
+    router.push("/dashboard");
   };
 
   return (
@@ -71,7 +77,11 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                   className="px-3.5 py-2.5 rounded-md bg-(--bg-subtle) text-(--text-primary)"
                 >
                   <div className="font-medium">{fac.name}</div>
-                  {fac.notes && <div className="text-xs text-(--text-muted) mt-0.5">{fac.notes}</div>}
+                  {fac.notes && (
+                    <div className="text-xs text-(--text-muted) mt-0.5">
+                      {fac.notes}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -135,12 +145,16 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                     key={slot}
                     type="button"
                     onClick={() =>
-                      setConflictError(`Slot ${slot} sudah terisi atau dalam jadwal maintenance.`)
+                      setConflictError(
+                        `Slot ${slot} sudah terisi atau dalam jadwal maintenance.`,
+                      )
                     }
                     className="py-2.5 px-3 rounded-md border border-(--border-subtle) bg-(--bg-subtle) text-xs text-(--text-muted) line-through cursor-not-allowed"
                   >
                     {slot}
-                    <span className="block text-[10px] no-underline mt-0.5">Terisi</span>
+                    <span className="block text-[10px] no-underline mt-0.5">
+                      Terisi
+                    </span>
                   </button>
                 );
               }
@@ -152,7 +166,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                     type="button"
                     onClick={() =>
                       setConflictError(
-                        `Slot ${slot} sedang dikunci pengguna lain (menunggu pembayaran 15 menit).`
+                        `Slot ${slot} sedang dikunci pengguna lain (menunggu pembayaran 15 menit).`,
                       )
                     }
                     className="py-2.5 px-3 rounded-md border border-amber-300 bg-(--status-warning-bg) text-xs text-(--status-warning-text) cursor-not-allowed"
@@ -170,17 +184,19 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                   onClick={() => toggleSlot(slot)}
                   className={`py-2.5 px-3 rounded-md border text-xs font-medium transition cursor-pointer ${
                     isSelected
-                      ? 'border-(--accent-primary) bg-(--accent-primary) text-(--accent-contrast)'
-                      : 'border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) text-(--text-primary)'
+                      ? "border-(--accent-primary) bg-(--accent-primary) text-(--accent-contrast)"
+                      : "border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) text-(--text-primary)"
                   }`}
                 >
                   {slot}
                   <span
                     className={`block text-[10px] mt-0.5 ${
-                      isSelected ? 'text-white/90' : 'text-(--status-success-text)'
+                      isSelected
+                        ? "text-white/90"
+                        : "text-(--status-success-text)"
                     }`}
                   >
-                    {isSelected ? 'Dipilih' : 'Kosong'}
+                    {isSelected ? "Dipilih" : "Kosong"}
                   </span>
                 </button>
               );
@@ -192,7 +208,9 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
       {/* Kolom Kanan (4 Kolom): Sticky Summary Card tanpa Nested Card */}
       <aside className="lg:col-span-4 p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) lg:sticky lg:top-24 space-y-5">
         <div className="pb-4 border-b border-(--border-subtle)">
-          <span className="text-xs font-medium text-(--text-muted)">Ringkasan Reservasi</span>
+          <span className="text-xs font-medium text-(--text-muted)">
+            Ringkasan Reservasi
+          </span>
           <h3 className="text-base font-semibold text-(--text-primary) mt-0.5 line-clamp-1">
             {space.name}
           </h3>
@@ -201,7 +219,9 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
         <div className="space-y-3 text-[13px]">
           <div className="flex justify-between">
             <span className="text-(--text-muted)">Tanggal</span>
-            <span className="font-mono-tabular font-medium text-(--text-primary)">{date}</span>
+            <span className="font-mono-tabular font-medium text-(--text-primary)">
+              {date}
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-(--text-muted)">Durasi Sewa</span>
@@ -210,17 +230,23 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
             </span>
           </div>
           <div className="pt-2 border-t border-(--border-subtle)">
-            <div className="text-xs text-(--text-muted) mb-1">Slot Terpilih:</div>
+            <div className="text-xs text-(--text-muted) mb-1">
+              Slot Terpilih:
+            </div>
             <div className="font-mono-tabular text-xs font-medium text-(--text-primary)">
-              {selectedSlots.length > 0 ? selectedSlots.join(', ') : 'Belum ada slot dipilih'}
+              {selectedSlots.length > 0
+                ? selectedSlots.join(", ")
+                : "Belum ada slot dipilih"}
             </div>
           </div>
         </div>
 
         <div className="pt-4 border-t border-(--border-subtle) flex items-baseline justify-between">
-          <span className="text-xs font-medium text-(--text-muted)">Total Tagihan</span>
+          <span className="text-xs font-medium text-(--text-muted)">
+            Total Tagihan
+          </span>
           <span className="font-mono-tabular text-xl font-bold text-(--text-primary)">
-            Rp {totalPrice.toLocaleString('id-ID')}
+            Rp {totalPrice.toLocaleString("id-ID")}
           </span>
         </div>
 
@@ -234,7 +260,9 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
         </button>
 
         <p className="text-xs text-(--text-muted) leading-relaxed">
-          Status awal <span className="font-mono-tabular font-medium">PENDING_PAYMENT</span>. Selesaikan pembayaran sebelum batas waktu 15 menit berakhir.
+          Status awal{" "}
+          <span className="font-mono-tabular font-medium">PENDING_PAYMENT</span>
+          . Selesaikan pembayaran sebelum batas waktu 15 menit berakhir.
         </p>
       </aside>
     </div>
