@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CATEGORY_LABELS, MOCK_SPACES } from '@/data/mockData';
@@ -6,6 +8,12 @@ import SlotBookingWidget from './SlotBookingWidget';
 
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+export function generateStaticParams() {
+  return MOCK_SPACES.map((space) => ({
+    slug: space.slug,
+  }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -19,84 +27,134 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function SpaceDetailPage({ params }: Props) {
+async function SpaceDetailContent({ params }: Props) {
   const { slug } = await params;
   const space = MOCK_SPACES.find((s) => s.slug === slug);
   if (!space) notFound();
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: `${space.name} — ${space.venueName}`,
+    description: space.description,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: space.address,
+      addressLocality: space.city,
+      addressCountry: 'ID',
+    },
+    priceRange: `Rp ${space.pricePerHour.toLocaleString('id-ID')} / jam`,
+  };
+
   return (
-    <div className="bg-soft-gray min-h-screen">
-      {/* Top White Header & Bento Gallery */}
-      <section className="bg-white border-b border-slate-200 pt-6 pb-10 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-xs text-slate-500 flex items-center gap-2 mb-3">
-            <Link href="/" className="hover:text-charcoal">Beranda</Link>
-            <span>/</span>
-            <Link href="/spaces" className="hover:text-charcoal">Eksplorasi Ruang</Link>
-            <span>/</span>
-            <span className="text-terracotta font-semibold">{space.name}</span>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* Breadcrumb & Header */}
+      <div className="space-y-4 pb-6 border-b border-(--border-subtle)">
+        <nav className="flex items-center gap-2 text-xs text-(--text-muted)">
+          <Link href="/" className="hover:text-(--text-primary)">Beranda</Link>
+          <span>/</span>
+          <Link href="/spaces" className="hover:text-(--text-primary)">Katalog Ruang</Link>
+          <span>/</span>
+          <span className="text-(--text-primary) font-medium line-clamp-1">{space.name}</span>
+        </nav>
+
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="px-2.5 py-0.5 rounded-md bg-(--bg-subtle) text-xs font-medium text-(--text-secondary)">
+                {CATEGORY_LABELS[space.category]}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-md bg-(--status-success-bg) text-(--status-success-text) text-xs font-semibold">
+                Terverifikasi
+              </span>
+            </div>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-(--text-primary)">
+              {space.name}
+            </h1>
+            <p className="text-[13px] text-(--text-muted) mt-1">
+              {space.venueName} • {space.address} • Maks. {space.capacity} Orang
+            </p>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5 mb-2">
-                <span className="px-3 py-1 rounded-full bg-charcoal text-white text-[10px] font-bold uppercase tracking-wider">
-                  {CATEGORY_LABELS[space.category]}
-                </span>
-                <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                  ● Terverifikasi
-                </span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-charcoal tracking-tight">
-                {space.name}
-              </h1>
-              <p className="text-xs md:text-sm text-slate-500 mt-1">
-                {space.venueName} • {space.address} • Maks. {space.capacity} Orang
-              </p>
-            </div>
-
-            <div className="text-left md:text-right">
-              <div className="text-xs text-slate-400">Tarif Sewa</div>
-              <div className="text-2xl font-extrabold text-charcoal">
-                Rp {space.pricePerHour.toLocaleString('id-ID')}{' '}
-                <span className="text-xs font-normal text-slate-500">/ jam</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Gallery Bento (Tinggi terkunci 360px agar tidak meluber) */}
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div className="md:col-span-7 h-64 md:h-[360px] rounded-2xl overflow-hidden bg-slate-200 relative">
-              <img
-                src={space.primaryImage}
-                alt={space.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="md:col-span-5 flex flex-col gap-4">
-              <div className="h-44 md:h-[172px] rounded-2xl overflow-hidden bg-slate-200">
-                <img
-                  src={space.gallery[1] ?? space.primaryImage}
-                  alt="Galeri 2"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="h-44 md:h-[172px] rounded-2xl overflow-hidden bg-slate-200">
-                <img
-                  src={space.gallery[2] ?? space.primaryImage}
-                  alt="Galeri 3"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+          <div className="md:text-right font-mono-tabular">
+            <div className="text-xs text-(--text-muted)">Tarif Sewa</div>
+            <div className="text-2xl font-bold text-(--text-primary)">
+              Rp {space.pricePerHour.toLocaleString('id-ID')}
+              <span className="text-xs font-normal text-(--text-muted)"> / jam</span>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Split Content: Deskripsi/Fasilitas & Interactive Slot Picker */}
-      <main className="max-w-7xl mx-auto px-6 py-10">
-        <SlotBookingWidget space={space} />
-      </main>
+      {/* Bento Gallery */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="md:col-span-7 h-64 md:h-90 rounded-lg border border-(--border-subtle) overflow-hidden bg-(--bg-subtle) relative">
+          <Image
+            src={space.primaryImage}
+            alt={space.name}
+            fill
+            sizes="(max-width: 768px) 100vw, 60vw"
+            className="object-cover"
+          />
+        </div>
+        <div className="md:col-span-5 flex flex-col gap-4">
+          <div className="h-44 md:h-43 rounded-lg border border-(--border-subtle) overflow-hidden bg-(--bg-subtle) relative">
+            <Image
+              src={space.gallery[1] ?? space.primaryImage}
+              alt={`${space.name} sudut 2`}
+              fill
+              sizes="(max-width: 768px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="h-44 md:h-43 rounded-lg border border-(--border-subtle) overflow-hidden bg-(--bg-subtle) relative">
+            <Image
+              src={space.gallery[2] ?? space.primaryImage}
+              alt={`${space.name} sudut 3`}
+              fill
+              sizes="(max-width: 768px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Split Content & Slot Picker */}
+      <SlotBookingWidget space={space} />
+    </>
+  );
+}
+
+function SpaceDetailSkeleton() {
+  return (
+    <div className="space-y-8 animate-pulse">
+      <div className="space-y-3 pb-6 border-b border-(--border-subtle)">
+        <div className="h-3 w-48 bg-(--bg-subtle) rounded" />
+        <div className="h-8 w-80 bg-(--bg-subtle) rounded" />
+        <div className="h-4 w-64 bg-(--bg-subtle) rounded" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="md:col-span-7 h-64 md:h-90 rounded-lg bg-(--bg-subtle)" />
+        <div className="md:col-span-5 flex flex-col gap-4">
+          <div className="h-44 md:h-43 rounded-lg bg-(--bg-subtle)" />
+          <div className="h-44 md:h-43 rounded-lg bg-(--bg-subtle)" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function SpaceDetailPage({ params }: Props) {
+  return (
+    <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+      <Suspense fallback={<SpaceDetailSkeleton />}>
+        <SpaceDetailContent params={params} />
+      </Suspense>
     </div>
   );
 }

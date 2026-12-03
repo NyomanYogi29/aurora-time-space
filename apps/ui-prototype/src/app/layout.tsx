@@ -1,26 +1,46 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import AIChatDrawer from '@/components/AIChatDrawer';
 
+const jakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  weight: ['400', '500', '600', '700'],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  weight: ['500', '600', '700'],
+});
+
 export const metadata: Metadata = {
-  title: 'Aurora Time Space — Marketplace Sewa Meeting Room, Coworking & Studio Musik',
+  title: 'Aurora Time Space — Sewa Meeting Room, Coworking & Studio Musik',
   description:
-    'Temukan dan pesan Meeting Room, Coworking Space, dan Music Studio lengkap dengan ketersediaan real-time dan asisten AI Rora.',
+    'Bandingkan jadwal real-time, kunci slot 15 menit, dan pesan ruang kerja atau studio musik per jam.',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="id">
-      <body className="min-h-screen flex flex-col bg-white text-charcoal antialiased">
+    <html lang="id" className={`${jakartaSans.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen flex flex-col bg-(--bg-canvas) text-(--text-primary)">
         <Navbar />
         <div className="flex-1">{children}</div>
-        <footer className="bg-charcoal text-slate-400 py-8 px-6 text-xs">
-          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="font-bold text-white uppercase tracking-wider">
-              Aurora Time Space • Marketplace Penyewaan Ruangan
+        <footer className="border-t border-(--border-subtle) bg-(--bg-surface) py-8 px-6 text-xs text-(--text-muted)">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span>© 2026 Aurora Time Space. Marketplace Sewa Ruang &amp; Studio Per Jam.</span>
+            <div className="flex items-center gap-5">
+              <Link href="/spaces" className="hover:text-(--text-primary)">Katalog Ruang</Link>
+              <Link href="/partner" className="hover:text-(--text-primary)">Portal Partner</Link>
+              <Link href="/admin" className="hover:text-(--text-primary)">Portal Admin</Link>
             </div>
-            <div>Tugas Akhir Teknologi Web • Next.js + Hono.js + NeonDB</div>
           </div>
         </footer>
         <AIChatDrawer />

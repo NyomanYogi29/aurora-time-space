@@ -12,65 +12,79 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-soft-gray min-h-[80vh] flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-sm">
-        <div className="md:col-span-5 bg-charcoal text-white p-8 flex flex-col justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-terracotta">
-              Multi-Role Access (RBAC)
-            </span>
-            <h1 className="text-2xl font-extrabold uppercase mt-2">Masuk ke Aurora Time Space</h1>
-            <p className="text-xs text-slate-300 mt-3 leading-relaxed">
-              Gunakan pintasan peran di bawah untuk menguji tampilan Dashboard Customer, Partner Venue, atau Admin.
-            </p>
-          </div>
-          <div className="mt-8 space-y-2 pt-4 border-t border-slate-700 text-xs">
-            <div className="text-[10px] uppercase text-slate-400">Simulasi Login Cepat (RBAC):</div>
-            <Link href="/dashboard" className="block py-2 px-3 rounded-xl bg-slate-700/70 hover:bg-slate-700 font-semibold">
-              → Masuk sebagai Customer
-            </Link>
-            <Link href="/partner" className="block py-2 px-3 rounded-xl bg-slate-700/70 hover:bg-slate-700 font-semibold">
-              → Masuk sebagai Partner (Pemilik Venue)
-            </Link>
-            <Link href="/admin" className="block py-2 px-3 rounded-xl bg-slate-700/70 hover:bg-slate-700 font-semibold">
-              → Masuk sebagai Admin Platform
-            </Link>
-          </div>
+    <div className="max-w-md mx-auto px-6 py-14">
+      <div className="p-6 md:p-8 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-6">
+        <div>
+          <h1 className="text-xl font-bold tracking-[-0.02em] text-(--text-primary)">
+            Masuk ke Akun
+          </h1>
+          <p className="text-[13px] text-(--text-muted) mt-1">
+            Gunakan akun terdaftar atau pilih pintasan peran untuk simulasi RBAC.
+          </p>
         </div>
 
-        <form onSubmit={handleLogin} className="md:col-span-7 p-8 md:p-10 space-y-4">
-          <h2 className="text-xl font-extrabold text-charcoal">Login Akun</h2>
-          <div>
-            <label className="block text-xs font-bold text-charcoal mb-1">Email</label>
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-(--text-primary)">Alamat Email</label>
             <input
               type="email"
               required
               defaultValue="made@customer.id"
-              className="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-terracotta"
+              className="px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas) focus:outline-none focus:border-(--text-primary)"
             />
           </div>
-          <div>
-            <label className="block text-xs font-bold text-charcoal mb-1">Password</label>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-(--text-primary)">Kata Sandi</label>
             <input
               type="password"
               required
               defaultValue="password123"
-              className="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-terracotta"
+              className="px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas) focus:outline-none focus:border-(--text-primary)"
             />
           </div>
+
           <button
             type="submit"
-            className="w-full py-3 rounded-full bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold transition"
+            className="w-full py-2.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-sm font-semibold transition cursor-pointer"
           >
             Masuk Sekarang
           </button>
-          <p className="text-xs text-slate-500 text-center pt-2">
-            Belum punya akun?{' '}
-            <Link href="/register" className="font-bold text-terracotta hover:underline">
-              Daftar Akun Baru
-            </Link>
-          </p>
         </form>
+
+        {/* Pintasan Simulasi RBAC tanpa Nested Card */}
+        <div className="pt-5 border-t border-(--border-subtle) space-y-2">
+          <div className="text-xs font-medium text-(--text-muted)">
+            Simulasi Login Cepat (Multi-Role RBAC):
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-xs font-medium text-center">
+            <Link
+              href="/dashboard"
+              className="py-2 px-2.5 rounded-md bg-(--bg-subtle) hover:bg-zinc-200 text-(--text-primary) transition"
+            >
+              Customer
+            </Link>
+            <Link
+              href="/partner"
+              className="py-2 px-2.5 rounded-md bg-(--bg-subtle) hover:bg-zinc-200 text-(--text-primary) transition"
+            >
+              Partner
+            </Link>
+            <Link
+              href="/admin"
+              className="py-2 px-2.5 rounded-md bg-(--bg-subtle) hover:bg-zinc-200 text-(--text-primary) transition"
+            >
+              Admin
+            </Link>
+          </div>
+        </div>
+
+        <p className="text-xs text-(--text-muted) text-center">
+          Belum punya akun?{' '}
+          <Link href="/register" className="font-semibold text-(--accent-primary) hover:underline">
+            Daftar Akun Baru
+          </Link>
+        </p>
       </div>
     </div>
   );

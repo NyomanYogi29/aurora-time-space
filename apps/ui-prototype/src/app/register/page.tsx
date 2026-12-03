@@ -8,122 +8,141 @@ export default function RegisterPage() {
   const router = useRouter();
   const [fromWa, setFromWa] = useState(true);
   const [role, setRole] = useState<'CUSTOMER' | 'PARTNER'>('CUSTOMER');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [phone, setPhone] = useState('081234567890');
 
   const handleRegister = (e: React.FormEvent) => {
     e.preventDefault();
+    if (phone.trim().length < 10) {
+      setErrorMsg('Nomor WhatsApp minimal 10 digit angka.');
+      return;
+    }
+    setErrorMsg(null);
     if (fromWa) {
-      alert('Registrasi & Verifikasi WhatsApp berhasil! Mengarahkan kembali ke chat Rora AI di WhatsApp...');
+      alert('Nomor WhatsApp berhasil diverifikasi. Mengalihkan kembali ke chat Rora AI...');
     }
     router.push(role === 'PARTNER' ? '/partner' : '/dashboard');
   };
 
   return (
-    <div className="bg-soft-gray min-h-[80vh] flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-sm">
-        <div className="md:col-span-5 bg-charcoal text-white p-8 flex flex-col justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-terracotta">
-              WhatsApp-to-Web Onboarding
-            </span>
-            <h1 className="text-2xl font-extrabold uppercase mt-2">Buat Akun Aurora</h1>
-            <p className="text-xs text-slate-300 mt-3 leading-relaxed">
-              Daftarkan nomor WhatsApp Anda untuk mengakses Rora AI Concierge tanpa batas dan menerima E-Ticket otomatis.
-            </p>
-          </div>
-          <label className="mt-6 p-3.5 rounded-2xl bg-charcoal-dark border border-slate-700 flex items-center gap-2.5 text-xs cursor-pointer">
-            <input
-              type="checkbox"
-              checked={fromWa}
-              onChange={(e) => setFromWa(e.target.checked)}
-              className="accent-terracotta"
-            />
-            <span>Simulasi datang dari link WhatsApp (<code>?wa_token=...</code>)</span>
-          </label>
+    <div className="max-w-md mx-auto px-6 py-12">
+      <div className="p-6 md:p-8 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-5">
+        <div>
+          <h1 className="text-xl font-bold tracking-[-0.02em] text-(--text-primary)">
+            Daftar Akun Baru
+          </h1>
+          <p className="text-[13px] text-(--text-muted) mt-1">
+            Tautkan nomor WhatsApp untuk mengakses Rora AI dan menerima E-Ticket.
+          </p>
         </div>
 
-        <form onSubmit={handleRegister} className="md:col-span-7 p-8 md:p-10 space-y-4">
-          {fromWa && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
-              <strong>Sesi WhatsApp Terdeteksi:</strong> Nomor WA Anda akan otomatis ditautkan setelah mendaftar.
-            </div>
-          )}
+        {/* Toggle Simulasi Token WA */}
+        <label className="flex items-center gap-2.5 p-3 rounded-lg bg-(--bg-subtle) text-xs text-(--text-secondary) cursor-pointer">
+          <input
+            type="checkbox"
+            checked={fromWa}
+            onChange={(e) => setFromWa(e.target.checked)}
+            className="accent-(--accent-primary)"
+          />
+          <span>
+            Simulasi datang dari tautan WhatsApp (<code className="font-mono-tabular">?wa_token</code>)
+          </span>
+        </label>
 
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-soft-gray text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setRole('CUSTOMER')}
-              className={`py-2 rounded-full transition ${
-                role === 'CUSTOMER' ? 'bg-charcoal text-white' : 'text-slate-500'
-              }`}
-            >
-              Daftar sebagai Penyewa
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('PARTNER')}
-              className={`py-2 rounded-full transition ${
-                role === 'PARTNER' ? 'bg-charcoal text-white' : 'text-slate-500'
-              }`}
-            >
-              Daftar sebagai Partner Venue
-            </button>
+        {fromWa && (
+          <div className="p-3 rounded-lg bg-(--status-success-bg) text-(--status-success-text) text-xs">
+            Sesi WhatsApp terdeteksi. Setelah mendaftar, Anda akan diarahkan kembali ke percakapan WhatsApp.
           </div>
+        )}
 
-          <div>
-            <label className="block text-xs font-bold text-charcoal mb-1">Nama Lengkap</label>
+        {errorMsg && (
+          <div className="p-3 rounded-lg bg-(--status-danger-bg) text-(--status-danger-text) text-xs font-medium">
+            {errorMsg}
+          </div>
+        )}
+
+        {/* Pilihan Role */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-(--bg-subtle) text-xs font-medium">
+          <button
+            type="button"
+            onClick={() => setRole('CUSTOMER')}
+            className={`py-2 rounded-md transition cursor-pointer ${
+              role === 'CUSTOMER'
+                ? 'bg-(--bg-surface) text-(--text-primary) font-semibold shadow-2xs'
+                : 'text-(--text-muted)'
+            }`}
+          >
+            Penyewa (Customer)
+          </button>
+          <button
+            type="button"
+            onClick={() => setRole('PARTNER')}
+            className={`py-2 rounded-md transition cursor-pointer ${
+              role === 'PARTNER'
+                ? 'bg-(--bg-surface) text-(--text-primary) font-semibold shadow-2xs'
+                : 'text-(--text-muted)'
+            }`}
+          >
+            Pemilik Venue (Partner)
+          </button>
+        </div>
+
+        <form onSubmit={handleRegister} className="space-y-4">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-(--text-primary)">Nama Lengkap</label>
             <input
               type="text"
               required
               placeholder="Contoh: Made Wijaya"
-              className="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-terracotta"
+              className="px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas)"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-charcoal mb-1">Email</label>
-              <input
-                type="email"
-                required
-                placeholder="made@email.com"
-                className="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-terracotta"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-charcoal mb-1">Nomor WhatsApp</label>
-              <input
-                type="tel"
-                required
-                defaultValue="081234567890"
-                className="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-terracotta"
-              />
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-(--text-primary)">Alamat Email</label>
+            <input
+              type="email"
+              required
+              placeholder="made@email.com"
+              className="px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas)"
+            />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-charcoal mb-1">Password</label>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-(--text-primary)">Nomor WhatsApp</label>
+            <input
+              type="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="px-3 py-2 font-mono-tabular text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas)"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-(--text-primary)">Kata Sandi</label>
             <input
               type="password"
               required
               placeholder="Minimal 8 karakter"
-              className="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-terracotta"
+              className="px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas)"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 rounded-full bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold transition"
+            className="w-full py-2.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-sm font-semibold transition cursor-pointer"
           >
-            {fromWa ? 'Daftar & Kembali ke WhatsApp AI' : 'Daftar Sekarang'}
+            {fromWa ? 'Daftar & Kembali ke WhatsApp' : 'Buat Akun'}
           </button>
-
-          <p className="text-xs text-slate-500 text-center">
-            Sudah punya akun?{' '}
-            <Link href="/login" className="font-bold text-terracotta hover:underline">
-              Masuk di sini
-            </Link>
-          </p>
         </form>
+
+        <p className="text-xs text-(--text-muted) text-center">
+          Sudah punya akun?{' '}
+          <Link href="/login" className="font-semibold text-(--accent-primary) hover:underline">
+            Masuk di sini
+          </Link>
+        </p>
       </div>
     </div>
   );
