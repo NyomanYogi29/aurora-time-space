@@ -14,6 +14,8 @@
     "dependencies": {
         "@aurora/database": "workspace:*",
         "@aurora/env": "workspace:*",
+        "@aurora/types": "workspace:*",
+        "better-auth": "^1.7.29",
         "hono": "^4.13.23"
     }
 }

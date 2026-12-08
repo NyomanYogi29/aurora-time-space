@@ -14,6 +14,7 @@ export interface RegisterFormProps {
     password: string;
   }) => void | Promise<void>;
   onGoogleRegister?: () => void;
+  errorMessage?: string | null;
   loginHref?: string;
   termsHref?: string;
   privacyHref?: string;
@@ -23,6 +24,7 @@ export interface RegisterFormProps {
 export function RegisterForm({
   onSubmit,
   onGoogleRegister,
+  errorMessage,
   loginHref = "/login",
   termsHref = "/terms",
   privacyHref = "/privacy",
@@ -63,6 +65,15 @@ export function RegisterForm({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {errorMessage ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+            >
+              {errorMessage}
+            </div>
+          ) : null}
+
           <div className="space-y-1.5">
             <label
               htmlFor="register-name"
