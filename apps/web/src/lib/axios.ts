@@ -14,17 +14,6 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<{ message?: string }>) => {
-    const message =
-      error.response?.data?.message ??
-      error.message ??
-      "Terjadi kesalahan jaringan atau server.";
-    return Promise.reject(new Error(message));
-  },
-);
-
-apiClient.interceptors.response.use(
-  (response) => response,
   (error: AxiosError<ApiErrorResponse>) => {
     const payload = error.response?.data;
     const message =
