@@ -22,7 +22,7 @@ export function ok<T>(
   return c.json(body, status);
 }
 
-export function fail<T>(
+export function fail(
   c: Context,
   message: string,
   status: ContentfulStatusCode = 400,
