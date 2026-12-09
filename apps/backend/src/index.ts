@@ -1,38 +1,32 @@
-import { env, getEnvOrDefault } from "@aurora/env";
+import { getEnvOrDefault } from "@aurora/env";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware";
+import { registerRoutes } from "./route";
 
 const port = Number(getEnvOrDefault("PORT", "3001"));
 const corsOrigin = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000");
 
-const app = new Hono()
-  .get("/", (c) => {
-    return c.json({
-      status: "ok",
-      service: "@aurora/backend",
-    });
-  })
-  .get("/health", (c) => {
-    return c.json({
-      status: "ok",
-      env: env.NODE_ENV,
-      timestamp: new Date().toISOString(),
-    });
-  });
+const app = new Hono();
 
 app.use("*", logger());
-
 app.use(
   "*",
   cors({
     origin: corsOrigin,
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
   }),
 );
 
+registerRoutes(app);
+
+app.onError(errorHandler);
+app.notFound(notFoundHandler);
+
 export { app };
-export type AppType = typeof app;
 
 export default {
   port,

@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type AxiosRequestConfig } from "axios";
 import { clientEnv } from "@aurora/env/client";
-import type { ApiSuccessResponse } from "@/types/api";
+import type { ApiErrorResponse, ApiSuccessResponse } from "@aurora/types";
+import { ApiClientError } from "./errors";
 
 export const apiClient = axios.create({
   baseURL: clientEnv.NEXT_PUBLIC_API_URL,
@@ -13,12 +14,21 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<{ message?: string }>) => {
+  (error: AxiosError<ApiErrorResponse>) => {
+    const payload = error.response?.data;
     const message =
-      error.response?.data?.message ??
-      error.message ??
-      "Terjadi kesalahan jaringan atau server.";
-    return Promise.reject(new Error(message));
+      payload?.message ??
+      error?.message ??
+      "Terjadi kesalahan jaringan atau server";
+
+    return Promise.reject(
+      new ApiClientError(
+        message,
+        error.response?.status,
+        payload?.code,
+        payload?.errors,
+      ),
+    );
   },
 );
 

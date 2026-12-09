@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@aurora/ui/components/ui/button";
 import { cn } from "@aurora/ui/lib/utils";
 import { GoogleIcon } from "./google-icon";
+import { PasswordInput } from "./password-input";
 
 export interface LoginFormProps {
   onSubmit?: (values: {
@@ -12,6 +13,9 @@ export interface LoginFormProps {
     password: string;
   }) => void | Promise<void>;
   onGoogleLogin?: () => void;
+  onClearFeedback?: () => void;
+  errorMessage?: string | null;
+  successMessage?: string | null;
   forgotPasswordHref?: string;
   registerHref?: string;
   className?: string;
@@ -20,6 +24,9 @@ export interface LoginFormProps {
 export function LoginForm({
   onSubmit,
   onGoogleLogin,
+  onClearFeedback,
+  errorMessage,
+  successMessage,
   forgotPasswordHref = "/forgot-password",
   registerHref = "/register",
   className,
@@ -41,7 +48,7 @@ export function LoginForm({
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background px-4 py-12">
+    <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-background px-4 py-8">
       <div
         className={cn(
           "w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8",
@@ -58,6 +65,24 @@ export function LoginForm({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {successMessage ? (
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-500/30 bg-status-success-bg px-3.5 py-2.5 text-xs font-medium text-status-success-text"
+            >
+              {successMessage}
+            </div>
+          ) : null}
+
+          {errorMessage ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+            >
+              {errorMessage}
+            </div>
+          ) : null}
+
           <div className="space-y-1.5">
             <label
               htmlFor="login-email"
@@ -72,7 +97,10 @@ export function LoginForm({
               autoComplete="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                onClearFeedback?.();
+              }}
               placeholder="m@example.com"
               className="h-10 w-full rounded-full border border-transparent bg-muted px-4 text-sm text-foreground placeholder:text-muted-foreground transition-colors outline-none focus:border-ring focus:bg-card focus:ring-3 focus:ring-ring/20"
             />
@@ -93,15 +121,16 @@ export function LoginForm({
                 Lupa password anda?
               </Link>
             </div>
-            <input
+            <PasswordInput
               id="login-password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-10 w-full rounded-full border border-transparent bg-muted px-4 text-sm text-foreground placeholder:text-muted-foreground transition-colors outline-none focus:border-ring focus:bg-card focus:ring-3 focus:ring-ring/20"
+              onChange={(e) => {
+                setPassword(e.target.value);
+                onClearFeedback?.();
+              }}
             />
           </div>
 

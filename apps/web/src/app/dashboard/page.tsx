@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CATEGORY_LABELS } from '@/data/mockData';
+import { CATEGORY_LABELS, type SpaceReview } from '@/data/mockData';
 import {
   MOCK_BOOKINGS,
   MOCK_CUSTOMER,
@@ -52,6 +52,26 @@ function StatusBadge({ status }: { status: BookingStatus }) {
 export default function CustomerDashboardPage() {
   const [activeTab, setActiveTab] = useState<TabFilter>('ALL');
   const [selectedTicket, setSelectedTicket] = useState<BookingItem | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<BookingItem | null>(null);
+  const [ratingInput, setRatingInput] = useState<number>(5);
+  const [commentInput, setCommentInput] = useState<string>('');
+  const [submittedReviews, setSubmittedReviews] = useState<Record<string, SpaceReview>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const saved = localStorage.getItem('aurora_custom_reviews');
+      if (saved) {
+        const parsed = JSON.parse(saved) as SpaceReview[];
+        const mapped: Record<string, SpaceReview> = {};
+        for (const rev of parsed) {
+          mapped[rev.bookingCode] = rev;
+        }
+        return mapped;
+      }
+    } catch {
+      // Abaikan jika storage tidak tersedia
+    }
+    return {};
+  });
   const [holdSeconds, setHoldSeconds] = useState<number>(745);
 
   useEffect(() => {
@@ -60,6 +80,39 @@ export default function CustomerDashboardPage() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const openReviewModal = (booking: BookingItem) => {
+    setReviewTarget(booking);
+    setRatingInput(5);
+    setCommentInput('');
+  };
+
+  const handleSubmitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewTarget || !commentInput.trim()) return;
+
+    const newReview: SpaceReview = {
+      id: `rev-${Date.now()}`,
+      spaceSlug: reviewTarget.space.slug,
+      bookingCode: reviewTarget.bookingCode,
+      authorName: MOCK_CUSTOMER.name,
+      rating: ratingInput,
+      comment: commentInput.trim(),
+      createdAt: 'Baru saja',
+      verifiedBooking: true,
+    };
+
+    const nextMap = { ...submittedReviews, [reviewTarget.bookingCode]: newReview };
+    setSubmittedReviews(nextMap);
+
+    try {
+      localStorage.setItem('aurora_custom_reviews', JSON.stringify(Object.values(nextMap)));
+    } catch {
+      // Abaikan jika storage penuh
+    }
+
+    setReviewTarget(null);
+  };
 
   const activeCount = MOCK_BOOKINGS.filter((b) => b.status === 'CONFIRMED').length;
   const pendingCount = MOCK_BOOKINGS.filter((b) => b.status === 'PENDING_PAYMENT').length;
@@ -86,7 +139,7 @@ export default function CustomerDashboardPage() {
             Halo, {MOCK_CUSTOMER.name}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-0.5">
-            Kelola E-Ticket aktif, selesaikan pembayaran slot terkunci, atau pesan ruangan kembali.
+            Kelola E-Ticket aktif, selesaikan pembayaran slot terkunci, atau tulis ulasan sesi selesai.
           </p>
         </div>
 
@@ -171,103 +224,131 @@ export default function CustomerDashboardPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {filteredBookings.map((booking) => (
-              <article
-                key={booking.id}
-                className="rounded-lg border border-(--border-subtle) bg-(--bg-surface) p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
-              >
-                {/* Kiri: Foto & Detail Ruangan */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <div className="w-full sm:w-36 h-24 rounded-md border border-(--border-subtle) overflow-hidden bg-(--bg-subtle) relative shrink-0">
-                    <Image
-                      src={booking.space.primaryImage}
-                      alt={booking.space.name}
-                      fill
-                      sizes="160px"
-                      className="object-cover"
-                    />
-                  </div>
+            {filteredBookings.map((booking) => {
+              const existingReview = submittedReviews[booking.bookingCode];
 
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge status={booking.status} />
-                      <span className="font-mono-tabular text-xs font-semibold text-(--text-muted)">
-                        #{booking.bookingCode}
-                      </span>
-                      <span className="text-xs text-(--text-muted)">
-                        • {CATEGORY_LABELS[booking.space.category]}
-                      </span>
+              return (
+                <article
+                  key={booking.id}
+                  className="rounded-lg border border-(--border-subtle) bg-(--bg-surface) p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                >
+                  {/* Kiri: Foto & Detail Ruangan */}
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="w-full sm:w-36 h-24 rounded-md border border-(--border-subtle) overflow-hidden bg-(--bg-subtle) relative shrink-0">
+                      <Image
+                        src={booking.space.primaryImage}
+                        alt={booking.space.name}
+                        fill
+                        sizes="160px"
+                        className="object-cover"
+                      />
                     </div>
 
-                    <h2 className="text-base font-semibold text-(--text-primary)">
-                      {booking.space.name}
-                    </h2>
-
-                    <p className="text-[13px] text-(--text-secondary)">
-                      {booking.space.venueName} • {booking.space.city}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--text-muted) pt-0.5">
-                      <span>
-                        Jadwal: <strong className="text-(--text-primary)">{booking.date}</strong>
-                      </span>
-                      <span className="font-mono-tabular">
-                        Jam:{' '}
-                        <strong className="text-(--text-primary)">
-                          {booking.startTime} – {booking.endTime} WITA
-                        </strong>{' '}
-                        ({booking.durationHours} jam)
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Kanan: Total Biaya & Tombol Aksi */}
-                <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-(--border-subtle) shrink-0">
-                  <div className="lg:text-right font-mono-tabular">
-                    <div className="text-[11px] text-(--text-muted)">Total Pembayaran</div>
-                    <div className="text-base font-bold text-(--text-primary)">
-                      Rp {booking.totalPrice.toLocaleString('id-ID')}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {booking.status === 'CONFIRMED' && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTicket(booking)}
-                        className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer"
-                      >
-                        Lihat E-Ticket
-                      </button>
-                    )}
-
-                    {booking.status === 'PENDING_PAYMENT' && (
-                      <>
-                        <span className="font-mono-tabular text-xs font-semibold text-amber-700 bg-amber-500/10 px-2.5 py-1.5 rounded-md">
-                          Sisa {formatCountdown(holdSeconds)}
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge status={booking.status} />
+                        <span className="font-mono-tabular text-xs font-semibold text-(--text-muted)">
+                          #{booking.bookingCode}
                         </span>
-                        <Link
-                          href={`/checkout/${booking.id}`}
-                          className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition"
-                        >
-                          Bayar Sekarang
-                        </Link>
-                      </>
-                    )}
+                        <span className="text-xs text-(--text-muted)">
+                          • {CATEGORY_LABELS[booking.space.category]}
+                        </span>
+                      </div>
 
-                    {(booking.status === 'COMPLETED' || booking.status === 'CANCELLED') && (
-                      <Link
-                        href={`/spaces/${booking.space.slug}`}
-                        className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition"
-                      >
-                        Pesan Lagi
-                      </Link>
-                    )}
+                      <h2 className="text-base font-semibold text-(--text-primary)">
+                        {booking.space.name}
+                      </h2>
+
+                      <p className="text-[13px] text-(--text-secondary)">
+                        {booking.space.venueName} • {booking.space.city}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--text-muted) pt-0.5">
+                        <span>
+                          Jadwal: <strong className="text-(--text-primary)">{booking.date}</strong>
+                        </span>
+                        <span className="font-mono-tabular">
+                          Jam:{' '}
+                          <strong className="text-(--text-primary)">
+                            {booking.startTime} – {booking.endTime} WITA
+                          </strong>{' '}
+                          ({booking.durationHours} jam)
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  {/* Kanan: Total Biaya & Tombol Aksi */}
+                  <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-(--border-subtle) shrink-0">
+                    <div className="lg:text-right font-mono-tabular">
+                      <div className="text-[11px] text-(--text-muted)">Total Pembayaran</div>
+                      <div className="text-base font-bold text-(--text-primary)">
+                        Rp {booking.totalPrice.toLocaleString('id-ID')}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {booking.status === 'CONFIRMED' && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTicket(booking)}
+                          className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer"
+                        >
+                          Lihat E-Ticket
+                        </button>
+                      )}
+
+                      {booking.status === 'PENDING_PAYMENT' && (
+                        <>
+                          <span className="font-mono-tabular text-xs font-semibold text-amber-700 bg-amber-500/10 px-2.5 py-1.5 rounded-md">
+                            Sisa {formatCountdown(holdSeconds)}
+                          </span>
+                          <Link
+                            href={`/checkout/${booking.id}`}
+                            className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition"
+                          >
+                            Bayar Sekarang
+                          </Link>
+                        </>
+                      )}
+
+                      {booking.status === 'COMPLETED' && (
+                        <>
+                          {existingReview ? (
+                            <span className="px-3 py-2 rounded-md bg-amber-500/15 text-amber-800 font-mono-tabular text-xs font-semibold">
+                              ★ Diulas ({existingReview.rating}/5)
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openReviewModal(booking)}
+                              className="px-3.5 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer"
+                            >
+                              Beri Ulasan
+                            </button>
+                          )}
+                          <Link
+                            href={`/spaces/${booking.space.slug}`}
+                            className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition"
+                          >
+                            Pesan Lagi
+                          </Link>
+                        </>
+                      )}
+
+                      {booking.status === 'CANCELLED' && (
+                        <Link
+                          href={`/spaces/${booking.space.slug}`}
+                          className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition"
+                        >
+                          Pesan Lagi
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
@@ -301,7 +382,6 @@ export default function CustomerDashboardPage() {
               </button>
             </div>
 
-            {/* Kode Booking Check-in */}
             <div className="p-4 rounded-lg bg-(--bg-subtle) border border-dashed border-(--border-subtle) text-center space-y-1">
               <div className="text-[11px] text-(--text-muted)">Kode Check-in Lokasi</div>
               <div className="text-2xl font-bold font-mono-tabular tracking-wider text-(--text-primary)">
@@ -349,6 +429,98 @@ export default function CustomerDashboardPage() {
               Selesai
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Modal Form Beri Ulasan (Verified Booking Review) */}
+      {reviewTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setReviewTarget(null)}
+        >
+          <form
+            onSubmit={handleSubmitReview}
+            className="w-full max-w-md rounded-lg border border-(--border-subtle) bg-(--bg-surface) p-6 space-y-5 shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b border-(--border-subtle) pb-4">
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-(--text-muted)">
+                  Ulasan Sesi #{reviewTarget.bookingCode}
+                </span>
+                <h3 className="text-lg font-bold text-(--text-primary) mt-0.5">
+                  {reviewTarget.space.name}
+                </h3>
+                <p className="text-xs text-(--text-muted)">{reviewTarget.date}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewTarget(null)}
+                className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary) px-2 py-1 cursor-pointer"
+              >
+                Tutup ✕
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-(--text-primary)">
+                Penilaian Kualitas Ruangan &amp; Fasilitas
+              </label>
+              <div className="flex items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onClick={() => setRatingInput(star)}
+                    className={`w-9 h-9 rounded-md border text-base font-bold transition cursor-pointer ${
+                      star <= ratingInput
+                        ? 'border-amber-400 bg-amber-500/15 text-amber-600'
+                        : 'border-(--border-subtle) bg-(--bg-subtle) text-(--text-muted)'
+                    }`}
+                  >
+                    ★
+                  </button>
+                ))}
+                <span className="ml-2 font-mono-tabular text-xs font-semibold text-(--text-secondary)">
+                  {ratingInput} / 5
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="review-comment"
+                className="block text-xs font-medium text-(--text-primary)"
+              >
+                Pengalaman Anda Menggunakan Ruangan
+              </label>
+              <textarea
+                id="review-comment"
+                rows={4}
+                required
+                value={commentInput}
+                onChange={(e) => setCommentInput(e.target.value)}
+                placeholder="Ceritakan kebersihan ruangan, kestabilan Wi-Fi, atau kelengkapan alat tambahan yang Anda gunakan..."
+                className="w-full rounded-md border border-(--border-subtle) bg-(--bg-canvas) p-3 text-xs text-(--text-primary) placeholder:text-(--text-muted) focus:outline-none focus:border-(--accent-primary)"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setReviewTarget(null)}
+                className="px-4 py-2 rounded-md border border-(--border-subtle) text-xs font-medium text-(--text-secondary) hover:text-(--text-primary) cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold cursor-pointer"
+              >
+                Kirim Ulasan
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </main>
