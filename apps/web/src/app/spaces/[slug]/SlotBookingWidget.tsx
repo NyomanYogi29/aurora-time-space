@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { type SpaceItem } from '@/data/mockData';
+import {
+  ADDITIONAL_ITEMS_BY_CATEGORY,
+  MOCK_REVIEWS,
+  type AdditionalItem,
+  type SpaceItem,
+  type SpaceReview,
+} from '@/data/mockData';
 
 const ALL_SLOTS = [
   '09:00 - 10:00',
@@ -19,7 +25,33 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
   const router = useRouter();
   const [date, setDate] = useState('2026-12-05');
   const [selectedSlots, setSelectedSlots] = useState<string[]>(['10:00 - 11:00']);
+  const [selectedAddons, setSelectedAddons] = useState<Record<string, number>>({});
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [customReviews] = useState<SpaceReview[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const saved = localStorage.getItem('aurora_custom_reviews');
+      if (saved) {
+        const parsed = JSON.parse(saved) as SpaceReview[];
+        return parsed.filter((r) => r.spaceSlug === space.slug);
+      }
+    } catch {
+      // Abaikan jika storage tidak tersedia
+    }
+    return [];
+  });
+
+  const spaceReviews = [
+    ...customReviews,
+    ...MOCK_REVIEWS.filter((r) => r.spaceSlug === space.slug),
+  ];
+
+  const averageRating =
+    spaceReviews.length > 0
+      ? (spaceReviews.reduce((sum, r) => sum + r.rating, 0) / spaceReviews.length).toFixed(1)
+      : '5.0';
+
+  const availableAddons: AdditionalItem[] = ADDITIONAL_ITEMS_BY_CATEGORY[space.category] ?? [];
 
   const toggleSlot = (slot: string) => {
     setInfoMessage(null);
@@ -28,9 +60,33 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
     );
   };
 
-  const totalPrice = selectedSlots.length * space.pricePerHour;
+  const updateAddonQty = (item: AdditionalItem, delta: number) => {
+    setSelectedAddons((prev) => {
+      const current = prev[item.id] ?? 0;
+      const next = Math.min(item.maxQty, Math.max(0, current + delta));
+      if (next === 0) {
+        const { [item.id]: _, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [item.id]: next };
+    });
+  };
 
-  // Sesuai User Flow Zona 1 (CekAuthBook): Guest diarahkan ke Login sebelum bisa mengunci slot
+  const durationHours = selectedSlots.length;
+  const roomSubtotal = durationHours * space.pricePerHour;
+
+  const selectedAddonDetails = availableAddons
+    .filter((item) => (selectedAddons[item.id] ?? 0) > 0)
+    .map((item) => {
+      const qty = selectedAddons[item.id] ?? 0;
+      const multiplier = item.billingType === 'PER_HOUR' ? Math.max(1, durationHours) : 1;
+      const subtotal = item.price * qty * multiplier;
+      return { ...item, qty, subtotal };
+    });
+
+  const addonsSubtotal = selectedAddonDetails.reduce((sum, item) => sum + item.subtotal, 0);
+  const totalPrice = roomSubtotal + addonsSubtotal;
+
   const handleGuestBookAttempt = () => {
     if (selectedSlots.length === 0) return;
 
@@ -39,6 +95,15 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
       spaceName: space.name,
       date,
       slots: selectedSlots,
+      additionalItems: selectedAddonDetails.map((item) => ({
+        id: item.id,
+        name: item.name,
+        qty: item.qty,
+        billingType: item.billingType,
+        subtotal: item.subtotal,
+      })),
+      roomSubtotal,
+      addonsSubtotal,
       totalPrice,
     };
     sessionStorage.setItem('aurora_pending_booking_draft', JSON.stringify(draftBooking));
@@ -47,7 +112,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Kolom Kiri (8 Kolom): Deskripsi, Fasilitas & Kalender Slot */}
+      {/* Kolom Kiri (8 Kolom): Deskripsi, Fasilitas, Kalender Slot, Additional Items & Ulasan */}
       <div className="lg:col-span-8 space-y-6">
         <section className="p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-4">
           <h2 className="text-base font-semibold text-(--text-primary)">
@@ -183,9 +248,134 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
             })}
           </div>
         </section>
+
+        {/* Additional Items (Alat Tambahan Opsional) */}
+        {availableAddons.length > 0 && (
+          <section className="p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-(--border-subtle)">
+              <div>
+                <h2 className="text-base font-semibold text-(--text-primary)">
+                  Alat &amp; Layanan Tambahan{' '}
+                  <span className="text-xs font-normal text-(--text-muted)">(Opsional)</span>
+                </h2>
+                <p className="text-xs text-(--text-muted) mt-0.5">
+                  Tambahkan perlengkapan pendukung sesuai kebutuhan acara atau sesi Anda.
+                </p>
+              </div>
+              {selectedAddonDetails.length > 0 && (
+                <span className="px-2.5 py-1 rounded-md bg-(--bg-subtle) font-mono-tabular text-xs font-semibold text-(--text-primary)">
+                  {selectedAddonDetails.reduce((acc, i) => acc + i.qty, 0)} item dipilih
+                </span>
+              )}
+            </div>
+
+            <div className="divide-y divide-(--border-subtle)">
+              {availableAddons.map((item) => {
+                const qty = selectedAddons[item.id] ?? 0;
+                return (
+                  <div
+                    key={item.id}
+                    className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="text-sm font-medium text-(--text-primary)">{item.name}</div>
+                      {item.notes && (
+                        <div className="text-xs text-(--text-muted)">{item.notes}</div>
+                      )}
+                      <div className="font-mono-tabular text-xs font-semibold text-(--text-secondary) pt-0.5">
+                        Rp {item.price.toLocaleString('id-ID')}{' '}
+                        <span className="font-normal text-(--text-muted)">/ {item.unitLabel}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+                      <button
+                        type="button"
+                        aria-label={`Kurangi ${item.name}`}
+                        disabled={qty === 0}
+                        onClick={() => updateAddonQty(item, -1)}
+                        className="w-8 h-8 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) disabled:opacity-35 text-sm font-semibold text-(--text-primary) transition cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        −
+                      </button>
+                      <span className="w-6 text-center font-mono-tabular text-xs font-semibold text-(--text-primary)">
+                        {qty}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Tambah ${item.name}`}
+                        disabled={qty >= item.maxQty}
+                        onClick={() => updateAddonQty(item, 1)}
+                        className="w-8 h-8 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) disabled:opacity-35 text-sm font-semibold text-(--text-primary) transition cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Ulasan Penyewa Terverifikasi */}
+        <section className="p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-(--border-subtle)">
+            <div>
+              <h2 className="text-base font-semibold text-(--text-primary)">
+                Ulasan Penyewa Terverifikasi
+              </h2>
+              <p className="text-xs text-(--text-muted) mt-0.5">
+                Hanya pengguna dengan sesi selesai yang dapat memberikan ulasan.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 font-mono-tabular">
+              <span className="text-lg font-bold text-(--text-primary)">★ {averageRating}</span>
+              <span className="text-xs text-(--text-muted)">/ 5.0 ({spaceReviews.length} ulasan)</span>
+            </div>
+          </div>
+
+          {spaceReviews.length === 0 ? (
+            <p className="text-xs text-(--text-muted)">
+              Belum ada ulasan untuk ruangan ini.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {spaceReviews.map((review) => (
+                <article
+                  key={review.id}
+                  className="p-4 rounded-md bg-(--bg-subtle) space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-(--text-primary)">
+                        {review.authorName}
+                      </span>
+                      {review.verifiedBooking && (
+                        <span className="px-2 py-0.5 rounded bg-(--status-success-bg) text-(--status-success-text) text-[10px] font-semibold">
+                          Sesi Terverifikasi
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-(--text-muted)">{review.createdAt}</span>
+                  </div>
+
+                  <div className="text-xs font-mono-tabular text-amber-600 font-semibold">
+                    {'★'.repeat(review.rating)}
+                    <span className="text-(--text-muted)">{'☆'.repeat(5 - review.rating)}</span>
+                  </div>
+
+                  <p className="text-[13px] text-(--text-secondary) leading-relaxed">
+                    {review.comment}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Kolom Kanan (4 Kolom): Sticky Summary Card (Guest Mode) */}
+      {/* Kolom Kanan (4 Kolom): Sticky Summary Card */}
       <aside className="lg:col-span-4 p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) lg:sticky lg:top-24 space-y-5">
         <div className="pb-4 border-b border-(--border-subtle)">
           <span className="text-xs font-medium text-(--text-muted)">Estimasi Biaya Sewa</span>
@@ -202,7 +392,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
           <div className="flex justify-between">
             <span className="text-(--text-muted)">Durasi Sewa</span>
             <span className="font-mono-tabular font-medium text-(--text-primary)">
-              {selectedSlots.length} Jam
+              {durationHours} Jam
             </span>
           </div>
           <div className="pt-2 border-t border-(--border-subtle)">
@@ -211,13 +401,44 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
               {selectedSlots.length > 0 ? selectedSlots.join(', ') : 'Belum ada slot dipilih'}
             </div>
           </div>
+
+          {selectedAddonDetails.length > 0 && (
+            <div className="pt-2 border-t border-(--border-subtle) space-y-1.5">
+              <div className="text-xs text-(--text-muted)">Alat Tambahan:</div>
+              {selectedAddonDetails.map((item) => (
+                <div key={item.id} className="flex justify-between gap-2 text-xs">
+                  <span className="text-(--text-secondary) line-clamp-1">
+                    {item.name} ×{item.qty}
+                    {item.billingType === 'PER_HOUR' && durationHours > 0
+                      ? ` (${durationHours}j)`
+                      : ''}
+                  </span>
+                  <span className="font-mono-tabular font-medium text-(--text-primary) shrink-0">
+                    Rp {item.subtotal.toLocaleString('id-ID')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="pt-4 border-t border-(--border-subtle) flex items-baseline justify-between">
-          <span className="text-xs font-medium text-(--text-muted)">Total Estimasi</span>
-          <span className="font-mono-tabular text-xl font-bold text-(--text-primary)">
-            Rp {totalPrice.toLocaleString('id-ID')}
-          </span>
+        <div className="pt-4 border-t border-(--border-subtle) space-y-2">
+          <div className="flex justify-between text-xs text-(--text-muted)">
+            <span>Sewa Ruangan ({durationHours} jam)</span>
+            <span className="font-mono-tabular">Rp {roomSubtotal.toLocaleString('id-ID')}</span>
+          </div>
+          {addonsSubtotal > 0 && (
+            <div className="flex justify-between text-xs text-(--text-muted)">
+              <span>Alat Tambahan</span>
+              <span className="font-mono-tabular">Rp {addonsSubtotal.toLocaleString('id-ID')}</span>
+            </div>
+          )}
+          <div className="pt-2 flex items-baseline justify-between">
+            <span className="text-xs font-semibold text-(--text-primary)">Total Estimasi</span>
+            <span className="font-mono-tabular text-xl font-bold text-(--text-primary)">
+              Rp {totalPrice.toLocaleString('id-ID')}
+            </span>
+          </div>
         </div>
 
         <button
