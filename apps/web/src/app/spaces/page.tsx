@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CATEGORY_LABELS, MOCK_SPACES, type SpaceCategory } from '@/data/mockData';
+import { EmptyState } from '@aurora/ui/components/data-state';
 
 const VALID_CATEGORIES: SpaceCategory[] = [
   'MEETING_ROOM',
@@ -54,49 +55,55 @@ function SpacesCatalogContent() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       {/* Header */}
-      <div className="pb-6 border-b border-(--border-subtle)">
-        <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-          Katalog Ruangan &amp; Studio
-        </h1>
-        <p className="text-[13px] text-(--text-muted) mt-1">
-          Filter berdasarkan kategori, kota, dan batas tarif per jam.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
+        <div>
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
+            Katalog Ruangan &amp; Studio
+          </h1>
+          <p className="text-[13px] text-(--text-muted) mt-1">
+            Filter berdasarkan kategori, kota, dan batas tarif per jam.
+          </p>
+        </div>
+        <span className="inline-flex items-center self-start md:self-auto px-2.5 py-1 rounded border border-(--border-subtle) bg-(--bg-subtle) text-[11px] font-medium text-(--text-secondary)">
+          [DATA SIMULASI] Belum terhubung ke API
+        </span>
       </div>
 
       {/* Layout Baku: Left Sidebar 260px + Fluid Main Grid */}
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         <aside className="w-full lg:w-65 shrink-0 p-5 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-(--border-subtle)">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-(--text-primary)">
+            <h2 className="text-xs font-semibold text-(--text-primary)">
               Filter Pencarian
             </h2>
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-medium text-(--accent-primary) hover:underline cursor-pointer"
+              className="min-h-11 px-2.5 rounded-md text-xs font-semibold text-(--text-primary) hover:bg-(--bg-subtle) underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             >
               Reset
             </button>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-(--text-primary)">
+            <label htmlFor="spaces-search-input" className="block text-xs font-medium text-(--text-primary)">
               Cari Nama / Gedung
             </label>
             <input
+              id="spaces-search-input"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Contoh: Nakula, Bima..."
-              className="w-full px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas) focus:outline-none focus:border-(--text-primary)"
+              className="min-h-11 w-full px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="block text-xs font-medium text-(--text-primary)">Kategori</label>
+          <fieldset className="space-y-2">
+            <legend className="block text-xs font-medium text-(--text-primary)">Kategori</legend>
             <div className="space-y-1.5 text-[13px] text-(--text-secondary)">
               {(['ALL', 'MEETING_ROOM', 'COWORKING_SPACE', 'MUSIC_STUDIO'] as const).map((cat) => (
-                <label key={cat} className="flex items-center gap-2 cursor-pointer">
+                <label key={cat} className="min-h-9 flex items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
                     name="category"
@@ -108,14 +115,17 @@ function SpacesCatalogContent() {
                 </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-(--text-primary)">Kota</label>
+            <label htmlFor="spaces-city-select" className="block text-xs font-medium text-(--text-primary)">
+              Kota
+            </label>
             <select
+              id="spaces-city-select"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas)"
+              className="min-h-11 w-full px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             >
               <option value="ALL">Semua Kota</option>
               <option value="Denpasar">Denpasar</option>
@@ -125,19 +135,22 @@ function SpacesCatalogContent() {
 
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="font-medium text-(--text-primary)">Maks. Tarif/Jam</span>
+              <label htmlFor="spaces-budget-range" className="font-medium text-(--text-primary)">
+                Maks. Tarif/Jam
+              </label>
               <span className="font-mono-tabular font-semibold text-(--text-primary)">
                 Rp {maxBudget.toLocaleString('id-ID')}
               </span>
             </div>
             <input
+              id="spaces-budget-range"
               type="range"
               min={50000}
               max={500000}
               step={15000}
               value={maxBudget}
               onChange={(e) => setMaxBudget(Number(e.target.value))}
-              className="w-full accent-(--accent-primary)"
+              className="w-full accent-(--accent-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             />
           </div>
         </aside>
@@ -145,23 +158,19 @@ function SpacesCatalogContent() {
         {/* Main Content Area */}
         <section className="flex-1 w-full">
           {filteredSpaces.length === 0 ? (
-            <div className="p-12 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-center space-y-3">
-              <h3 className="text-base font-semibold text-(--text-primary)">
-                Tidak ada ruangan yang sesuai dengan filter Anda
-              </h3>
-              <p className="text-sm text-(--text-muted) max-w-md mx-auto">
-                Coba naikkan batas tarif per jam atau kembalikan filter ke pengaturan awal untuk melihat semua ruangan tersedia.
-              </p>
-              <div className="pt-2">
+            <EmptyState
+              title="Tidak ada ruangan yang sesuai dengan filter Anda"
+              description="Coba naikkan batas tarif per jam atau kembalikan filter ke pengaturan awal untuk melihat semua ruangan tersedia."
+              action={
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="px-4 py-2 rounded-md bg-(--accent-primary) text-(--accent-contrast) text-xs font-semibold cursor-pointer"
+                  className="min-h-11 px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-xs font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                 >
                   Reset Semua Filter
                 </button>
-              </div>
-            </div>
+              }
+            />
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-[13px] text-(--text-muted)">
@@ -236,7 +245,7 @@ function SpacesCatalogContent() {
                           </div>
                           <Link
                             href={`/spaces/${space.slug}`}
-                            className="px-3.5 py-1.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-[13px] font-semibold transition"
+                            className="min-h-11 inline-flex items-center px-3.5 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                           >
                             Lihat Detail
                           </Link>

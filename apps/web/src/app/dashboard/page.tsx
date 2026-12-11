@@ -1,41 +1,42 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { CATEGORY_LABELS, type SpaceReview } from '@/data/mockData';
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { CATEGORY_LABELS, type SpaceReview } from "@/data/mockData";
+import { EmptyState } from "@aurora/ui/components/data-state";
 import {
   MOCK_BOOKINGS,
   MOCK_CUSTOMER,
   type BookingItem,
   type BookingStatus,
-} from '@/data/mockBookings';
+} from "@/data/mockBookings";
 
-type TabFilter = 'ALL' | 'CONFIRMED' | 'PENDING_PAYMENT' | 'HISTORY';
+type TabFilter = "ALL" | "CONFIRMED" | "PENDING_PAYMENT" | "HISTORY";
 
 function formatCountdown(totalSeconds: number) {
   const safe = Math.max(0, totalSeconds);
   const mins = Math.floor(safe / 60);
   const secs = safe % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 function StatusBadge({ status }: { status: BookingStatus }) {
-  if (status === 'CONFIRMED') {
+  if (status === "CONFIRMED") {
     return (
       <span className="px-2.5 py-0.5 rounded-md bg-(--status-success-bg) text-(--status-success-text) text-xs font-semibold">
         Tiket Aktif
       </span>
     );
   }
-  if (status === 'PENDING_PAYMENT') {
+  if (status === "PENDING_PAYMENT") {
     return (
-      <span className="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 text-xs font-semibold">
+      <span className="px-2.5 py-0.5 rounded-md bg-(--status-warning-bg) text-(--status-warning-text) text-xs font-semibold">
         Menunggu Pembayaran
       </span>
     );
   }
-  if (status === 'COMPLETED') {
+  if (status === "COMPLETED") {
     return (
       <span className="px-2.5 py-0.5 rounded-md bg-(--bg-subtle) text-(--text-secondary) text-xs font-medium">
         Selesai
@@ -43,22 +44,26 @@ function StatusBadge({ status }: { status: BookingStatus }) {
     );
   }
   return (
-    <span className="px-2.5 py-0.5 rounded-md bg-red-500/15 text-red-700 text-xs font-medium">
+    <span className="px-2.5 py-0.5 rounded-md bg-(--status-danger-bg) text-(--status-danger-text) text-xs font-medium">
       Dibatalkan
     </span>
   );
 }
 
 export default function CustomerDashboardPage() {
-  const [activeTab, setActiveTab] = useState<TabFilter>('ALL');
-  const [selectedTicket, setSelectedTicket] = useState<BookingItem | null>(null);
+  const [activeTab, setActiveTab] = useState<TabFilter>("ALL");
+  const [selectedTicket, setSelectedTicket] = useState<BookingItem | null>(
+    null,
+  );
   const [reviewTarget, setReviewTarget] = useState<BookingItem | null>(null);
   const [ratingInput, setRatingInput] = useState<number>(5);
-  const [commentInput, setCommentInput] = useState<string>('');
-  const [submittedReviews, setSubmittedReviews] = useState<Record<string, SpaceReview>>(() => {
-    if (typeof window === 'undefined') return {};
+  const [commentInput, setCommentInput] = useState<string>("");
+  const [submittedReviews, setSubmittedReviews] = useState<
+    Record<string, SpaceReview>
+  >(() => {
+    if (typeof window === "undefined") return {};
     try {
-      const saved = localStorage.getItem('aurora_custom_reviews');
+      const saved = localStorage.getItem("aurora_custom_reviews");
       if (saved) {
         const parsed = JSON.parse(saved) as SpaceReview[];
         const mapped: Record<string, SpaceReview> = {};
@@ -73,6 +78,7 @@ export default function CustomerDashboardPage() {
     return {};
   });
   const [holdSeconds, setHoldSeconds] = useState<number>(745);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -81,10 +87,22 @@ export default function CustomerDashboardPage() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!selectedTicket && !reviewTarget) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedTicket(null);
+        setReviewTarget(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedTicket, reviewTarget]);
+
   const openReviewModal = (booking: BookingItem) => {
     setReviewTarget(booking);
     setRatingInput(5);
-    setCommentInput('');
+    setCommentInput("");
   };
 
   const handleSubmitReview = (e: React.FormEvent) => {
@@ -98,15 +116,21 @@ export default function CustomerDashboardPage() {
       authorName: MOCK_CUSTOMER.name,
       rating: ratingInput,
       comment: commentInput.trim(),
-      createdAt: 'Baru saja',
+      createdAt: "Baru saja",
       verifiedBooking: true,
     };
 
-    const nextMap = { ...submittedReviews, [reviewTarget.bookingCode]: newReview };
+    const nextMap = {
+      ...submittedReviews,
+      [reviewTarget.bookingCode]: newReview,
+    };
     setSubmittedReviews(nextMap);
 
     try {
-      localStorage.setItem('aurora_custom_reviews', JSON.stringify(Object.values(nextMap)));
+      localStorage.setItem(
+        "aurora_custom_reviews",
+        JSON.stringify(Object.values(nextMap)),
+      );
     } catch {
       // Abaikan jika storage penuh
     }
@@ -114,76 +138,128 @@ export default function CustomerDashboardPage() {
     setReviewTarget(null);
   };
 
-  const activeCount = MOCK_BOOKINGS.filter((b) => b.status === 'CONFIRMED').length;
-  const pendingCount = MOCK_BOOKINGS.filter((b) => b.status === 'PENDING_PAYMENT').length;
+  const activeCount = MOCK_BOOKINGS.filter(
+    (b) => b.status === "CONFIRMED",
+  ).length;
+  const pendingCount = MOCK_BOOKINGS.filter(
+    (b) => b.status === "PENDING_PAYMENT",
+  ).length;
   const completedCount = MOCK_BOOKINGS.filter(
-    (b) => b.status === 'COMPLETED' || b.status === 'CANCELLED'
+    (b) => b.status === "COMPLETED" || b.status === "CANCELLED",
   ).length;
 
   const filteredBookings = MOCK_BOOKINGS.filter((booking) => {
-    if (activeTab === 'ALL') return true;
-    if (activeTab === 'CONFIRMED') return booking.status === 'CONFIRMED';
-    if (activeTab === 'PENDING_PAYMENT') return booking.status === 'PENDING_PAYMENT';
-    return booking.status === 'COMPLETED' || booking.status === 'CANCELLED';
+    if (activeTab === "ALL") return true;
+    if (activeTab === "CONFIRMED") return booking.status === "CONFIRMED";
+    if (activeTab === "PENDING_PAYMENT")
+      return booking.status === "PENDING_PAYMENT";
+    return booking.status === "COMPLETED" || booking.status === "CANCELLED";
   });
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       {/* Header Profil & Aksi Cepat */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-(--border-subtle)">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
-          <span className="text-xs font-medium text-(--text-muted)">
-            Dashboard Penyewa • {MOCK_CUSTOMER.email}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-(--text-muted)">
+              Dashboard Penyewa • {MOCK_CUSTOMER.email}
+            </span>
+            <span className="px-2 py-0.5 rounded border border-(--border-subtle) bg-(--bg-subtle) text-[11px] font-medium text-(--text-secondary)">
+              [DATA SIMULASI] Belum terhubung ke API
+            </span>
+          </div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary) mt-1">
             Halo, {MOCK_CUSTOMER.name}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-0.5">
-            Kelola E-Ticket aktif, selesaikan pembayaran slot terkunci, atau tulis ulasan sesi selesai.
+            Kelola E-Ticket aktif, selesaikan pembayaran slot terkunci, atau
+            tulis ulasan sesi selesai.
           </p>
         </div>
 
         <Link
           href="/spaces"
-          className="self-start md:self-auto px-4 py-2.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-sm font-semibold transition"
+          className="min-h-11 inline-flex items-center self-start md:self-auto px-4 py-2.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
         >
           + Pesan Ruangan Baru
         </Link>
       </div>
 
-      {/* Ringkasan Status */}
+      {/* Ringkasan Status: sorot Menunggu Pembayaran jika ada pesanan tertunda */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-lg border border-(--border-subtle) bg-(--bg-surface)">
-          <div className="text-xs text-(--text-muted)">E-Ticket Siap Digunakan</div>
+        <div
+          className={`p-5 rounded-lg ${
+            pendingCount > 0
+              ? "border-2 border-(--text-primary) bg-(--bg-surface)"
+              : "border border-(--border-subtle) bg-(--bg-subtle)/50"
+          }`}
+        >
+          <div className="text-xs font-semibold text-(--text-primary)">
+            Menunggu Pembayaran
+          </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
-            {activeCount} <span className="text-xs font-normal text-(--text-muted)">sesi</span>
+            {pendingCount}{" "}
+            <span className="text-xs font-normal text-(--text-muted)">
+              pesanan
+            </span>
           </div>
         </div>
 
-        <div className="p-5 rounded-lg border border-(--border-subtle) bg-(--bg-surface)">
-          <div className="text-xs text-(--text-muted)">Menunggu Pembayaran</div>
+        <div className="p-5 rounded-lg border border-(--border-subtle) bg-(--bg-subtle)/50">
+          <div className="text-xs text-(--text-muted)">
+            E-Ticket Siap Digunakan
+          </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
-            {pendingCount} <span className="text-xs font-normal text-(--text-muted)">pesanan</span>
+            {activeCount}{" "}
+            <span className="text-xs font-normal text-(--text-muted)">
+              sesi
+            </span>
           </div>
         </div>
 
-        <div className="p-5 rounded-lg border border-(--border-subtle) bg-(--bg-surface)">
-          <div className="text-xs text-(--text-muted)">Riwayat Sesi Selesai</div>
+        <div className="p-5 rounded-lg border border-(--border-subtle) bg-(--bg-subtle)/50">
+          <div className="text-xs text-(--text-muted)">
+            Riwayat Sesi Selesai
+          </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
-            {completedCount} <span className="text-xs font-normal text-(--text-muted)">sesi</span>
+            {completedCount}{" "}
+            <span className="text-xs font-normal text-(--text-muted)">
+              sesi
+            </span>
           </div>
         </div>
       </section>
+
+      {paymentNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3.5 rounded-lg border border-(--border-subtle) bg-(--status-warning-bg) text-(--status-warning-text) text-xs font-medium flex items-center justify-between gap-3"
+        >
+          <span>{paymentNotice}</span>
+          <button
+            type="button"
+            onClick={() => setPaymentNotice(null)}
+            className="min-h-11 px-3 py-1.5 rounded-md font-semibold underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
 
       {/* Filter Tab */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-center gap-2 border-b border-(--border-subtle) pb-3">
           {(
             [
-              { id: 'ALL', label: `Semua (${MOCK_BOOKINGS.length})` },
-              { id: 'CONFIRMED', label: `Tiket Aktif (${activeCount})` },
-              { id: 'PENDING_PAYMENT', label: `Menunggu Bayar (${pendingCount})` },
-              { id: 'HISTORY', label: `Riwayat (${completedCount})` },
+              { id: "ALL", label: `Semua (${MOCK_BOOKINGS.length})` },
+              { id: "CONFIRMED", label: `Tiket Aktif (${activeCount})` },
+              {
+                id: "PENDING_PAYMENT",
+                label: `Menunggu Bayar (${pendingCount})`,
+              },
+              { id: "HISTORY", label: `Riwayat (${completedCount})` },
             ] as const
           ).map((tab) => {
             const isActive = activeTab === tab.id;
@@ -192,10 +268,10 @@ export default function CustomerDashboardPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-1.5 rounded-md text-[13px] font-medium transition cursor-pointer ${
+                className={`min-h-11 px-3.5 py-2 rounded-md text-[13px] font-medium transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary) ${
                   isActive
-                    ? 'bg-(--text-primary) text-(--bg-surface)'
-                    : 'bg-(--bg-subtle) text-(--text-secondary) hover:text-(--text-primary)'
+                    ? "bg-(--text-primary) text-(--bg-surface)"
+                    : "bg-(--bg-subtle) text-(--text-secondary) hover:text-(--text-primary)"
                 }`}
               >
                 {tab.label}
@@ -206,22 +282,18 @@ export default function CustomerDashboardPage() {
 
         {/* Daftar Pesanan */}
         {filteredBookings.length === 0 ? (
-          <div className="p-10 rounded-lg border border-(--border-subtle) bg-(--bg-surface) text-center space-y-3">
-            <h2 className="text-base font-semibold text-(--text-primary)">
-              Belum ada pesanan pada kategori ini
-            </h2>
-            <p className="text-sm text-(--text-muted)">
-              Jelajahi katalog ruang rapat, coworking space, dan studio musik yang tersedia.
-            </p>
-            <div className="pt-1">
+          <EmptyState
+            title="Belum ada pesanan pada kategori ini"
+            description="Jelajahi katalog ruang rapat, coworking space, dan studio musik yang tersedia."
+            action={
               <Link
                 href="/spaces"
-                className="inline-block px-4 py-2 rounded-md bg-(--accent-primary) text-(--accent-contrast) text-xs font-semibold"
+                className="min-h-11 inline-flex items-center px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               >
                 Cari Ruangan Sekarang
               </Link>
-            </div>
-          </div>
+            }
+          />
         ) : (
           <div className="space-y-4">
             {filteredBookings.map((booking) => {
@@ -265,13 +337,16 @@ export default function CustomerDashboardPage() {
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--text-muted) pt-0.5">
                         <span>
-                          Jadwal: <strong className="text-(--text-primary)">{booking.date}</strong>
+                          Jadwal:{" "}
+                          <strong className="text-(--text-primary)">
+                            {booking.date}
+                          </strong>
                         </span>
                         <span className="font-mono-tabular">
-                          Jam:{' '}
+                          Jam:{" "}
                           <strong className="text-(--text-primary)">
                             {booking.startTime} – {booking.endTime} WITA
-                          </strong>{' '}
+                          </strong>{" "}
                           ({booking.durationHours} jam)
                         </span>
                       </div>
@@ -281,65 +356,72 @@ export default function CustomerDashboardPage() {
                   {/* Kanan: Total Biaya & Tombol Aksi */}
                   <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-(--border-subtle) shrink-0">
                     <div className="lg:text-right font-mono-tabular">
-                      <div className="text-[11px] text-(--text-muted)">Total Pembayaran</div>
+                      <div className="text-[11px] text-(--text-muted)">
+                        Total Pembayaran
+                      </div>
                       <div className="text-base font-bold text-(--text-primary)">
-                        Rp {booking.totalPrice.toLocaleString('id-ID')}
+                        Rp {booking.totalPrice.toLocaleString("id-ID")}
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      {booking.status === 'CONFIRMED' && (
+                      {booking.status === "CONFIRMED" && (
                         <button
                           type="button"
                           onClick={() => setSelectedTicket(booking)}
-                          className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer"
+                          className="min-h-11 px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                         >
                           Lihat E-Ticket
                         </button>
                       )}
 
-                      {booking.status === 'PENDING_PAYMENT' && (
+                      {booking.status === "PENDING_PAYMENT" && (
                         <>
-                          <span className="font-mono-tabular text-xs font-semibold text-amber-700 bg-amber-500/10 px-2.5 py-1.5 rounded-md">
+                          <span className="font-mono-tabular text-xs font-semibold text-(--status-warning-text) bg-(--status-warning-bg) px-2.5 py-1.5 rounded-md">
                             Sisa {formatCountdown(holdSeconds)}
                           </span>
-                          <Link
-                            href={`/checkout/${booking.id}`}
-                            className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition"
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPaymentNotice(
+                                `[DATA SIMULASI] Pembayaran untuk #${booking.bookingCode} (${booking.space.name}) belum terhubung ke payment gateway.`,
+                              )
+                            }
+                            className="min-h-11 px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                           >
                             Bayar Sekarang
-                          </Link>
+                          </button>
                         </>
                       )}
 
-                      {booking.status === 'COMPLETED' && (
+                      {booking.status === "COMPLETED" && (
                         <>
                           {existingReview ? (
-                            <span className="px-3 py-2 rounded-md bg-amber-500/15 text-amber-800 font-mono-tabular text-xs font-semibold">
+                            <span className="px-3 py-2 rounded-md bg-(--status-warning-bg) text-(--status-warning-text) font-mono-tabular text-xs font-semibold">
                               ★ Diulas ({existingReview.rating}/5)
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => openReviewModal(booking)}
-                              className="px-3.5 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer"
+                              className="min-h-11 px-3.5 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                             >
                               Beri Ulasan
                             </button>
                           )}
                           <Link
                             href={`/spaces/${booking.space.slug}`}
-                            className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition"
+                            className="min-h-11 inline-flex items-center px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                           >
                             Pesan Lagi
                           </Link>
                         </>
                       )}
 
-                      {booking.status === 'CANCELLED' && (
+                      {booking.status === "CANCELLED" && (
                         <Link
                           href={`/spaces/${booking.space.slug}`}
-                          className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition"
+                          className="min-h-11 inline-flex items-center px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                         >
                           Pesan Lagi
                         </Link>
@@ -356,6 +438,9 @@ export default function CustomerDashboardPage() {
       {/* Modal E-Ticket Check-in */}
       {selectedTicket && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ticket-modal-title"
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
           onClick={() => setSelectedTicket(null)}
         >
@@ -365,25 +450,33 @@ export default function CustomerDashboardPage() {
           >
             <div className="flex items-start justify-between border-b border-(--border-subtle) pb-4">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-(--status-success-text)">
+                <span className="text-[11px] font-semibold text-(--status-success-text)">
                   E-Ticket Terkonfirmasi
                 </span>
-                <h3 className="text-lg font-bold text-(--text-primary) mt-0.5">
+                <h3
+                  id="ticket-modal-title"
+                  className="text-lg font-bold text-(--text-primary) mt-0.5"
+                >
                   {selectedTicket.space.name}
                 </h3>
-                <p className="text-xs text-(--text-muted)">{selectedTicket.space.venueName}</p>
+                <p className="text-xs text-(--text-muted)">
+                  {selectedTicket.space.venueName}
+                </p>
               </div>
               <button
                 type="button"
+                aria-label="Tutup modal E-Ticket"
                 onClick={() => setSelectedTicket(null)}
-                className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary) px-2 py-1 cursor-pointer"
+                className="min-h-11 px-3 py-2 rounded-md text-xs font-medium text-(--text-muted) hover:text-(--text-primary) cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               >
-                Tutup ✕
+                Tutup
               </button>
             </div>
 
             <div className="p-4 rounded-lg bg-(--bg-subtle) border border-dashed border-(--border-subtle) text-center space-y-1">
-              <div className="text-[11px] text-(--text-muted)">Kode Check-in Lokasi</div>
+              <div className="text-[11px] text-(--text-muted)">
+                Kode Check-in Lokasi
+              </div>
               <div className="text-2xl font-bold font-mono-tabular tracking-wider text-(--text-primary)">
                 {selectedTicket.bookingCode}
               </div>
@@ -395,11 +488,15 @@ export default function CustomerDashboardPage() {
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between">
                 <span className="text-(--text-muted)">Nama Penyewa</span>
-                <span className="font-medium text-(--text-primary)">{MOCK_CUSTOMER.name}</span>
+                <span className="font-medium text-(--text-primary)">
+                  {MOCK_CUSTOMER.name}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-(--text-muted)">Tanggal</span>
-                <span className="font-medium text-(--text-primary)">{selectedTicket.date}</span>
+                <span className="font-medium text-(--text-primary)">
+                  {selectedTicket.date}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-(--text-muted)">Waktu Sewa</span>
@@ -424,7 +521,7 @@ export default function CustomerDashboardPage() {
             <button
               type="button"
               onClick={() => setSelectedTicket(null)}
-              className="w-full py-2.5 rounded-md bg-(--text-primary) text-(--bg-surface) text-xs font-semibold cursor-pointer"
+              className="min-h-11 w-full py-2.5 rounded-md bg-(--text-primary) text-(--bg-surface) text-xs font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             >
               Selesai
             </button>
@@ -435,6 +532,9 @@ export default function CustomerDashboardPage() {
       {/* Modal Form Beri Ulasan (Verified Booking Review) */}
       {reviewTarget && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="review-modal-title"
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
           onClick={() => setReviewTarget(null)}
         >
@@ -445,37 +545,44 @@ export default function CustomerDashboardPage() {
           >
             <div className="flex items-start justify-between border-b border-(--border-subtle) pb-4">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-(--text-muted)">
+                <span className="text-[11px] font-semibold text-(--text-muted)">
                   Ulasan Sesi #{reviewTarget.bookingCode}
                 </span>
-                <h3 className="text-lg font-bold text-(--text-primary) mt-0.5">
+                <h3
+                  id="review-modal-title"
+                  className="text-lg font-bold text-(--text-primary) mt-0.5"
+                >
                   {reviewTarget.space.name}
                 </h3>
-                <p className="text-xs text-(--text-muted)">{reviewTarget.date}</p>
+                <p className="text-xs text-(--text-muted)">
+                  {reviewTarget.date}
+                </p>
               </div>
               <button
                 type="button"
+                aria-label="Tutup modal ulasan"
                 onClick={() => setReviewTarget(null)}
-                className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary) px-2 py-1 cursor-pointer"
+                className="min-h-11 px-3 py-2 rounded-md text-xs font-medium text-(--text-muted) hover:text-(--text-primary) cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               >
-                Tutup ✕
+                Tutup
               </button>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-(--text-primary)">
+            <fieldset className="space-y-1.5">
+              <legend className="block text-xs font-medium text-(--text-primary)">
                 Penilaian Kualitas Ruangan &amp; Fasilitas
-              </label>
+              </legend>
               <div className="flex items-center gap-1.5">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
+                    aria-label={`Beri ${star} bintang`}
                     onClick={() => setRatingInput(star)}
-                    className={`w-9 h-9 rounded-md border text-base font-bold transition cursor-pointer ${
+                    className={`min-w-11 min-h-11 rounded-md border text-base font-bold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary) ${
                       star <= ratingInput
-                        ? 'border-amber-400 bg-amber-500/15 text-amber-600'
-                        : 'border-(--border-subtle) bg-(--bg-subtle) text-(--text-muted)'
+                        ? "border-(--status-warning-text)/40 bg-(--status-warning-bg) text-(--status-warning-text)"
+                        : "border-(--border-subtle) bg-(--bg-subtle) text-(--text-muted)"
                     }`}
                   >
                     ★
@@ -485,7 +592,7 @@ export default function CustomerDashboardPage() {
                   {ratingInput} / 5
                 </span>
               </div>
-            </div>
+            </fieldset>
 
             <div className="space-y-1.5">
               <label
@@ -501,7 +608,7 @@ export default function CustomerDashboardPage() {
                 value={commentInput}
                 onChange={(e) => setCommentInput(e.target.value)}
                 placeholder="Ceritakan kebersihan ruangan, kestabilan Wi-Fi, atau kelengkapan alat tambahan yang Anda gunakan..."
-                className="w-full rounded-md border border-(--border-subtle) bg-(--bg-canvas) p-3 text-xs text-(--text-primary) placeholder:text-(--text-muted) focus:outline-none focus:border-(--accent-primary)"
+                className="w-full rounded-md border border-(--border-subtle) bg-(--bg-canvas) p-3 text-xs text-(--text-primary) placeholder:text-(--text-muted) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               />
             </div>
 
@@ -509,13 +616,13 @@ export default function CustomerDashboardPage() {
               <button
                 type="button"
                 onClick={() => setReviewTarget(null)}
-                className="px-4 py-2 rounded-md border border-(--border-subtle) text-xs font-medium text-(--text-secondary) hover:text-(--text-primary) cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-md border border-(--border-subtle) text-xs font-medium text-(--text-secondary) hover:text-(--text-primary) cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-xs font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               >
                 Kirim Ulasan
               </button>

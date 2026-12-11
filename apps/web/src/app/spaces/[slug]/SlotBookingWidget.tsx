@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from '@/lib/auth-client';
 import {
   ADDITIONAL_ITEMS_BY_CATEGORY,
   MOCK_REVIEWS,
@@ -23,6 +24,7 @@ const ALL_SLOTS = [
 
 export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
   const router = useRouter();
+  const { data: session } = useSession();
   const [date, setDate] = useState('2026-12-05');
   const [selectedSlots, setSelectedSlots] = useState<string[]>(['10:00 - 11:00']);
   const [selectedAddons, setSelectedAddons] = useState<Record<string, number>>({});
@@ -65,8 +67,9 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
       const current = prev[item.id] ?? 0;
       const next = Math.min(item.maxQty, Math.max(0, current + delta));
       if (next === 0) {
-        const { [item.id]: _, ...rest } = prev;
-        return rest;
+        const nextMap = { ...prev };
+        delete nextMap[item.id];
+        return nextMap;
       }
       return { ...prev, [item.id]: next };
     });
@@ -87,7 +90,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
   const addonsSubtotal = selectedAddonDetails.reduce((sum, item) => sum + item.subtotal, 0);
   const totalPrice = roomSubtotal + addonsSubtotal;
 
-  const handleGuestBookAttempt = () => {
+  const handleBookAttempt = () => {
     if (selectedSlots.length === 0) return;
 
     const draftBooking = {
@@ -107,6 +110,14 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
       totalPrice,
     };
     sessionStorage.setItem('aurora_pending_booking_draft', JSON.stringify(draftBooking));
+
+    if (session?.user) {
+      setInfoMessage(
+        `[DATA SIMULASI] Draft kunci slot (${selectedSlots.length} jam) tersimpan untuk ${session.user.name}. Integrasi API penguncian jadwal 15 menit & pembayaran sedang disiapkan.`
+      );
+      return;
+    }
+
     router.push(`/login?redirect=/spaces/${space.slug}`);
   };
 
@@ -153,9 +164,10 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
             </div>
             <input
               type="date"
+              aria-label="Pilih tanggal sewa"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-canvas) font-mono-tabular text-xs font-medium text-(--text-primary)"
+              className="min-h-11 px-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-canvas) font-mono-tabular text-xs font-medium text-(--text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             />
           </div>
 
@@ -169,7 +181,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
               Dipilih
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs bg-(--status-warning-bg) border border-amber-300" />
+              <span className="w-3 h-3 rounded-xs bg-(--status-warning-bg) border border-(--status-warning-text)/40" />
               Dikunci User Lain (15m)
             </span>
             <span className="flex items-center gap-1.5">
@@ -198,7 +210,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                     onClick={() =>
                       setInfoMessage(`Slot ${slot} sudah terisi atau dalam jadwal maintenance.`)
                     }
-                    className="py-2.5 px-3 rounded-md border border-(--border-subtle) bg-(--bg-subtle) text-xs text-(--text-muted) line-through cursor-not-allowed"
+                    className="min-h-11 py-2.5 px-3 rounded-md border border-(--border-subtle) bg-(--bg-subtle) text-xs text-(--text-muted) line-through cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                   >
                     {slot}
                     <span className="block text-[10px] no-underline mt-0.5">Terisi</span>
@@ -216,7 +228,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                         `Slot ${slot} sedang dikunci pengguna lain (menunggu pembayaran 15 menit).`
                       )
                     }
-                    className="py-2.5 px-3 rounded-md border border-amber-300 bg-(--status-warning-bg) text-xs text-(--status-warning-text) cursor-not-allowed"
+                    className="min-h-11 py-2.5 px-3 rounded-md border border-(--status-warning-text)/40 bg-(--status-warning-bg) text-xs text-(--status-warning-text) cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                   >
                     {slot}
                     <span className="block text-[10px] mt-0.5">Hold 15m</span>
@@ -229,16 +241,16 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                   key={slot}
                   type="button"
                   onClick={() => toggleSlot(slot)}
-                  className={`py-2.5 px-3 rounded-md border text-xs font-medium transition cursor-pointer ${
+                  className={`min-h-11 py-2.5 px-3 rounded-md border text-xs font-medium transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary) ${
                     isSelected
-                      ? 'border-(--accent-primary) bg-(--accent-primary) text-(--accent-contrast)'
+                      ? 'border-(--text-primary) bg-(--accent-primary) text-(--text-primary)'
                       : 'border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) text-(--text-primary)'
                   }`}
                 >
                   {slot}
                   <span
                     className={`block text-[10px] mt-0.5 ${
-                      isSelected ? 'text-white/90' : 'text-(--status-success-text)'
+                      isSelected ? 'text-(--text-primary)/80 font-semibold' : 'text-(--status-success-text)'
                     }`}
                   >
                     {isSelected ? 'Dipilih' : 'Kosong'}
@@ -294,7 +306,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                         aria-label={`Kurangi ${item.name}`}
                         disabled={qty === 0}
                         onClick={() => updateAddonQty(item, -1)}
-                        className="w-8 h-8 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) disabled:opacity-35 text-sm font-semibold text-(--text-primary) transition cursor-pointer disabled:cursor-not-allowed"
+                        className="min-w-11 min-h-11 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) disabled:opacity-35 text-sm font-semibold text-(--text-primary) transition cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                       >
                         −
                       </button>
@@ -306,7 +318,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                         aria-label={`Tambah ${item.name}`}
                         disabled={qty >= item.maxQty}
                         onClick={() => updateAddonQty(item, 1)}
-                        className="w-8 h-8 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) disabled:opacity-35 text-sm font-semibold text-(--text-primary) transition cursor-pointer disabled:cursor-not-allowed"
+                        className="min-w-11 min-h-11 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) disabled:opacity-35 text-sm font-semibold text-(--text-primary) transition cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                       >
                         +
                       </button>
@@ -360,7 +372,7 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
                     <span className="text-[11px] text-(--text-muted)">{review.createdAt}</span>
                   </div>
 
-                  <div className="text-xs font-mono-tabular text-amber-600 font-semibold">
+                  <div className="text-xs font-mono-tabular text-(--status-warning-text) font-semibold">
                     {'★'.repeat(review.rating)}
                     <span className="text-(--text-muted)">{'☆'.repeat(5 - review.rating)}</span>
                   </div>
@@ -444,14 +456,16 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
         <button
           type="button"
           disabled={selectedSlots.length === 0}
-          onClick={handleGuestBookAttempt}
-          className="w-full py-2.5 px-4 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) disabled:opacity-40 text-(--accent-contrast) text-sm font-semibold transition cursor-pointer"
+          onClick={handleBookAttempt}
+          className="min-h-11 w-full py-2.5 px-4 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) disabled:opacity-40 text-(--text-primary) text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
         >
-          Masuk untuk Kunci Slot
+          {session?.user ? 'Kunci Slot (Simulasi)' : 'Masuk untuk Kunci Slot'}
         </button>
 
         <p className="text-xs text-(--text-muted) leading-relaxed">
-          Anda sedang menjelajah sebagai <strong>Guest</strong>. Masuk atau daftar akun terlebih dahulu untuk mengunci jadwal selama 15 menit.
+          {session?.user
+            ? `Masuk sebagai ${session.user.name}. Klik tombol di atas untuk menyimpan draft jadwal (data simulasi).`
+            : 'Anda sedang menjelajah sebagai Guest. Masuk atau daftar akun terlebih dahulu untuk mengunci jadwal selama 15 menit.'}
         </p>
       </aside>
     </div>

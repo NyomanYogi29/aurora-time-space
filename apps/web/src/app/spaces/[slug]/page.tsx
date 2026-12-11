@@ -19,10 +19,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const space = MOCK_SPACES.find((s) => s.slug === slug);
-  if (!space) return { title: 'Ruangan Tidak Ditemukan — Aurora Time Space' };
+  if (!space) return { title: 'Ruangan Tidak Ditemukan - Aurora Time Space' };
 
   return {
-    title: `${space.name} (${CATEGORY_LABELS[space.category]}) — Aurora Time Space`,
+    title: `${space.name} (${CATEGORY_LABELS[space.category]}) - Aurora Time Space`,
     description: `${space.description} Tarif Rp ${space.pricePerHour.toLocaleString('id-ID')}/jam di ${space.city}.`,
   };
 }
@@ -41,7 +41,7 @@ async function SpaceDetailContent({ params }: Props) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    name: `${space.name} — ${space.venueName}`,
+    name: `${space.name} - ${space.venueName}`,
     description: space.description,
     address: {
       '@type': 'PostalAddress',
@@ -64,7 +64,7 @@ async function SpaceDetailContent({ params }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/spaces"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-(--text-secondary) hover:text-(--text-primary) transition"
+            className="min-h-11 inline-flex items-center gap-1.5 text-[13px] font-medium text-(--text-secondary) hover:text-(--text-primary) transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
           >
             <span>←</span>
             <span>Kembali ke Katalog Ruang</span>
@@ -92,8 +92,11 @@ async function SpaceDetailContent({ params }: Props) {
               <span className="px-2.5 py-0.5 rounded-md bg-(--status-success-bg) text-(--status-success-text) text-xs font-semibold">
                 Terverifikasi
               </span>
-              <span className="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-800 font-mono-tabular text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-md bg-(--status-warning-bg) text-(--status-warning-text) font-mono-tabular text-xs font-semibold">
                 ★ {avgRating} ({initialReviews.length} ulasan)
+              </span>
+              <span className="px-2 py-0.5 rounded border border-(--border-subtle) bg-(--bg-subtle) text-[11px] font-medium text-(--text-secondary)">
+                [DATA SIMULASI]
               </span>
             </div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-(--text-primary)">
