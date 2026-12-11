@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CATEGORY_LABELS, MOCK_SPACES } from '@/data/mockData';
+import { CATEGORY_LABELS, MOCK_REVIEWS, MOCK_SPACES } from '@/data/mockData';
 import SlotBookingWidget from './SlotBookingWidget';
 
 interface Props {
@@ -31,6 +31,12 @@ async function SpaceDetailContent({ params }: Props) {
   const { slug } = await params;
   const space = MOCK_SPACES.find((s) => s.slug === slug);
   if (!space) notFound();
+
+  const initialReviews = MOCK_REVIEWS.filter((r) => r.spaceSlug === space.slug);
+  const avgRating =
+    initialReviews.length > 0
+      ? (initialReviews.reduce((acc, r) => acc + r.rating, 0) / initialReviews.length).toFixed(1)
+      : '5.0';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -79,12 +85,15 @@ async function SpaceDetailContent({ params }: Props) {
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2">
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="px-2.5 py-0.5 rounded-md bg-(--bg-subtle) text-xs font-medium text-(--text-secondary)">
                 {CATEGORY_LABELS[space.category]}
               </span>
               <span className="px-2.5 py-0.5 rounded-md bg-(--status-success-bg) text-(--status-success-text) text-xs font-semibold">
                 Terverifikasi
+              </span>
+              <span className="px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-800 font-mono-tabular text-xs font-semibold">
+                ★ {avgRating} ({initialReviews.length} ulasan)
               </span>
             </div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-(--text-primary)">
