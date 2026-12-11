@@ -1,6 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { Lock, Unlock } from 'lucide-react';
+import { EmptyState } from '@aurora/ui/components/data-state';
+import { Badge } from '@aurora/ui/components/ui/badge';
+import { Card } from '@aurora/ui/components/ui/card';
+import { Input } from '@aurora/ui/components/ui/input';
+import { Select } from '@aurora/ui/components/ui/select';
 import { CATEGORY_LABELS, MOCK_SPACES } from '@/data/mockData';
 import { VENDOR_ALL_SLOTS } from '@/data/mockOperations';
 
@@ -20,7 +26,12 @@ export default function VendorSchedulePage() {
   if (!activeSpace) {
     return (
       <main className="max-w-7xl mx-auto px-6 py-8">
-        <p className="text-sm text-(--text-muted)">Data ruangan belum tersedia.</p>
+        <Card className="p-4">
+          <EmptyState
+            title="Data ruangan belum tersedia."
+            description="Tambahkan unit ruangan terlebih dahulu untuk mengelola jadwal okupansi."
+          />
+        </Card>
       </main>
     );
   }
@@ -48,30 +59,40 @@ export default function VendorSchedulePage() {
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
             Kalender Okupansi &amp; Blokir Maintenance
           </h1>
-          <p className="text-[13px] text-(--text-muted) mt-0.5">
-            Pantau jadwal terisi penyewa dan kunci slot jam tertentu untuk kebutuhan perawatan ruangan.
-          </p>
+          <div className="flex flex-wrap items-center gap-2 mt-1">
+            <p className="text-[13px] text-(--text-muted)">
+              Pantau jadwal terisi penyewa dan kunci slot jam tertentu untuk kebutuhan perawatan ruangan.
+            </p>
+            <Badge variant="outline" className="font-medium">
+              [DATA SIMULASI] Belum terhubung ke API
+            </Badge>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={selectedSlug}
-            onChange={(e) => setSelectedSlug(e.target.value)}
-            className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) text-xs font-medium text-(--text-primary)"
-          >
-            {MOCK_SPACES.map((space) => (
-              <option key={space.slug} value={space.slug}>
-                {space.name} ({CATEGORY_LABELS[space.category]})
-              </option>
-            ))}
-          </select>
+          <div className="w-full sm:w-64">
+            <Select
+              aria-label="Pilih ruangan"
+              value={selectedSlug}
+              onChange={(e) => setSelectedSlug(e.target.value)}
+            >
+              {MOCK_SPACES.map((space) => (
+                <option key={space.slug} value={space.slug}>
+                  {space.name} ({CATEGORY_LABELS[space.category]})
+                </option>
+              ))}
+            </Select>
+          </div>
 
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) font-mono-tabular text-xs font-medium text-(--text-primary)"
-          />
+          <div className="w-full sm:w-44">
+            <Input
+              type="date"
+              aria-label="Pilih tanggal"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="font-mono-tabular font-medium"
+            />
+          </div>
         </div>
       </div>
 
@@ -82,21 +103,21 @@ export default function VendorSchedulePage() {
           Kosong (Klik untuk Blokir Maintenance)
         </span>
         <span className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-xs bg-(--status-danger-bg) border border-red-300" />
+          <span className="w-3 h-3 rounded-xs bg-(--status-danger-bg) border border-(--status-danger-text)/30" />
           Blokir Maintenance Staff
         </span>
         <span className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-xs bg-(--status-success-bg) border border-emerald-300" />
+          <span className="w-3 h-3 rounded-xs bg-(--status-success-bg) border border-(--status-success-text)/30" />
           Terisi Penyewa (Lunas)
         </span>
         <span className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-xs bg-amber-500/20 border border-amber-300" />
+          <span className="w-3 h-3 rounded-xs bg-(--status-warning-bg) border border-(--status-warning-text)/30" />
           Hold Checkout (15 Menit)
         </span>
       </div>
 
       {/* Grid Slot Jam */}
-      <section className="p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-5">
+      <Card className="p-6 space-y-5">
         <div className="flex items-center justify-between border-b border-(--border-subtle) pb-4">
           <div>
             <h2 className="text-base font-semibold text-(--text-primary)">{activeSpace.name}</h2>
@@ -105,9 +126,9 @@ export default function VendorSchedulePage() {
               {activeSpace.address}
             </p>
           </div>
-          <span className="font-mono-tabular text-xs font-semibold text-(--text-secondary)">
+          <Badge variant="secondary" className="font-mono-tabular">
             {blockedForSpace.length} slot diblokir maintenance
-          </span>
+          </Badge>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 font-mono-tabular">
@@ -120,7 +141,7 @@ export default function VendorSchedulePage() {
               return (
                 <div
                   key={slot}
-                  className="p-4 rounded-lg border border-emerald-300 bg-(--status-success-bg) space-y-1"
+                  className="p-4 rounded-lg border border-(--status-success-text)/30 bg-(--status-success-bg) space-y-1"
                 >
                   <div className="text-xs font-bold text-(--status-success-text)">{slot}</div>
                   <div className="text-[11px] font-semibold text-(--status-success-text)">
@@ -137,10 +158,10 @@ export default function VendorSchedulePage() {
               return (
                 <div
                   key={slot}
-                  className="p-4 rounded-lg border border-amber-300 bg-amber-500/15 space-y-1"
+                  className="p-4 rounded-lg border border-(--status-warning-text)/30 bg-(--status-warning-bg) space-y-1"
                 >
-                  <div className="text-xs font-bold text-amber-800">{slot}</div>
-                  <div className="text-[11px] font-semibold text-amber-800">
+                  <div className="text-xs font-bold text-(--status-warning-text)">{slot}</div>
+                  <div className="text-[11px] font-semibold text-(--status-warning-text)">
                     Sedang Checkout (15m)
                   </div>
                   <div className="text-[10px] text-(--text-secondary)">
@@ -155,18 +176,25 @@ export default function VendorSchedulePage() {
                 key={slot}
                 type="button"
                 onClick={() => toggleMaintenanceSlot(slot)}
-                className={`p-4 rounded-lg border text-left transition cursor-pointer space-y-1 ${
+                className={`p-4 rounded-lg border text-left transition cursor-pointer space-y-1 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
                   isMaintenance
-                    ? 'border-red-300 bg-(--status-danger-bg)'
+                    ? 'border-(--status-danger-text)/30 bg-(--status-danger-bg)'
                     : 'border-(--border-subtle) bg-(--bg-canvas) hover:border-(--text-primary)'
                 }`}
               >
-                <div
-                  className={`text-xs font-bold ${
-                    isMaintenance ? 'text-(--status-danger-text)' : 'text-(--text-primary)'
-                  }`}
-                >
-                  {slot}
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-xs font-bold ${
+                      isMaintenance ? 'text-(--status-danger-text)' : 'text-(--text-primary)'
+                    }`}
+                  >
+                    {slot}
+                  </span>
+                  {isMaintenance ? (
+                    <Lock className="size-3.5 text-(--status-danger-text)" aria-hidden="true" />
+                  ) : (
+                    <Unlock className="size-3.5 text-(--text-muted)" aria-hidden="true" />
+                  )}
                 </div>
                 <div
                   className={`text-[11px] font-semibold ${
@@ -184,7 +212,7 @@ export default function VendorSchedulePage() {
             );
           })}
         </div>
-      </section>
+      </Card>
     </main>
   );
 }
