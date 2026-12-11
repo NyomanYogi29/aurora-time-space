@@ -14,6 +14,39 @@ enum Role {
   ADMIN
 }
 
+enum SpaceCategory {
+  MEETING_ROOM
+  COWORKING_SPACE
+  MUSIC_STUDIO
+}
+
+enum SpaceStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum AddOnPricingUnit {
+  PER_HOUR
+  PER_BOOKING
+}
+
+enum BookingStatus {
+  LOCKED
+  PENDING_PAYMENT
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
 model HealthCheck {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -30,6 +63,9 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  venues        Venue[]
+  bookings      Booking[]
+  reviews       Review[]
 
   @@unique([email])
   @@map("user")
@@ -81,4 +117,200 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Venue {
+  id          String   @id @default(cuid())
+  vendorId    String
+  vendor      User     @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name        String
+  city        String
+  address     String
+  description String?
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  spaces      Space[]
+
+  @@index([vendorId])
+  @@index([city])
+  @@map("venue")
+}
+
+model Space {
+  id               String            @id @default(cuid())
+  venueId          String
+  venue            Venue             @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  slug             String            @unique
+  name             String
+  description      String
+  category         SpaceCategory
+  pricePerHour     Int
+  capacity         Int
+  primaryImage     String
+  openTime         String            @default("09:00")
+  closeTime        String            @default("18:00")
+  status           SpaceStatus       @default(PENDING_REVIEW)
+  avgRating        Float             @default(0)
+  reviewCount      Int               @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  images           SpaceImage[]
+  facilities       Facility[]
+  additionalItems  AdditionalItem[]
+  maintenanceSlots MaintenanceSlot[]
+  bookings         Booking[]
+  reviews          Review[]
+
+  @@index([venueId])
+  @@index([category, status, avgRating])
+  @@index([avgRating])
+  @@map("space")
+}
+
+model SpaceImage {
+  id        String @id @default(cuid())
+  spaceId   String
+  space     Space  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int    @default(0)
+
+  @@index([spaceId])
+  @@map("space_image")
+}
+
+model Facility {
+  id      String  @id @default(cuid())
+  spaceId String
+  space   Space   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  name    String
+  icon    String?
+  notes   String?
+
+  @@index([spaceId])
+  @@map("facility")
+}
+
+model AdditionalItem {
+  id           String                  @id @default(cuid())
+  spaceId      String
+  space        Space                   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  price        Int
+  pricingUnit  AddOnPricingUnit        @default(PER_BOOKING)
+  maxQty       Int                     @default(1)
+  isActive     Boolean                 @default(true)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  bookingItems BookingAdditionalItem[]
+
+  @@index([spaceId, isActive])
+  @@map("additional_item")
+}
+
+model Booking {
+  id              String                  @id @default(cuid())
+  bookingCode     String                  @unique
+  userId          String
+  user            User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spaceId         String
+  space           Space                   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  bookingDate     DateTime                @db.Date
+  baseTotal       Int
+  addOnTotal      Int                     @default(0)
+  grandTotal      Int
+  status          BookingStatus           @default(LOCKED)
+  lockedUntil     DateTime?
+  notes           String?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  slots           BookingSlot[]
+  additionalItems BookingAdditionalItem[]
+  payment         Payment?
+  review          Review?
+
+  @@index([userId])
+  @@index([spaceId, bookingDate, status])
+  @@index([status, lockedUntil])
+  @@map("booking")
+}
+
+model BookingSlot {
+  id          String   @id @default(cuid())
+  bookingId   String
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  spaceId     String
+  bookingDate DateTime @db.Date
+  startTime   String
+  endTime     String
+
+  @@index([bookingId])
+  @@index([spaceId, bookingDate, startTime])
+  @@map("booking_slot")
+}
+
+model BookingAdditionalItem {
+  id               String           @id @default(cuid())
+  bookingId        String
+  booking          Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  additionalItemId String
+  additionalItem   AdditionalItem   @relation(fields: [additionalItemId], references: [id], onDelete: Restrict)
+  itemName         String
+  unitPrice        Int
+  pricingUnit      AddOnPricingUnit
+  quantity         Int
+  subtotal         Int
+
+  @@index([bookingId])
+  @@map("booking_additional_item")
+}
+
+model MaintenanceSlot {
+  id        String   @id @default(cuid())
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  startTime String
+  endTime   String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([spaceId, date])
+  @@map("maintenance_slot")
+}
+
+model Payment {
+  id         String        @id @default(cuid())
+  bookingId  String        @unique
+  booking    Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  provider   String
+  externalId String?
+  amount     Int
+  status     PaymentStatus @default(PENDING)
+  paymentUrl String?
+  paidAt     DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([status])
+  @@map("payment")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  spaceId   String
+  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([spaceId, rating])
+  @@index([userId])
+  @@map("review")
 }
