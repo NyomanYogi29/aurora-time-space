@@ -5,4 +5,8 @@
 export const clientEnv = Object.freeze({
   NEXT_PUBLIC_API_URL:
     process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:3001",
+  NEXT_PUBLIC_SITE_URL:
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000",
+  NEXT_PUBLIC_MIDTRANS_CLIENT_KEY:
+    process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY?.trim() || "",
 });

@@ -8,6 +8,7 @@
 > - **AI Modul:** **OpenRouter API** (Function/Tool Calling + Guardrails berlapis)
 > - **Payment:** **Midtrans Sandbox** (Snap API + HTTP Notification Webhook dengan verifikasi SHA-512)
 > - **Messaging:** **WhatsApp Gateway** (Inbound Webhook + No-LLM Registration Gate + Outbound Notifikasi & E-Ticket)
+> - **Email Transactional:** **Resend** (Pengiriman kode OTP verifikasi email langsung ke inbox pengguna di production, dengan fallback console log di development)
 > - **Dokumentasi API:** **Postman Collection & Environment** (`docs/postman/`)
 
 ---
@@ -34,11 +35,11 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 ## Fase 0 — Konfigurasi Environment & Dependencies
 
-- [ ] **0.1 Install package tambahan di monorepo**
-  - [ ] `apps/web`: `bun --filter @aurora/frontend add zustand`
-  - [ ] `apps/backend`: `bun --filter @aurora/backend add zod @hono/zod-validator`
-- [ ] **0.2 Update `.env.example`, `.env`, dan `@aurora/env`**
-  - [ ] Tambahkan variabel ke root `.env.example`:
+- [x] **0.1 Install package tambahan di monorepo**
+  - [x] `apps/web`: `bun --filter @aurora/frontend add zustand`
+  - [x] `apps/backend`: `bun --filter @aurora/backend add zod @hono/zod-validator resend`
+- [x] **0.2 Update `.env.example`, `.env`, dan `@aurora/env`**
+  - [x] Tambahkan variabel ke root `.env.example`:
     ```env
     # App & Frontend URLs
     CORS_ORIGIN="http://localhost:3000"
@@ -63,9 +64,13 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
     WHATSAPP_API_TOKEN=""
     WHATSAPP_WEBHOOK_SECRET=""
     WHATSAPP_BOT_NUMBER=""
+
+    # Email Transactional (Resend — untuk OTP verifikasi email di production)
+    RESEND_API_KEY=""
+    RESEND_FROM_EMAIL="Aurora Time Space <noreply@auroratimespace.com>"
     ```
-  - [ ] Forward `NEXT_PUBLIC_SITE_URL` & `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` di `apps/web/next.config.ts` dan `packages/env/src/client.ts`.
-  - [ ] Tambahkan helper getter env di `packages/env/src/index.ts` (tetap backward-compatible dengan `getEnv`, `getEnvOrDefault`, `requireEnv`).
+  - [x] Forward `NEXT_PUBLIC_SITE_URL` & `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` di `apps/web/next.config.ts` dan `packages/env/src/client.ts`.
+  - [x] Tambahkan helper getter env di `packages/env/src/index.ts` (tetap backward-compatible dengan `getEnv`, `getEnvOrDefault`, `requireEnv`).
 
 ---
 
@@ -169,6 +174,19 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
   - [ ] `GET /api/admin/ai/conversations` & `GET /api/admin/ai/guardrail-logs`.
 
 - [ ] **3.6 Daftarkan seluruh routes di `apps/backend/src/routes/index.ts`**
+
+- [ ] **3.7 Email Service (Resend) & Konfigurasi OTP Verifikasi Email Production**
+  - [ ] Buat `apps/backend/src/service/email.service.ts` menggunakan SDK `resend` (`new Resend(RESEND_API_KEY)`):
+    - Buat helper `sendVerificationOtpEmail({ email, otp, type })` dengan template HTML & plain-text yang rapi untuk masing-masing tipe OTP Better Auth (`email-verification`, `sign-in`, `forget-password`), mencantumkan kode OTP, informasi masa berlaku, dan identitas Aurora Time Space.
+    - Terapkan strategi pengiriman berbasis environment:
+      - **Production (`NODE_ENV === "production"` atau `RESEND_API_KEY` dikonfigurasi)**: kirim email langsung ke pengguna via `resend.emails.send({ from: RESEND_FROM_EMAIL, to: email, subject, html, text })`; validasi response error dari Resend dan lempar error yang jelas jika gagal terkirim.
+      - **Development (`RESEND_API_KEY` kosong & bukan production)**: tetap fallback ke `console.info` agar testing lokal berjalan tanpa kuota Resend.
+      - **Guard Production**: fail-fast / log error eksplisit jika `NODE_ENV === "production"` tetapi `RESEND_API_KEY` atau `RESEND_FROM_EMAIL` belum diisi.
+  - [ ] Integrasikan `sendVerificationOtpEmail` ke callback `emailOTP({ sendVerificationOTP })` di `apps/backend/src/lib/betterAuth.ts` (menggantikan placeholder `console.info`).
+  - [ ] Checklist Konfigurasi Resend untuk Production:
+    - [ ] Buat API Key di Resend Dashboard (`Sending access`) dan pasang pada environment variable production (`RESEND_API_KEY`).
+    - [ ] Daftarkan & verifikasi custom domain pengirim di Resend dengan menambahkan DNS record **SPF**, **DKIM**, dan **DMARC** agar email OTP bisa dikirim ke semua alamat email pengguna (tidak terbatas sandbox `onboarding@resend.dev`) serta menghindari folder spam.
+    - [ ] Set `RESEND_FROM_EMAIL` menggunakan alamat pada domain yang sudah terverifikasi (mis. `Aurora Time Space <noreply@domain-anda.com>`).
 
 ---
 
@@ -409,3 +427,4 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
   - [ ] **Skenario 3 (RBAC + Postman):** Demo Postman Collection (Public → `401` tanpa auth → login `USER` → `403` ke endpoint `ADMIN` → login `VENDOR` & `ADMIN` → sukses CRUD & moderasi).
   - [ ] **Skenario 4 (In-Web AI Chatbot + Midtrans Webhook):** Chat dengan Rora AI → tanya studio musik budget tertentu (tool DB) → uji pertanyaan off-topic (Guardrail blokir & tercatat di `/admin/ai`) → minta booking & bayar di chat → klik link Midtrans Sandbox → selesaikan pembayaran di Midtrans Simulator → webhook masuk → bubble chat otomatis berubah menjadi **Confirmed + E-Ticket**.
   - [ ] **Skenario 5 (WhatsApp Gateway End-to-End):** Chat nomor WA bot dari nomor baru → terima link `/register?wa_token=...` (No-LLM Gate) → registrasi & tautkan akun → chat lagi di WA untuk tanya ruang & booking → terima link Midtrans di WA → bayar → terima notifikasi E-Ticket otomatis di WhatsApp.
+  - [ ] **Skenario 6 (Production Email OTP via Resend):** Registrasi akun baru dengan email aktif pada environment dengan `RESEND_API_KEY` & domain terverifikasi → verifikasi kode OTP masuk langsung ke inbox email pengguna → submit OTP pada halaman verifikasi → `emailVerified: true` dan user berhasil login.

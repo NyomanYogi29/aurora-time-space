@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
       "NEXT_PUBLIC_API_URL",
       "http://localhost:3001",
     ),
+    NEXT_PUBLIC_SITE_URL: getEnvOrDefault(
+      "NEXT_PUBLIC_SITE_URL",
+      "http://localhost:3000",
+    ),
+    NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: getEnvOrDefault(
+      "NEXT_PUBLIC_MIDTRANS_CLIENT_KEY",
+      "",
+    ),
   },
   cacheComponents: true,
   images: {
