@@ -5,6 +5,7 @@ import {
   createVenueSchema,
   idParamSchema,
   maintenanceQuerySchema,
+  presignSpaceImageSchema,
   spaceIdParamSchema,
   updateAddOnSchema,
   updateSpaceSchema,
@@ -14,6 +15,7 @@ import {
 } from "@aurora/types";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { storageService } from "../service/storage.service";
 import { vendorService } from "../service/vendor.service";
 
 function toActor(c: AuthContext) {
@@ -125,4 +127,13 @@ export const verifyVendorTicket = async (c: AuthContext) => {
     toActor(c),
   );
   return ok(c, ticket, "E-Ticket verified & checked in");
+};
+
+export const presignVendorSpaceImage = async (c: AuthContext) => {
+  const body = presignSpaceImageSchema.parse(await c.req.json());
+  const presigned = await storageService.presignSpaceImageUpload(
+    toActor(c),
+    body,
+  );
+  return ok(c, presigned, "Presigned upload URL generated");
 };

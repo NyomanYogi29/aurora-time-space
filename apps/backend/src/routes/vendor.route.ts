@@ -5,6 +5,7 @@ import {
   createVenueSchema,
   idParamSchema,
   maintenanceQuerySchema,
+  presignSpaceImageSchema,
   spaceIdParamSchema,
   updateAddOnSchema,
   updateSpaceSchema,
@@ -26,6 +27,7 @@ import {
   getVendorMaintenance,
   getVendorSpaces,
   getVendorVenues,
+  presignVendorSpaceImage,
   updateVendorAddOn,
   updateVendorSpace,
   updateVendorVenue,
@@ -90,4 +92,9 @@ export const vendorRoute = new Hono<{ Variables: AuthVariables }>()
     "/bookings/verify-ticket",
     validate("json", verifyTicketSchema),
     verifyVendorTicket,
+  )
+  .post(
+    "/uploads/presign",
+    validate("json", presignSpaceImageSchema),
+    presignVendorSpaceImage,
   );

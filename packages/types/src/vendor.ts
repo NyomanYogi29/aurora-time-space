@@ -85,3 +85,22 @@ export interface VendorDashboardStatsDto {
   confirmedRevenue: number;
   avgRating: number;
 }
+
+export type AllowedSpaceImageMime = "image/jpeg" | "image/png" | "image/webp";
+
+export interface PresignSpaceImageRequest {
+  fileName: string;
+  contentType: AllowedSpaceImageMime;
+  fileSize: number;
+  spaceId?: string;
+}
+
+export interface PresignSpaceImageResponse {
+  uploadUrl: string;
+  publicUrl: string;
+  key: string;
+  method: string;
+  headers: Record<string, string>;
+  expiresIn: number;
+  maxFileSizeBytes: number;
+}

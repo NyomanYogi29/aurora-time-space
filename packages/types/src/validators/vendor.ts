@@ -30,9 +30,9 @@ export const createSpaceSchema = z.object({
   category: z.enum(["MEETING_ROOM", "COWORKING_SPACE", "MUSIC_STUDIO"]),
   pricePerHour: z.number().int().min(1000, "Harga per jam minimal Rp 1.000"),
   capacity: z.number().int().min(1, "Kapasitas minimal 1 orang"),
-  primaryImage: z.string().trim().min(1, "primaryImage wajib diisi"),
+  primaryImage: z.string().trim().url("URL gambar utama tidak valid"),
   images: z
-    .array(z.string().trim().min(1))
+    .array(z.string().trim().url("URL gambar tidak valid"))
     .max(3, "Maksimal 3 gambar per ruangan")
     .optional(),
   openTime: z
@@ -90,4 +90,13 @@ export const vendorBookingsQuerySchema = z.object({
 
 export const verifyTicketSchema = z.object({
   bookingCode: z.string().trim().min(1, "bookingCode wajib diisi"),
+});
+
+export const presignSpaceImageSchema = z.object({
+  fileName: z.string().trim().min(1, "Nama file wajib diisi").max(255),
+  contentType: z.enum(["image/jpeg", "image/png", "image/webp"], {
+    message: "Format gambar harus JPEG, PNG, atau WebP",
+  }),
+  fileSize: z.number().int().min(1, "Ukuran file harus lebih dari 0 byte"),
+  spaceId: z.string().trim().min(1).optional(),
 });
