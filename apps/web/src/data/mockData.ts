@@ -15,6 +15,27 @@ export interface SpaceFacility {
   notes?: string;
 }
 
+export interface AdditionalItem {
+  id: string;
+  name: string;
+  unitLabel: string;
+  price: number;
+  billingType: 'PER_SESSION' | 'PER_HOUR';
+  maxQty: number;
+  notes?: string;
+}
+
+export interface SpaceReview {
+  id: string;
+  spaceSlug: string;
+  bookingCode: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  verifiedBooking: boolean;
+}
+
 export interface SpaceItem {
   id: string;
   slug: string;
@@ -33,6 +54,95 @@ export interface SpaceItem {
   lockedSlots: string[];
   status: SpaceStatus;
 }
+
+export const ADDITIONAL_ITEMS_BY_CATEGORY: Record<SpaceCategory, AdditionalItem[]> = {
+  MEETING_ROOM: [
+    {
+      id: 'add-projector',
+      name: 'Portable Full-HD Projector & Screen',
+      unitLabel: 'per sesi',
+      price: 75000,
+      billingType: 'PER_SESSION',
+      maxQty: 2,
+      notes: 'Termasuk kabel HDMI & USB-C adapter',
+    },
+    {
+      id: 'add-flipchart',
+      name: 'Flipchart Stand & Spidol Warna',
+      unitLabel: 'per sesi',
+      price: 35000,
+      billingType: 'PER_SESSION',
+      maxQty: 3,
+      notes: '1 set kertas 20 lembar',
+    },
+    {
+      id: 'add-coffee',
+      name: 'Coffee Break & Air Mineral',
+      unitLabel: 'per pax / sesi',
+      price: 25000,
+      billingType: 'PER_SESSION',
+      maxQty: 20,
+      notes: 'Kopi, teh, dan 2 pilihan snack',
+    },
+  ],
+  COWORKING_SPACE: [
+    {
+      id: 'add-monitor',
+      name: 'External Monitor 24" IPS',
+      unitLabel: 'per jam',
+      price: 15000,
+      billingType: 'PER_HOUR',
+      maxQty: 4,
+      notes: 'Resolusi 1080p + kabel HDMI',
+    },
+    {
+      id: 'add-webcam',
+      name: 'Webcam 1080p & Ring Light',
+      unitLabel: 'per sesi',
+      price: 30000,
+      billingType: 'PER_SESSION',
+      maxQty: 2,
+      notes: 'Cocok untuk online meeting & presentasi',
+    },
+    {
+      id: 'add-locker',
+      name: 'Smart Locker Harian',
+      unitLabel: 'per sesi',
+      price: 20000,
+      billingType: 'PER_SESSION',
+      maxQty: 5,
+    },
+  ],
+  MUSIC_STUDIO: [
+    {
+      id: 'add-condenser-mic',
+      name: 'Condenser Vocal Mic + Pop Filter',
+      unitLabel: 'per jam',
+      price: 25000,
+      billingType: 'PER_HOUR',
+      maxQty: 4,
+      notes: 'Audio-Technica AT2020 + stand',
+    },
+    {
+      id: 'add-guitar-amp',
+      name: 'Extra Guitar / Bass Amplifier',
+      unitLabel: 'per jam',
+      price: 35000,
+      billingType: 'PER_HOUR',
+      maxQty: 2,
+      notes: 'Marshall / Fender combo amp',
+    },
+    {
+      id: 'add-operator',
+      name: 'Sound Engineer & Multitrack Recording',
+      unitLabel: 'per jam',
+      price: 60000,
+      billingType: 'PER_HOUR',
+      maxQty: 1,
+      notes: 'Hasil file mentah WAV dikirim via Google Drive',
+    },
+  ],
+};
 
 export const MOCK_SPACES: SpaceItem[] = [
   {
@@ -120,5 +230,52 @@ export const MOCK_SPACES: SpaceItem[] = [
     bookedSlots: ['13:00 - 14:00', '16:00 - 17:00'],
     lockedSlots: ['15:00 - 16:00'],
     status: 'APPROVED',
+  },
+];
+
+export const MOCK_REVIEWS: SpaceReview[] = [
+  {
+    id: 'rev-01',
+    spaceSlug: 'bima-executive-boardroom',
+    bookingCode: 'ATS-2026-8410',
+    authorName: 'Dewa Ayu Kartika',
+    rating: 5,
+    comment:
+      'Ruang rapat sangat kedap suara, Smart TV 4K langsung terhubung ke MacBook tanpa kendala. Paket coffee break tambahan juga disajikan tepat waktu.',
+    createdAt: '24 Nov 2026',
+    verifiedBooking: true,
+  },
+  {
+    id: 'rev-02',
+    spaceSlug: 'bima-executive-boardroom',
+    bookingCode: 'ATS-2026-8522',
+    authorName: 'Rizky Mahendra',
+    rating: 5,
+    comment:
+      'Wi-Fi kencang stabil untuk video conference tim hybrid. Resepsionis sangat membantu saat check-in dengan kode booking.',
+    createdAt: '28 Nov 2026',
+    verifiedBooking: true,
+  },
+  {
+    id: 'rev-03',
+    spaceSlug: 'saraswati-quiet-coworking-pod',
+    bookingCode: 'ATS-2026-8605',
+    authorName: 'Putu Indah Lestari',
+    rating: 5,
+    comment:
+      'Suasana tenang untuk kerja fokus seharian. Tambahan monitor eksternal 24 inci sangat membantu produktivitas.',
+    createdAt: '1 Des 2026',
+    verifiedBooking: true,
+  },
+  {
+    id: 'rev-04',
+    spaceSlug: 'nakula-acoustic-recording-studio',
+    bookingCode: 'ATS-2026-8690',
+    authorName: 'Komang Adi Saputra',
+    rating: 5,
+    comment:
+      'Akustik ruangan rapi dan ampli Marshall terawat. Tambahan layanan sound engineer membuat hasil rekaman demo band kami jauh lebih jernih.',
+    createdAt: '2 Des 2026',
+    verifiedBooking: true,
   },
 ];

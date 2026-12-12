@@ -6,21 +6,34 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut, useSession } from '@/lib/auth-client';
 
-function ExploreLink() {
+function NavLinks() {
   const pathname = usePathname();
-  const isActive = pathname.startsWith('/spaces');
+  const isSpacesActive = pathname.startsWith('/spaces');
+  const isDashboardActive = pathname.startsWith('/dashboard');
 
   return (
-    <Link
-      href="/spaces"
-      className={`text-[13px] transition ${
-        isActive
-          ? 'text-(--text-primary) font-semibold'
-          : 'text-(--text-muted) hover:text-(--text-primary) font-medium'
-      }`}
-    >
-      Eksplorasi Ruang
-    </Link>
+    <>
+      <Link
+        href="/spaces"
+        className={`text-[13px] transition ${
+          isSpacesActive
+            ? 'text-(--text-primary) font-semibold'
+            : 'text-(--text-muted) hover:text-(--text-primary) font-medium'
+        }`}
+      >
+        Eksplorasi Ruang
+      </Link>
+      <Link
+        href="/dashboard"
+        className={`text-[13px] transition ${
+          isDashboardActive
+            ? 'text-(--text-primary) font-semibold'
+            : 'text-(--text-muted) hover:text-(--text-primary) font-medium'
+        }`}
+      >
+        Dashboard
+      </Link>
+    </>
   );
 }
 
@@ -179,18 +192,26 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center">
+          <nav className="hidden md:flex items-center gap-6">
             <Suspense
               fallback={
-                <Link
-                  href="/spaces"
-                  className="text-[13px] font-medium text-(--text-muted) hover:text-(--text-primary)"
-                >
-                  Eksplorasi Ruang
-                </Link>
+                <>
+                  <Link
+                    href="/spaces"
+                    className="text-[13px] font-medium text-(--text-muted) hover:text-(--text-primary)"
+                  >
+                    Eksplorasi Ruang
+                  </Link>
+                  <Link
+                    href="/dashboard"
+                    className="text-[13px] font-medium text-(--text-muted) hover:text-(--text-primary)"
+                  >
+                    Dashboard
+                  </Link>
+                </>
               }
             >
-              <ExploreLink />
+              <NavLinks />
             </Suspense>
           </nav>
         </div>

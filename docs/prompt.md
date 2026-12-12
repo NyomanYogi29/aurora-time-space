@@ -1,14 +1,19 @@
-alright, sekarang saatnya mengecek kebutuhan sistem
+Oke, saatnya fokus membahas inti masalah dari projek ini.
 
-  1. User flow sudah ada di figma tinggal implement
-  2. Prototype UI (beberapa masih belum diimplement)
-  3. Rancangan database masih di user dan sessionnya
-  4. Integrasi backend baru terbatas pada login/register
-  5. Merencanakan pengembangan AI service (masih 0% progress)
-  6. Pastikan SEO Nya bisa dinamis
-  7. Berikan input additional item ketika user ingin book ruangan terutama untuk ruangan berkategori meeting dan studio musik
-  8. Terapkan konsep programming clean code dan design pattern
-  9. Deployment
+Projek ini dibuat atas dasar untuk memenuhi tugas akhir mata kuliah teknologi web yang dimana kita harus mengimplementasi beberapa hal wajib yang harus ada pada projek ini antara lain:
 
+Frontend:
+- State management
+- Component rendering
+- Context/hooks
+- Zustand
+- SEO
+- Dynamic SEO
 
-  Oke, evaluasi kondisi codebase kita sekarang, dan berikan aku jawabannya disini
+Backend:
+- Rest API + Authorization
+- Terdokumentasi dengan postman
+
+AI Modul:
+- AI chatbot untuk bertanya tanya tentang ruangan yang tersedia, bisa pembayaran langsung via chat lewat webhook
+

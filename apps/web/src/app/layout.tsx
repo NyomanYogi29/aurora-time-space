@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Toaster } from '@aurora/ui/components/ui/toast';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 
@@ -32,6 +33,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-(--bg-canvas) text-(--text-primary)">
         <Navbar />
         <div className="flex-1">{children}</div>
+        <Toaster />
         <footer className="border-t border-(--border-subtle) bg-(--bg-surface) py-8 px-6 text-xs text-(--text-muted)">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <span>© 2026 Aurora Time Space. Marketplace Sewa Ruang &amp; Studio Per Jam.</span>

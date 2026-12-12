@@ -1,37 +1,106 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { type SpaceItem } from '@/data/mockData';
-
-const ALL_SLOTS = [
-  '09:00 - 10:00',
-  '10:00 - 11:00',
-  '11:00 - 12:00',
-  '13:00 - 14:00',
-  '14:00 - 15:00',
-  '15:00 - 16:00',
-  '16:00 - 17:00',
-  '17:00 - 18:00',
-];
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { AdditionalItemsSection } from "@/components/spaces/booking-widget/AdditionalItemsSection";
+import { BookingSummarySidebar } from "@/components/spaces/booking-widget/BookingSummarySidebar";
+import { SlotCalendarSection } from "@/components/spaces/booking-widget/SlotCalendarSection";
+import { SpaceFacilitiesSection } from "@/components/spaces/booking-widget/SpaceFacilitiesSection";
+import { VerifiedReviewsSection } from "@/components/spaces/booking-widget/VerifiedReviewsSection";
+import { useSession } from "@/lib/auth-client";
+import {
+  ADDITIONAL_ITEMS_BY_CATEGORY,
+  MOCK_REVIEWS,
+  type AdditionalItem,
+  type SpaceItem,
+  type SpaceReview,
+} from "@/data/mockData";
 
 export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
   const router = useRouter();
-  const [date, setDate] = useState('2026-12-05');
-  const [selectedSlots, setSelectedSlots] = useState<string[]>(['10:00 - 11:00']);
+  const { data: session } = useSession();
+  const [date, setDate] = useState("2026-12-05");
+  const [selectedSlots, setSelectedSlots] = useState<string[]>([
+    "10:00 - 11:00",
+  ]);
+  const [selectedAddons, setSelectedAddons] = useState<Record<string, number>>(
+    {},
+  );
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [customReviews] = useState<SpaceReview[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem("aurora_custom_reviews");
+      if (saved) {
+        const parsed = JSON.parse(saved) as SpaceReview[];
+        return parsed.filter((r) => r.spaceSlug === space.slug);
+      }
+    } catch {
+      // Abaikan jika storage tidak tersedia
+    }
+    return [];
+  });
+
+  const spaceReviews = [
+    ...customReviews,
+    ...MOCK_REVIEWS.filter((r) => r.spaceSlug === space.slug),
+  ];
+
+  const averageRating =
+    spaceReviews.length > 0
+      ? (
+          spaceReviews.reduce((sum, r) => sum + r.rating, 0) /
+          spaceReviews.length
+        ).toFixed(1)
+      : "5.0";
+
+  const availableAddons: AdditionalItem[] =
+    ADDITIONAL_ITEMS_BY_CATEGORY[space.category] ?? [];
 
   const toggleSlot = (slot: string) => {
     setInfoMessage(null);
     setSelectedSlots((prev) =>
-      prev.includes(slot) ? prev.filter((s) => s !== slot) : [...prev, slot]
+      prev.includes(slot) ? prev.filter((s) => s !== slot) : [...prev, slot],
     );
   };
 
-  const totalPrice = selectedSlots.length * space.pricePerHour;
+  const updateAddonQty = (item: AdditionalItem, delta: number) => {
+    setSelectedAddons((prev) => {
+      const current = prev[item.id] ?? 0;
+      const next = Math.min(item.maxQty, Math.max(0, current + delta));
+      if (next === 0) {
+        const nextMap = { ...prev };
+        delete nextMap[item.id];
+        return nextMap;
+      }
+      return { ...prev, [item.id]: next };
+    });
+  };
 
-  // Sesuai User Flow Zona 1 (CekAuthBook): Guest diarahkan ke Login sebelum bisa mengunci slot
-  const handleGuestBookAttempt = () => {
+  const durationHours = selectedSlots.length;
+  const roomSubtotal = durationHours * space.pricePerHour;
+
+  const selectedAddonDetails = availableAddons
+    .filter((item) => (selectedAddons[item.id] ?? 0) > 0)
+    .map((item) => {
+      const qty = selectedAddons[item.id] ?? 0;
+      const multiplier =
+        item.billingType === "PER_HOUR" ? Math.max(1, durationHours) : 1;
+      const subtotal = item.price * qty * multiplier;
+      return { ...item, qty, subtotal };
+    });
+
+  const selectedAddonCount = selectedAddonDetails.reduce(
+    (acc, i) => acc + i.qty,
+    0,
+  );
+  const addonsSubtotal = selectedAddonDetails.reduce(
+    (sum, item) => sum + item.subtotal,
+    0,
+  );
+  const totalPrice = roomSubtotal + addonsSubtotal;
+
+  const handleBookAttempt = () => {
     if (selectedSlots.length === 0) return;
 
     const draftBooking = {
@@ -39,200 +108,73 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
       spaceName: space.name,
       date,
       slots: selectedSlots,
+      additionalItems: selectedAddonDetails.map((item) => ({
+        id: item.id,
+        name: item.name,
+        qty: item.qty,
+        billingType: item.billingType,
+        subtotal: item.subtotal,
+      })),
+      roomSubtotal,
+      addonsSubtotal,
       totalPrice,
     };
-    sessionStorage.setItem('aurora_pending_booking_draft', JSON.stringify(draftBooking));
+    sessionStorage.setItem(
+      "aurora_pending_booking_draft",
+      JSON.stringify(draftBooking),
+    );
+
+    if (session?.user) {
+      setInfoMessage(
+        `[DATA SIMULASI] Draft kunci slot (${selectedSlots.length} jam) tersimpan untuk ${session.user.name}. Integrasi API penguncian jadwal 15 menit & pembayaran sedang disiapkan.`,
+      );
+      return;
+    }
+
     router.push(`/login?redirect=/spaces/${space.slug}`);
   };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Kolom Kiri (8 Kolom): Deskripsi, Fasilitas & Kalender Slot */}
       <div className="lg:col-span-8 space-y-6">
-        <section className="p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-4">
-          <h2 className="text-base font-semibold text-(--text-primary)">
-            Deskripsi &amp; Spesifikasi Fasilitas
-          </h2>
-          <p className="text-sm text-(--text-secondary) leading-relaxed max-w-prose">
-            {space.description}
-          </p>
+        <SpaceFacilitiesSection space={space} />
 
-          <div className="pt-4 border-t border-(--border-subtle)">
-            <h3 className="text-xs font-medium text-(--text-muted) mb-3">
-              Peralatan &amp; Fasilitas Termasuk
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[13px]">
-              {space.facilities.map((fac) => (
-                <div
-                  key={fac.id}
-                  className="px-3.5 py-2.5 rounded-md bg-(--bg-subtle) text-(--text-primary)"
-                >
-                  <div className="font-medium">{fac.name}</div>
-                  {fac.notes && <div className="text-xs text-(--text-muted) mt-0.5">{fac.notes}</div>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <SlotCalendarSection
+          date={date}
+          onDateChange={setDate}
+          bookedSlots={space.bookedSlots}
+          lockedSlots={space.lockedSlots}
+          selectedSlots={selectedSlots}
+          onToggleSlot={toggleSlot}
+          infoMessage={infoMessage}
+          onInfoMessage={setInfoMessage}
+        />
 
-        {/* Kalender Slot Real-Time */}
-        <section className="p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-(--border-subtle)">
-            <div>
-              <h2 className="text-base font-semibold text-(--text-primary)">
-                Kalender Ketersediaan Slot
-              </h2>
-              <p className="text-xs text-(--text-muted) mt-0.5">
-                Periksa slot jam yang kosong. Login diperlukan untuk mengunci jadwal.
-              </p>
-            </div>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-(--border-subtle) bg-(--bg-canvas) font-mono-tabular text-xs font-medium text-(--text-primary)"
-            />
-          </div>
+        <AdditionalItemsSection
+          availableAddons={availableAddons}
+          selectedAddons={selectedAddons}
+          selectedCount={selectedAddonCount}
+          onUpdateAddonQty={updateAddonQty}
+        />
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-(--text-muted)">
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs border border-(--border-subtle) bg-(--bg-surface)" />
-              Kosong
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs bg-(--accent-primary)" />
-              Dipilih
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs bg-(--status-warning-bg) border border-amber-300" />
-              Dikunci User Lain (15m)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-xs bg-(--bg-subtle)" />
-              Terisi / Maintenance
-            </span>
-          </div>
-
-          {infoMessage && (
-            <div className="p-3.5 rounded-lg bg-(--status-danger-bg) text-(--status-danger-text) text-xs font-medium">
-              {infoMessage}
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tabular">
-            {ALL_SLOTS.map((slot) => {
-              const isBooked = space.bookedSlots.includes(slot);
-              const isLocked = space.lockedSlots.includes(slot);
-              const isSelected = selectedSlots.includes(slot);
-
-              if (isBooked) {
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() =>
-                      setInfoMessage(`Slot ${slot} sudah terisi atau dalam jadwal maintenance.`)
-                    }
-                    className="py-2.5 px-3 rounded-md border border-(--border-subtle) bg-(--bg-subtle) text-xs text-(--text-muted) line-through cursor-not-allowed"
-                  >
-                    {slot}
-                    <span className="block text-[10px] no-underline mt-0.5">Terisi</span>
-                  </button>
-                );
-              }
-
-              if (isLocked) {
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() =>
-                      setInfoMessage(
-                        `Slot ${slot} sedang dikunci pengguna lain (menunggu pembayaran 15 menit).`
-                      )
-                    }
-                    className="py-2.5 px-3 rounded-md border border-amber-300 bg-(--status-warning-bg) text-xs text-(--status-warning-text) cursor-not-allowed"
-                  >
-                    {slot}
-                    <span className="block text-[10px] mt-0.5">Hold 15m</span>
-                  </button>
-                );
-              }
-
-              return (
-                <button
-                  key={slot}
-                  type="button"
-                  onClick={() => toggleSlot(slot)}
-                  className={`py-2.5 px-3 rounded-md border text-xs font-medium transition cursor-pointer ${
-                    isSelected
-                      ? 'border-(--accent-primary) bg-(--accent-primary) text-(--accent-contrast)'
-                      : 'border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) text-(--text-primary)'
-                  }`}
-                >
-                  {slot}
-                  <span
-                    className={`block text-[10px] mt-0.5 ${
-                      isSelected ? 'text-white/90' : 'text-(--status-success-text)'
-                    }`}
-                  >
-                    {isSelected ? 'Dipilih' : 'Kosong'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <VerifiedReviewsSection
+          reviews={spaceReviews}
+          averageRating={averageRating}
+        />
       </div>
 
-      {/* Kolom Kanan (4 Kolom): Sticky Summary Card (Guest Mode) */}
-      <aside className="lg:col-span-4 p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) lg:sticky lg:top-24 space-y-5">
-        <div className="pb-4 border-b border-(--border-subtle)">
-          <span className="text-xs font-medium text-(--text-muted)">Estimasi Biaya Sewa</span>
-          <h3 className="text-base font-semibold text-(--text-primary) mt-0.5 line-clamp-1">
-            {space.name}
-          </h3>
-        </div>
-
-        <div className="space-y-3 text-[13px]">
-          <div className="flex justify-between">
-            <span className="text-(--text-muted)">Tanggal</span>
-            <span className="font-mono-tabular font-medium text-(--text-primary)">{date}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-(--text-muted)">Durasi Sewa</span>
-            <span className="font-mono-tabular font-medium text-(--text-primary)">
-              {selectedSlots.length} Jam
-            </span>
-          </div>
-          <div className="pt-2 border-t border-(--border-subtle)">
-            <div className="text-xs text-(--text-muted) mb-1">Slot Terpilih:</div>
-            <div className="font-mono-tabular text-xs font-medium text-(--text-primary)">
-              {selectedSlots.length > 0 ? selectedSlots.join(', ') : 'Belum ada slot dipilih'}
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-4 border-t border-(--border-subtle) flex items-baseline justify-between">
-          <span className="text-xs font-medium text-(--text-muted)">Total Estimasi</span>
-          <span className="font-mono-tabular text-xl font-bold text-(--text-primary)">
-            Rp {totalPrice.toLocaleString('id-ID')}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          disabled={selectedSlots.length === 0}
-          onClick={handleGuestBookAttempt}
-          className="w-full py-2.5 px-4 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) disabled:opacity-40 text-(--accent-contrast) text-sm font-semibold transition cursor-pointer"
-        >
-          Masuk untuk Kunci Slot
-        </button>
-
-        <p className="text-xs text-(--text-muted) leading-relaxed">
-          Anda sedang menjelajah sebagai <strong>Guest</strong>. Masuk atau daftar akun terlebih dahulu untuk mengunci jadwal selama 15 menit.
-        </p>
-      </aside>
+      <BookingSummarySidebar
+        spaceName={space.name}
+        date={date}
+        durationHours={durationHours}
+        selectedSlots={selectedSlots}
+        selectedAddonDetails={selectedAddonDetails}
+        roomSubtotal={roomSubtotal}
+        addonsSubtotal={addonsSubtotal}
+        totalPrice={totalPrice}
+        userName={session?.user?.name}
+        onBookAttempt={handleBookAttempt}
+      />
     </div>
   );
 }
