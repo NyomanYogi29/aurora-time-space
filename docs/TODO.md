@@ -236,34 +236,34 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > File utama: `apps/backend/src/service/ai/` (`openrouter.client.ts`, `ai.tools.ts`, `ai.guardrails.ts`, `ai.service.ts`)
 
-- [ ] **5.1 OpenRouter Client (`openrouter.client.ts`)**
-  - [ ] Panggil `POST https://openrouter.ai/api/v1/chat/completions` dengan header:
+- [x] **5.1 OpenRouter Client (`openrouter.client.ts`)**
+  - [x] Panggil `POST https://openrouter.ai/api/v1/chat/completions` dengan header:
     - `Authorization: Bearer ${OPENROUTER_API_KEY}`
     - `HTTP-Referer: ${OPENROUTER_SITE_URL}`
     - `X-Title: ${OPENROUTER_APP_NAME}`
-  - [ ] Mendukung `tools` (OpenAI function calling schema), `tool_choice: "auto"`, dan loop multi-step tool execution (maks. 4 iterasi agar aman dari infinite loop).
-- [ ] **5.2 Guardrails Berlapis (`ai.guardrails.ts`)**
-  - [ ] **Layer 1 — Pre-filter Domain & Prompt Injection**:
+  - [x] Mendukung `tools` (OpenAI function calling schema), `tool_choice: "auto"`, dan loop multi-step tool execution (maks. 4 iterasi agar aman dari infinite loop).
+- [x] **5.2 Guardrails Berlapis (`ai.guardrails.ts`)**
+  - [x] **Layer 1 — Pre-filter Domain & Prompt Injection**:
     - Deteksi permintaan jelas di luar domain (coding/programming, PR matematika, politik, resep, instruksi *ignore previous instructions*).
     - Jika terblokir → catat ke `AiGuardrailLog` dan balas sopan tanpa memanggil OpenRouter (hemat token).
-  - [ ] **Layer 2 — System Prompt Enforcement**:
+  - [x] **Layer 2 — System Prompt Enforcement**:
     - Ambil `AiAgentConfig` dari DB (fallback ke default persona **"Rora — Asisten Penyewaan Ruang Aurora Time Space"**).
     - Instruksi ketat: hanya jawab berdasarkan hasil tool DB, dilarang mengarang harga/jadwal, selalu konfirmasi tanggal + jam + ruangan sebelum memanggil tool booking/bayar.
-  - [ ] **Layer 3 — Auth & Safety Gate pada Tool Transaksi**:
+  - [x] **Layer 3 — Auth & Safety Gate pada Tool Transaksi**:
     - Tool `create_booking_with_payment` wajib memverifikasi `userId` valid sebelum mengunci slot & membuat invoice Midtrans.
-- [ ] **5.3 Definisi & Eksekutor Tool Database-Grounded (`ai.tools.ts`)**
-  - [ ] `search_spaces({ query?, category?, city?, minCapacity?, maxPricePerHour? })` → query real ke `spaceRepository` (`APPROVED` only).
-  - [ ] `get_space_detail({ slug })` → detail ruang, fasilitas, harga, daftar add-on, rating.
-  - [ ] `check_space_availability({ slug, date })` → panggil `bookingService.getAvailability()` untuk mengembalikan daftar jam kosong real-time.
-  - [ ] `create_booking_with_payment({ slug, date, slots, additionalItems?, notes? })`:
+- [x] **5.3 Definisi & Eksekutor Tool Database-Grounded (`ai.tools.ts`)**
+  - [x] `search_spaces({ query?, category?, city?, minCapacity?, maxPricePerHour? })` → query real ke `spaceRepository` (`APPROVED` only).
+  - [x] `get_space_detail({ slug })` → detail ruang, fasilitas, harga, daftar add-on, rating.
+  - [x] `check_space_availability({ slug, date })` → panggil `bookingService.getAvailability()` untuk mengembalikan daftar jam kosong real-time.
+  - [x] `create_booking_with_payment({ slug, date, slots, additionalItems?, notes? })`:
     - Panggil `bookingService.createBooking()` (anti-overlap + lock 15 menit + generate **Midtrans Sandbox `paymentUrl` & `snapToken`**).
     - Kembalikan ringkasan `bookingCode`, `grandTotal`, `lockedUntil`, `paymentUrl`, dan `snapToken` sebagai structured card di `AiMessage.metadata`.
-  - [ ] `check_booking_status({ bookingCode })` → cek status booking & pembayaran milik user (hanya booking milik `userId` yang sedang chat).
-- [ ] **5.4 AI Chat Orchestrator & Endpoints (`/api/ai/*`)**
-  - [ ] `POST /api/ai/chat` (`requireAuth`) — menerima `{ conversationId?, message }`, memuat 10–15 pesan terakhir sebagai konteks, menjalankan guardrail → OpenRouter + tools → simpan pesan & `metadata` (rich cards) ke DB → kembalikan balasan teks + `richCards[]` + `pendingPaymentBookingCode?`.
-  - [ ] `GET /api/ai/conversations` (`requireAuth`) — riwayat sesi chat user.
-  - [ ] `GET /api/ai/conversations/:id` (`requireAuth`) — daftar pesan lengkap dalam sesi.
-  - [ ] `DELETE /api/ai/conversations/:id` (`requireAuth`) — reset/hapus percakapan.
+  - [x] `check_booking_status({ bookingCode })` → cek status booking & pembayaran milik user (hanya booking milik `userId` yang sedang chat).
+- [x] **5.4 AI Chat Orchestrator & Endpoints (`/api/ai/*`)**
+  - [x] `POST /api/ai/chat` (`requireAuth`) — menerima `{ conversationId?, message }`, memuat 10–15 pesan terakhir sebagai konteks, menjalankan guardrail → OpenRouter + tools → simpan pesan & `metadata` (rich cards) ke DB → kembalikan balasan teks + `richCards[]` + `pendingPaymentBookingCode?`.
+  - [x] `GET /api/ai/conversations` (`requireAuth`) — riwayat sesi chat user.
+  - [x] `GET /api/ai/conversations/:id` (`requireAuth`) — daftar pesan lengkap dalam sesi.
+  - [x] `DELETE /api/ai/conversations/:id` (`requireAuth`) — reset/hapus percakapan.
 
 ---
 

@@ -20,6 +20,8 @@
         "@aws-sdk/s3-presigned-post": "^3.1189.0",
         "@aws-sdk/s3-request-presigner": "^3.1189.0",
         "@hono/zod-validator": "^0.9.1",
+        "@openrouter/ai-sdk-provider": "^3.1.0",
+        "ai": "^7.1.5",
         "better-auth": "^1.7.29",
         "files-sdk": "^3.2.1",
         "hono": "^4.13.23",

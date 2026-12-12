@@ -271,17 +271,17 @@ export const adminRepository = {
 
     return prisma.aiAgentConfig.create({
       data: {
-        name: data.name ?? "Rora",
+        name: data.name ?? "Aura",
         avatarUrl: data.avatarUrl ?? null,
         persona:
           data.persona ??
           "Asisten penyewaan ruangan Aurora Time Space yang ramah dan akurat.",
         systemPrompt:
           data.systemPrompt ??
-          "Kamu adalah Rora, asisten virtual resmi Aurora Time Space.",
+          "Kamu adalah Aura, asisten virtual resmi Aurora Time Space.",
         welcomeMessage:
           data.welcomeMessage ??
-          "Halo! Saya Rora dari Aurora Time Space. Ada yang bisa dibantu?",
+          "Halo! Saya Aura dari Aurora Time Space. Ada yang bisa dibantu?",
         modelName: data.modelName ?? "google/gemini-2.5-flash",
         isActive: data.isActive ?? true,
       },

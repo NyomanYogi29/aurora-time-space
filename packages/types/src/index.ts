@@ -12,3 +12,4 @@ export * from "./validators/bookings";
 export * from "./validators/vendor";
 export * from "./validators/admin";
 export * from "./validators/payments";
+export * from "./validators/ai";

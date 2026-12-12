@@ -3,6 +3,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { auth } from "../lib/betterAuth";
 import { requireAuth, requireRole } from "../middleware/authMiddleware";
 import { adminRoute } from "./admin.route";
+import { aiRoute } from "./ai.route";
 import { bookingRoute } from "./booking.route";
 import { healthRoute } from "./health.route";
 import { paymentRoute } from "./payment.route";
@@ -28,6 +29,7 @@ const featureRoutes: RouteEntry[] = [
   { path: "/api/bookings", router: bookingRoute, middlewares: [requireAuth] },
   { path: "/api/reviews", router: reviewRoute, middlewares: [requireAuth] },
   { path: "/api/payments", router: paymentRoute, middlewares: [requireAuth] },
+  { path: "/api/ai", router: aiRoute, middlewares: [requireAuth] },
 
   // 3. Role-protected Route
   {
