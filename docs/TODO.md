@@ -116,15 +116,15 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > Semua DTO Request/Response didefinisikan di `packages/types/src/` agar `apps/backend` dan `apps/web` memiliki single source of truth.
 
-- [ ] **2.1 Buat modul tipe per domain di `packages/types/src/`**
-  - [ ] `spaces.ts`: `SpaceListQuery`, `SpaceSummaryDto`, `SpaceDetailDto`, `SpaceAvailabilityDto`, `SlotStatus` (`AVAILABLE | LOCKED | BOOKED | MAINTENANCE`).
-  - [ ] `bookings.ts`: `CreateBookingRequest`, `BookingDto`, `BookingDetailDto`, `ETicketDto`, `CreateReviewRequest`.
-  - [ ] `payments.ts`: `PaymentInitResponse` (`paymentUrl`, `snapToken`, `orderId`, `expiresAt`), `PaymentStatusDto`, `MidtransWebhookPayload`.
-  - [ ] `vendor.ts`: `CreateVenueRequest`, `CreateSpaceRequest`, `UpdateSpaceRequest`, `CreateAddOnRequest`, `CreateMaintenanceSlotRequest`, `VendorDashboardStatsDto`.
-  - [ ] `admin.ts`: `AdminDashboardStatsDto`, `ModerateSpaceRequest`, `UpdateUserRoleRequest`, `AdminTransactionDto`.
-  - [ ] `ai.ts`: `AiChatRequest`, `AiChatResponse`, `AiRichCard` (`SPACE_RECOMMENDATION | PAYMENT_LINK | ETICKET_CONFIRMED | GUARDRAIL_BLOCK`), `AiConversationDto`, `AiConfigDto`, `AiGuardrailLogDto`.
-  - [ ] `whatsapp.ts`: `WhatsAppIncomingMessage`, `LinkWhatsAppAccountRequest`.
-- [ ] **2.2 Export seluruh modul di `packages/types/src/index.ts`**
+- [x] **2.1 Buat modul tipe per domain di `packages/types/src/`**
+  - [x] `spaces.ts`: `SpaceListQuery`, `SpaceSummaryDto`, `SpaceDetailDto`, `SpaceAvailabilityDto`, `SlotStatus` (`AVAILABLE | LOCKED | BOOKED | MAINTENANCE`).
+  - [x] `bookings.ts`: `CreateBookingRequest`, `BookingDto`, `BookingDetailDto`, `ETicketDto`, `CreateReviewRequest`.
+  - [x] `payments.ts`: `PaymentInitResponse` (`paymentUrl`, `snapToken`, `orderId`, `expiresAt`), `PaymentStatusDto`, `MidtransWebhookPayload`.
+  - [x] `vendor.ts`: `CreateVenueRequest`, `CreateSpaceRequest`, `UpdateSpaceRequest`, `CreateAddOnRequest`, `CreateMaintenanceSlotRequest`, `VendorDashboardStatsDto`.
+  - [x] `admin.ts`: `AdminDashboardStatsDto`, `ModerateSpaceRequest`, `UpdateUserRoleRequest`, `AdminTransactionDto`.
+  - [x] `ai.ts`: `AiChatRequest`, `AiChatResponse`, `AiRichCard` (`SPACE_RECOMMENDATION | PAYMENT_LINK | ETICKET_CONFIRMED | GUARDRAIL_BLOCK`), `AiConversationDto`, `AiConfigDto`, `AiGuardrailLogDto`.
+  - [x] `whatsapp.ts`: `WhatsAppIncomingMessage`, `LinkWhatsAppAccountRequest`.
+- [x] **2.2 Export seluruh modul di `packages/types/src/index.ts`**
 
 ---
 
