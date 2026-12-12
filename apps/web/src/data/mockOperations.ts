@@ -18,6 +18,7 @@ export interface VendorVenueSubmission {
   capacity: number;
   submittedAt: string;
   status: SpaceStatus;
+  images?: string[];
   addons?: AdditionalItem[];
 }
 

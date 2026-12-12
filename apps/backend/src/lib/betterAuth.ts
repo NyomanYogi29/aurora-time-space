@@ -3,6 +3,7 @@ import { getEnv, getEnvOrDefault, requireEnv } from "@aurora/env";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { emailOTP } from "better-auth/plugins";
+import { emailService } from "../service/email.service";
 
 const googleClientId = getEnv("GOOGLE_CLIENT_ID");
 const googleClientSecret = getEnv("GOOGLE_CLIENT_SECRET");
@@ -27,10 +28,7 @@ export const auth = betterAuth({
     emailOTP({
       overrideDefaultEmailVerification: true,
       async sendVerificationOTP({ email, otp, type }) {
-        // Development transport: log OTP to backend console until SMTP/Resend is configured.
-        console.info(
-          `[Better Auth OTP] type=${type} email=${email} otp=${otp}`,
-        );
+        await emailService.sendVerificationOtpEmail({ email, otp, type });
       },
     }),
   ],
@@ -50,6 +48,17 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         defaultValue: "USER",
+        input: false,
+      },
+      phoneNumber: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      whatsappVerified: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
         input: false,
       },
     },

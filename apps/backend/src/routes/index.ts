@@ -1,25 +1,47 @@
+import { Role } from "@aurora/database";
 import { Hono, type MiddlewareHandler } from "hono";
 import { auth } from "../lib/betterAuth";
+import { requireAuth, requireRole } from "../middleware/authMiddleware";
+import { adminRoute } from "./admin.route";
+import { aiRoute } from "./ai.route";
+import { bookingRoute } from "./booking.route";
 import { healthRoute } from "./health.route";
-// import { Role } from "@aurora/database";
-// import { requireAuth, requireRole } from "../middleware/authMiddleware";
+import { paymentRoute } from "./payment.route";
+import { reviewRoute } from "./review.route";
+import { spaceRoute } from "./space.route";
+import { vendorRoute } from "./vendor.route";
+import { webhookRoute } from "./webhook.route";
 
 type RouteEntry = {
   path: string;
-  router: Hono;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  router: Hono<any>;
   middlewares?: MiddlewareHandler[];
 };
 
 const featureRoutes: RouteEntry[] = [
   // 1. Public Route
   { path: "/", router: healthRoute },
+  { path: "/api/spaces", router: spaceRoute },
+  { path: "/api/webhooks", router: webhookRoute },
 
   // 2. Protected Route
-  // { path: "/api/bookings", router: bookingsRoute, middlewares: [requireAuth] },
+  { path: "/api/bookings", router: bookingRoute, middlewares: [requireAuth] },
+  { path: "/api/reviews", router: reviewRoute, middlewares: [requireAuth] },
+  { path: "/api/payments", router: paymentRoute, middlewares: [requireAuth] },
+  { path: "/api/ai", router: aiRoute, middlewares: [requireAuth] },
 
   // 3. Role-protected Route
-  // { path: "/api/vendor", router: vendorRoute, middlewares: [requireAuth, requireRole(Role.VENDOR, Role.ADMIN)] },
-  // { path: "/api/admin", router: adminRoute, middlewares: [requireAuth, requireRole(Role.ADMIN)] },
+  {
+    path: "/api/vendor",
+    router: vendorRoute,
+    middlewares: [requireAuth, requireRole(Role.VENDOR, Role.ADMIN)],
+  },
+  {
+    path: "/api/admin",
+    router: adminRoute,
+    middlewares: [requireAuth, requireRole(Role.ADMIN)],
+  },
 ];
 
 export function registerRoutes(app: Hono) {

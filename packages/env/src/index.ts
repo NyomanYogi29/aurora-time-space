@@ -98,4 +98,11 @@ export const env = Object.freeze({
     "RESEND_FROM_EMAIL",
     "Aurora Time Space <noreply@auroratimespace.com>",
   ),
+  AWS_ACCESS_KEY_ID: getEnvOrDefault("AWS_ACCESS_KEY_ID", ""),
+  AWS_SECRET_ACCESS_KEY: getEnvOrDefault("AWS_SECRET_ACCESS_KEY", ""),
+  AWS_ENDPOINT_URL_S3: getEnvOrDefault("AWS_ENDPOINT_URL_S3", ""),
+  AWS_REGION: getEnvOrDefault("AWS_REGION", "us-east-1"),
+  STORAGE_BUCKET: getEnvOrDefault("STORAGE_BUCKET", "uploads"),
+  STORAGE_PUBLIC_URL: getEnvOrDefault("STORAGE_PUBLIC_URL", ""),
+  MAX_SPACE_IMAGE_SIZE_MB: getEnvNumber("MAX_SPACE_IMAGE_SIZE_MB", 5) ?? 5,
 });

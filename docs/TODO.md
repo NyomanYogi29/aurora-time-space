@@ -78,36 +78,37 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > File utama: `packages/database/prisma/schema.prisma`
 
-- [ ] **1.1 Update model `User` untuk integrasi WhatsApp**
-  - [ ] Tambah `phoneNumber String? @unique` (format dinormalisasi E.164 tanpa `+`, mis. `6281234567890`).
-  - [ ] Tambah `whatsappVerified Boolean @default(false)`.
-  - [ ] Tambah relasi ke `AiConversation[]` dan `AiGuardrailLog[]`.
-  - [ ] Expose `phoneNumber` & `whatsappVerified` di `apps/backend/src/lib/betterAuth.ts` (`user.additionalFields`).
-- [ ] **1.2 Update model `Payment` untuk Midtrans Sandbox & Webhook Idempotency**
-  - [ ] Tambah `snapToken String?` (untuk popup Midtrans Snap di web).
-  - [ ] Tambah `paymentType String?` (mis. `qris`, `bank_transfer`, `gopay`).
-  - [ ] Tambah `rawWebhookPayload Json?` (audit trail notifikasi Midtrans).
-  - [ ] Tambah unique index pada `externalId` (`order_id` Midtrans, mis. `bookingCode`).
-- [ ] **1.3 Tambah model AI & WhatsApp Gateway ke Prisma Schema**
-  - [ ] Enum `ChatChannel { WEB, WHATSAPP }` dan `ChatMessageRole { USER, ASSISTANT, TOOL }`.
-  - [ ] Model `WaRegistrationToken`:
+- [x] **1.1 Update model `User` untuk integrasi WhatsApp**
+  - [x] Tambah `phoneNumber String? @unique` (format dinormalisasi E.164 tanpa `+`, mis. `6281234567890`).
+  - [x] Tambah `whatsappVerified Boolean @default(false)`.
+  - [x] Tambah relasi ke `AiConversation[]` dan `AiGuardrailLog[]`.
+  - [x] Expose `phoneNumber` & `whatsappVerified` di `apps/backend/src/lib/betterAuth.ts` (`user.additionalFields`).
+- [x] **1.2 Update model `Payment` untuk Midtrans Sandbox & Webhook Idempotency**
+  - [x] Tambah `snapToken String?` (untuk popup Midtrans Snap di web).
+  - [x] Tambah `paymentType String?` (mis. `qris`, `bank_transfer`, `gopay`).
+  - [x] Tambah `rawWebhookPayload Json?` (audit trail notifikasi Midtrans).
+  - [x] Tambah unique index pada `externalId` (`order_id` Midtrans, mis. `bookingCode`).
+- [x] **1.3 Tambah model AI & WhatsApp Gateway ke Prisma Schema**
+  - [x] Enum `ChatChannel { WEB, WHATSAPP }` dan `ChatMessageRole { USER, ASSISTANT, TOOL }`.
+  - [x] Model `WaRegistrationToken`:
     - `id`, `phoneNumber`, `token @unique`, `expiresAt`, `usedAt?`, `createdAt`.
-  - [ ] Model `AiAgentConfig`:
+  - [x] Model `AiAgentConfig`:
     - `id`, `name` (default `"Rora"`), `avatarUrl?`, `persona`, `systemPrompt`, `welcomeMessage`, `modelName`, `isActive`, `updatedAt`.
-  - [ ] Model `AiConversation`:
+  - [x] Model `AiConversation`:
     - `id`, `userId`, `channel (ChatChannel)`, `externalChatId?` (no WA / session ID), `title?`, `createdAt`, `updatedAt`, relasi `messages AiMessage[]`.
-  - [ ] Model `AiMessage`:
+  - [x] Model `AiMessage`:
     - `id`, `conversationId`, `role (ChatMessageRole)`, `content`, `metadata Json?` (menyimpan kartu rekomendasi ruangan, data booking/payment Midtrans, atau e-ticket agar bisa dirender ulang), `createdAt`.
-  - [ ] Model `AiGuardrailLog`:
+  - [x] Model `AiGuardrailLog`:
     - `id`, `userId?`, `channel`, `userMessage`, `reason`, `category` (mis. `OFF_TOPIC`, `PROMPT_INJECTION`, `UNAUTHENTICATED_BOOKING`), `createdAt`.
 - [ ] **1.4 Regenerate Client & Push ke NeonDB**
-  - [ ] `bun --filter @aurora/database db:generate`
+  - [x] `bun --filter @aurora/database db:generate`
   - [ ] `bun --filter @aurora/database db:push`
-- [ ] **1.5 Buat Database Seeder (`packages/database/prisma/seed.ts`)**
-  - [ ] Seed 3 akun demo (`ADMIN`, `VENDOR`, `USER`) beserta kredensial `Account` (password hash valid Better Auth) & `emailVerified: true`.
-  - [ ] Seed minimal 3 `Venue` dan 6–9 `Space` (mencakup `MEETING_ROOM`, `COWORKING_SPACE`, `MUSIC_STUDIO`, status `APPROVED` + 1–2 `PENDING_REVIEW` untuk demo moderasi Admin).
-  - [ ] Seed `SpaceImage`, `Facility`, `AdditionalItem` (`PER_HOUR` & `PER_BOOKING`), `Review` awal (dengan `avgRating` & `reviewCount` sinkron), dan 1 record default `AiAgentConfig`.
-  - [ ] Tambahkan script `"db:seed": "bun prisma/seed.ts"` di `packages/database/package.json`.
+- [x] **1.5 Buat Database Seeder (`packages/database/prisma/seed/index.ts`) & Form Upload Gambar Ruangan (UI Awal)**
+  - [x] Seed 3 akun demo (`ADMIN`, `VENDOR`, `USER`) beserta kredensial `Account` (password hash valid Better Auth) & `emailVerified: true`.
+  - [x] Seed minimal 3 `Venue` dan 6–9 `Space` (mencakup `MEETING_ROOM`, `COWORKING_SPACE`, `MUSIC_STUDIO`, status `APPROVED` + 1–2 `PENDING_REVIEW` untuk demo moderasi Admin).
+  - [x] Seed `SpaceImage`, `Facility`, `AdditionalItem` (`PER_HOUR` & `PER_BOOKING`), `Review` awal (dengan `avgRating` & `reviewCount` sinkron), dan 1 record default `AiAgentConfig`.
+  - [x] Tambahkan script `"db:seed": "bun prisma/seed/index.ts"` di `packages/database/package.json`.
+  - [x] Sediakan form upload gambar pada `AddNewSpace` (`apps/web/src/components/vendor/AddNewSpace.tsx`) untuk mode create & update space dengan batas **maksimal 3 gambar ruangan** (konfigurasi max file size & mekanisme presigned URL dihandle pada fase File Management 3.8 & 7.3).
 
 ---
 
@@ -115,15 +116,15 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > Semua DTO Request/Response didefinisikan di `packages/types/src/` agar `apps/backend` dan `apps/web` memiliki single source of truth.
 
-- [ ] **2.1 Buat modul tipe per domain di `packages/types/src/`**
-  - [ ] `spaces.ts`: `SpaceListQuery`, `SpaceSummaryDto`, `SpaceDetailDto`, `SpaceAvailabilityDto`, `SlotStatus` (`AVAILABLE | LOCKED | BOOKED | MAINTENANCE`).
-  - [ ] `bookings.ts`: `CreateBookingRequest`, `BookingDto`, `BookingDetailDto`, `ETicketDto`, `CreateReviewRequest`.
-  - [ ] `payments.ts`: `PaymentInitResponse` (`paymentUrl`, `snapToken`, `orderId`, `expiresAt`), `PaymentStatusDto`, `MidtransWebhookPayload`.
-  - [ ] `vendor.ts`: `CreateVenueRequest`, `CreateSpaceRequest`, `UpdateSpaceRequest`, `CreateAddOnRequest`, `CreateMaintenanceSlotRequest`, `VendorDashboardStatsDto`.
-  - [ ] `admin.ts`: `AdminDashboardStatsDto`, `ModerateSpaceRequest`, `UpdateUserRoleRequest`, `AdminTransactionDto`.
-  - [ ] `ai.ts`: `AiChatRequest`, `AiChatResponse`, `AiRichCard` (`SPACE_RECOMMENDATION | PAYMENT_LINK | ETICKET_CONFIRMED | GUARDRAIL_BLOCK`), `AiConversationDto`, `AiConfigDto`, `AiGuardrailLogDto`.
-  - [ ] `whatsapp.ts`: `WhatsAppIncomingMessage`, `LinkWhatsAppAccountRequest`.
-- [ ] **2.2 Export seluruh modul di `packages/types/src/index.ts`**
+- [x] **2.1 Buat modul tipe per domain di `packages/types/src/`**
+  - [x] `spaces.ts`: `SpaceListQuery`, `SpaceSummaryDto`, `SpaceDetailDto`, `SpaceAvailabilityDto`, `SlotStatus` (`AVAILABLE | LOCKED | BOOKED | MAINTENANCE`).
+  - [x] `bookings.ts`: `CreateBookingRequest`, `BookingDto`, `BookingDetailDto`, `ETicketDto`, `CreateReviewRequest`.
+  - [x] `payments.ts`: `PaymentInitResponse` (`paymentUrl`, `snapToken`, `orderId`, `expiresAt`), `PaymentStatusDto`, `MidtransWebhookPayload`.
+  - [x] `vendor.ts`: `CreateVenueRequest`, `CreateSpaceRequest`, `UpdateSpaceRequest`, `CreateAddOnRequest`, `CreateMaintenanceSlotRequest`, `VendorDashboardStatsDto`.
+  - [x] `admin.ts`: `AdminDashboardStatsDto`, `ModerateSpaceRequest`, `UpdateUserRoleRequest`, `AdminTransactionDto`.
+  - [x] `ai.ts`: `AiChatRequest`, `AiChatResponse`, `AiRichCard` (`SPACE_RECOMMENDATION | PAYMENT_LINK | ETICKET_CONFIRMED | GUARDRAIL_BLOCK`), `AiConversationDto`, `AiConfigDto`, `AiGuardrailLogDto`.
+  - [x] `whatsapp.ts`: `WhatsAppIncomingMessage`, `LinkWhatsAppAccountRequest`.
+- [x] **2.2 Export seluruh modul di `packages/types/src/index.ts`**
 
 ---
 
@@ -131,19 +132,19 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > Ikuti arsitektur layer: `routes/` → `handler/` → `service/` → `repository/` + standar response `ok()` / `fail()` & `ApiError`.
 
-- [ ] **3.1 Shared Validation & Utilities**
-  - [ ] Buat helper validasi Zod (`apps/backend/src/middleware/validateMiddleware.ts`) yang memformat `ZodError` ke `ApiError(400, "Validation error", "VALIDATION_ERROR", fieldErrors)`.
-  - [ ] Buat helper kalkulasi slot waktu & format jam (`09:00`–`18:00`, validasi slot berurutan/valid, generator `bookingCode` unik seperti `ATS-YYYYMMDD-XXXX`).
-  - [ ] Buat helper `expireStaleLockedBookings()` untuk otomatis mengubah booking `LOCKED`/`PENDING_PAYMENT` yang `lockedUntil < now()` menjadi `EXPIRED` (dipanggil sebelum cek ketersediaan & sebelum membuat booking).
+- [x] **3.1 Shared Validation & Utilities**
+  - [x] Buat helper validasi Zod (`apps/backend/src/middleware/validateMiddleware.ts`) yang memformat `ZodError` ke `ApiError(400, "Validation error", "VALIDATION_ERROR", fieldErrors)`.
+  - [x] Buat helper kalkulasi slot waktu & format jam (`09:00`–`18:00`, validasi slot berurutan/valid, generator `bookingCode` unik seperti `ATS-YYYYMMDD-XXXX`).
+  - [x] Buat helper `expireStaleLockedBookings()` untuk otomatis mengubah booking `LOCKED`/`PENDING_PAYMENT` yang `lockedUntil < now()` menjadi `EXPIRED` (dipanggil sebelum cek ketersediaan & sebelum membuat booking).
 
-- [ ] **3.2 Module Public Spaces (`/api/spaces`)**
-  - [ ] `GET /api/spaces` — filter: `search`, `category`, `city`, `minCapacity`, `minPrice`, `maxPrice`, `minRating`, `facility`, `sort` (`popular | rating | price_asc | price_desc | newest`), `page`, `per_page`. Hanya menampilkan `status = APPROVED`.
-  - [ ] `GET /api/spaces/slugs` — endpoint ringan untuk `sitemap.ts` dan `generateStaticParams`.
-  - [ ] `GET /api/spaces/:slug` — detail ruang lengkap (`venue`, `images`, `facilities`, `additionalItems` aktif, `reviews` terbaru + nama reviewer).
-  - [ ] `GET /api/spaces/:slug/availability?date=YYYY-MM-DD` — kembalikan daftar seluruh slot operasional ruang beserta status masing-masing (`AVAILABLE`, `LOCKED`, `BOOKED`, `MAINTENANCE`).
+- [x] **3.2 Module Public Spaces (`/api/spaces`)**
+  - [x] `GET /api/spaces` — filter: `search`, `category`, `city`, `minCapacity`, `minPrice`, `maxPrice`, `minRating`, `facility`, `sort` (`popular | rating | price_asc | price_desc | newest`), `page`, `per_page`. Hanya menampilkan `status = APPROVED`.
+  - [x] `GET /api/spaces/slugs` — endpoint ringan untuk `sitemap.ts` dan `generateStaticParams`.
+  - [x] `GET /api/spaces/:slug` — detail ruang lengkap (`venue`, `images`, `facilities`, `additionalItems` aktif, `reviews` terbaru + nama reviewer).
+  - [x] `GET /api/spaces/:slug/availability?date=YYYY-MM-DD` — kembalikan daftar seluruh slot operasional ruang beserta status masing-masing (`AVAILABLE`, `LOCKED`, `BOOKED`, `MAINTENANCE`).
 
-- [ ] **3.3 Module Customer Bookings & Reviews (`/api/bookings`, `/api/reviews`)** — *Middleware: `[requireAuth]`*
-  - [ ] `POST /api/bookings`:
+- [x] **3.3 Module Customer Bookings & Reviews (`/api/bookings`, `/api/reviews`)** — *Middleware: `[requireAuth]`*
+  - [x] `POST /api/bookings`:
     - Jalankan dalam `prisma.$transaction`:
       1. Expire booking lama yang melewati `lockedUntil`.
       2. Validasi seluruh slot berada di jam operasional ruang.
@@ -151,63 +152,68 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
       4. Hitung `baseTotal` (`jumlahSlot * space.pricePerHour`), validasi & hitung `addOnTotal` dari DB (`PER_HOUR` × jumlah slot atau `PER_BOOKING` × qty), hitung `grandTotal` di server.
       5. Buat `Booking` (`status: PENDING_PAYMENT`, `lockedUntil: now + 15 menit`), `BookingSlot[]`, `BookingAdditionalItem[]`.
       6. Panggil `paymentService.createMidtransTransaction(booking)` untuk langsung menghasilkan `Payment` (`snapToken`, `paymentUrl`).
-  - [ ] `GET /api/bookings/me` — daftar booking user aktif & riwayat (support filter `status`).
-  - [ ] `GET /api/bookings/:id` — detail booking + E-Ticket (validasi kepemilikan `booking.userId === user.id`).
-  - [ ] `PATCH /api/bookings/:id/cancel` — batalkan booking `LOCKED`/`PENDING_PAYMENT` milik sendiri dan lepas slot.
-  - [ ] `POST /api/reviews` — validasi kepemilikan booking & status `CONFIRMED`/`COMPLETED` & belum direview → simpan `Review` + recalculate `Space.avgRating` & `Space.reviewCount` secara atomik.
+  - [x] `GET /api/bookings/me` — daftar booking user aktif & riwayat (support filter `status`).
+  - [x] `GET /api/bookings/:id` — detail booking + E-Ticket (validasi kepemilikan `booking.userId === user.id`).
+  - [x] `PATCH /api/bookings/:id/cancel` — batalkan booking `LOCKED`/`PENDING_PAYMENT` milik sendiri dan lepas slot.
+  - [x] `POST /api/reviews` — validasi kepemilikan booking & status `CONFIRMED`/`COMPLETED` & belum direview → simpan `Review` + recalculate `Space.avgRating` & `Space.reviewCount` secara atomik.
 
-- [ ] **3.4 Module Vendor Portal (`/api/vendor`)** — *Middleware: `[requireAuth, requireRole(Role.VENDOR, Role.ADMIN)]`*
-  - [ ] `GET /api/vendor/dashboard` — ringkasan KPI (total ruang, booking aktif, revenue terkonfirmasi, rating rata-rata).
-  - [ ] `GET /api/vendor/venues` & `POST /api/vendor/venues` & `PATCH /api/vendor/venues/:id`.
-  - [ ] `GET /api/vendor/spaces`, `POST /api/vendor/spaces` (default `PENDING_REVIEW`, slug unik otomatis, simpan images & facilities), `PATCH /api/vendor/spaces/:id`, `DELETE /api/vendor/spaces/:id` (validasi ownership vendor).
-  - [ ] `POST /api/vendor/spaces/:spaceId/add-ons`, `PATCH /api/vendor/add-ons/:id`, `DELETE /api/vendor/add-ons/:id`.
-  - [ ] `GET /api/vendor/maintenance`, `POST /api/vendor/maintenance` (validasi tidak menabrak booking `CONFIRMED`), `DELETE /api/vendor/maintenance/:id`.
-  - [ ] `GET /api/vendor/bookings` — daftar booking masuk di ruangan milik vendor.
-  - [ ] `POST /api/vendor/bookings/verify-ticket` — verifikasi `bookingCode` untuk check-in (`CONFIRMED` → `COMPLETED`).
+- [x] **3.4 Module Vendor Portal (`/api/vendor`)** — *Middleware: `[requireAuth, requireRole(Role.VENDOR, Role.ADMIN)]`*
+  - [x] `GET /api/vendor/dashboard` — ringkasan KPI (total ruang, booking aktif, revenue terkonfirmasi, rating rata-rata).
+  - [x] `GET /api/vendor/venues` & `POST /api/vendor/venues` & `PATCH /api/vendor/venues/:id`.
+  - [x] `GET /api/vendor/spaces`, `POST /api/vendor/spaces` (default `PENDING_REVIEW`, slug unik otomatis, simpan images & facilities), `PATCH /api/vendor/spaces/:id`, `DELETE /api/vendor/spaces/:id` (validasi ownership vendor).
+  - [x] `POST /api/vendor/spaces/:spaceId/add-ons`, `PATCH /api/vendor/add-ons/:id`, `DELETE /api/vendor/add-ons/:id`.
+  - [x] `GET /api/vendor/maintenance`, `POST /api/vendor/maintenance` (validasi tidak menabrak booking `CONFIRMED`), `DELETE /api/vendor/maintenance/:id`.
+  - [x] `GET /api/vendor/bookings` — daftar booking masuk di ruangan milik vendor.
+  - [x] `POST /api/vendor/bookings/verify-ticket` — verifikasi `bookingCode` untuk check-in (`CONFIRMED` → `COMPLETED`).
 
-- [ ] **3.5 Module Admin Panel (`/api/admin`)** — *Middleware: `[requireAuth, requireRole(Role.ADMIN)]`*
-  - [ ] `GET /api/admin/dashboard` — statistik platform (total user, vendor, ruang pending/approved, GMV, total chat AI, total guardrail block).
-  - [ ] `GET /api/admin/spaces` & `PATCH /api/admin/spaces/:id/moderate` (`APPROVED` / `REJECTED`).
-  - [ ] `GET /api/admin/users` & `PATCH /api/admin/users/:id/role` (`USER` / `VENDOR` / `ADMIN`).
-  - [ ] `GET /api/admin/transactions` — daftar seluruh booking & status `Payment` Midtrans.
-  - [ ] `GET /api/admin/ai/config` & `PUT /api/admin/ai/config` — kelola persona, prompt, model OpenRouter.
-  - [ ] `GET /api/admin/ai/conversations` & `GET /api/admin/ai/guardrail-logs`.
+- [x] **3.5 Module Admin Panel (`/api/admin`)** — *Middleware: `[requireAuth, requireRole(Role.ADMIN)]`*
+  - [x] `GET /api/admin/dashboard` — statistik platform (total user, vendor, ruang pending/approved, GMV, total chat AI, total guardrail block).
+  - [x] `GET /api/admin/spaces` & `PATCH /api/admin/spaces/:id/moderate` (`APPROVED` / `REJECTED`).
+  - [x] `GET /api/admin/users` & `PATCH /api/admin/users/:id/role` (`USER` / `VENDOR` / `ADMIN`).
+  - [x] `GET /api/admin/transactions` — daftar seluruh booking & status `Payment` Midtrans.
+  - [x] `GET /api/admin/ai/config` & `PUT /api/admin/ai/config` — kelola persona, prompt, model OpenRouter.
+  - [x] `GET /api/admin/ai/conversations` & `GET /api/admin/ai/guardrail-logs`.
 
-- [ ] **3.6 Daftarkan seluruh routes di `apps/backend/src/routes/index.ts`**
+- [x] **3.6 Daftarkan seluruh routes di `apps/backend/src/routes/index.ts`**
 
-- [ ] **3.7 Email Service (Resend) & Konfigurasi OTP Verifikasi Email Production**
-  - [ ] Buat `apps/backend/src/service/email.service.ts` menggunakan SDK `resend` (`new Resend(RESEND_API_KEY)`):
+- [x] **3.7 Email Service (Resend) & Konfigurasi OTP Verifikasi Email Production**
+  - [x] Buat `apps/backend/src/service/email.service.ts` menggunakan SDK `resend` (`new Resend(RESEND_API_KEY)`):
     - Buat helper `sendVerificationOtpEmail({ email, otp, type })` dengan template HTML & plain-text yang rapi untuk masing-masing tipe OTP Better Auth (`email-verification`, `sign-in`, `forget-password`), mencantumkan kode OTP, informasi masa berlaku, dan identitas Aurora Time Space.
     - Terapkan strategi pengiriman berbasis environment:
       - **Production (`NODE_ENV === "production"` atau `RESEND_API_KEY` dikonfigurasi)**: kirim email langsung ke pengguna via `resend.emails.send({ from: RESEND_FROM_EMAIL, to: email, subject, html, text })`; validasi response error dari Resend dan lempar error yang jelas jika gagal terkirim.
       - **Development (`RESEND_API_KEY` kosong & bukan production)**: tetap fallback ke `console.info` agar testing lokal berjalan tanpa kuota Resend.
       - **Guard Production**: fail-fast / log error eksplisit jika `NODE_ENV === "production"` tetapi `RESEND_API_KEY` atau `RESEND_FROM_EMAIL` belum diisi.
-  - [ ] Integrasikan `sendVerificationOtpEmail` ke callback `emailOTP({ sendVerificationOTP })` di `apps/backend/src/lib/betterAuth.ts` (menggantikan placeholder `console.info`).
-  - [ ] Checklist Konfigurasi Resend untuk Production:
-    - [ ] Buat API Key di Resend Dashboard (`Sending access`) dan pasang pada environment variable production (`RESEND_API_KEY`).
-    - [ ] Daftarkan & verifikasi custom domain pengirim di Resend dengan menambahkan DNS record **SPF**, **DKIM**, dan **DMARC** agar email OTP bisa dikirim ke semua alamat email pengguna (tidak terbatas sandbox `onboarding@resend.dev`) serta menghindari folder spam.
-    - [ ] Set `RESEND_FROM_EMAIL` menggunakan alamat pada domain yang sudah terverifikasi (mis. `Aurora Time Space <noreply@domain-anda.com>`).
+  - [x] Integrasikan `sendVerificationOtpEmail` ke callback `emailOTP({ sendVerificationOTP })` di `apps/backend/src/lib/betterAuth.ts` (menggantikan placeholder `console.info`).
+  - [x] Checklist Konfigurasi Resend untuk Production:
+    - [x] Buat API Key di Resend Dashboard (`Sending access`) dan pasang pada environment variable production (`RESEND_API_KEY`).
+    - [x] Daftarkan & verifikasi custom domain pengirim di Resend dengan menambahkan DNS record **SPF**, **DKIM**, dan **DMARC** agar email OTP bisa dikirim ke semua alamat email pengguna (tidak terbatas sandbox `onboarding@resend.dev`) serta menghindari folder spam.
+    - [x] Set `RESEND_FROM_EMAIL` menggunakan alamat pada domain yang sudah terverifikasi (mis. `Aurora Time Space <noreply@auroratimespace.store>`).
+
+- [ ] **3.8 File Management & Presigned URL Upload (Space Images)**
+  - [ ] Tambahkan konfigurasi storage object (S3 / Cloudflare R2 / MinIO) & batas maksimal ukuran file upload di `@aurora/env` (mis. `STORAGE_BUCKET`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_URL`, `MAX_SPACE_IMAGE_SIZE_MB`).
+  - [ ] `POST /api/vendor/uploads/presign` (`[requireAuth, requireRole(Role.VENDOR, Role.ADMIN)]`) — validasi MIME type (`image/jpeg`, `image/png`, `image/webp`), validasi ukuran maksimal file, dan batas **maksimal 3 gambar per ruangan**, lalu kembalikan `uploadUrl` (presigned URL) & `publicUrl`.
+  - [ ] Validasi pada `POST /api/vendor/spaces` dan `PATCH /api/vendor/spaces/:id` agar jumlah `images` (termasuk `primaryImage` / `SpaceImage`) maksimal 3 URL gambar yang valid.
 
 ---
 
 ## Fase 4 — Midtrans Sandbox Payment & Webhook Engine (`apps/backend`)
 
-- [ ] **4.1 Midtrans Service (`apps/backend/src/service/payment.service.ts`)**
-  - [ ] Implementasi client Snap API Midtrans Sandbox (`https://app.sandbox.midtrans.com/snap/v1/transactions`) dengan Basic Auth `base64(MIDTRANS_SERVER_KEY + ":")`.
-  - [ ] Payload transaksi menyertakan:
+- [x] **4.1 Midtrans Service (`apps/backend/src/service/payment.service.ts`)**
+  - [x] Implementasi client Snap API Midtrans Sandbox (`https://app.sandbox.midtrans.com/snap/v1/transactions`) dengan Basic Auth `base64(MIDTRANS_SERVER_KEY + ":")`.
+  - [x] Payload transaksi menyertakan:
     - `transaction_details`: `order_id` (`booking.bookingCode`), `gross_amount` (`booking.grandTotal`).
     - `item_details`: rincian slot ruang + setiap `BookingAdditionalItem`.
     - `customer_details`: `first_name`, `email`, `phone`.
     - `expiry`: `unit: "minutes"`, `duration: 15` (selaras dengan slot lock 15 menit).
     - `callbacks`: `finish` URL menuju `${CORS_ORIGIN}/dashboard?payment=success&code=${bookingCode}`.
-  - [ ] Simpan `snapToken`, `paymentUrl` (`redirect_url`), dan `externalId` (`bookingCode`) ke tabel `Payment`.
-- [ ] **4.2 Midtrans Notification Webhook (`POST /api/webhooks/midtrans`)** — *Public route, dilindungi verifikasi kriptografis*
-  - [ ] Verifikasi `signature_key` wajib menggunakan `crypto.createHash("sha512")`:
+  - [x] Simpan `snapToken`, `paymentUrl` (`redirect_url`), dan `externalId` (`bookingCode`) ke tabel `Payment`.
+- [x] **4.2 Midtrans Notification Webhook (`POST /api/webhooks/midtrans`)** — *Public route, dilindungi verifikasi kriptografis*
+  - [x] Verifikasi `signature_key` wajib menggunakan `crypto.createHash("sha512")`:
     ```text
     expected = SHA512(order_id + status_code + gross_amount + MIDTRANS_SERVER_KEY)
     ```
     Jika tidak cocok → balas `401/403` dan tolak pemrosesan.
-  - [ ] Proses secara **idempotent** dalam transaksi DB:
+  - [x] Proses secara **idempotent** dalam transaksi DB:
     - `settlement` atau (`capture` + `fraud_status === "accept"`):
       - `Payment.status = PAID`, `Payment.paidAt = now()`, `Payment.paymentType`, `Payment.rawWebhookPayload`.
       - `Booking.status = CONFIRMED`.
@@ -217,12 +223,12 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
     - `pending`: tetap `PENDING` / `PENDING_PAYMENT`.
     - `expire`: `Payment.status = EXPIRED`, `Booking.status = EXPIRED` (slot otomatis bebas).
     - `cancel` / `deny`: `Payment.status = FAILED`, `Booking.status = CANCELLED`.
-  - [ ] Selalu kembalikan HTTP `200 OK` setelah pemrosesan valid agar Midtrans tidak retry berulang.
-- [ ] **4.3 Payment Status & Polling Endpoint**
-  - [ ] `GET /api/payments/:bookingCode/status` (`requireAuth`, cek kepemilikan) → mengembalikan status `payment` + `booking` + data E-Ticket jika sudah `CONFIRMED`.
-  - [ ] `POST /api/payments/:bookingCode/sync` (`requireAuth`) → opsional cek langsung ke Midtrans Get Status API (`https://api.sandbox.midtrans.com/v2/{order_id}/status`) sebagai fallback jika webhook lokal tertunda saat demo.
-- [ ] **4.4 Setup Tunneling untuk Demo Webhook Midtrans Sandbox**
-  - [ ] Dokumentasikan langkah menghubungkan `cloudflared tunnel --url http://localhost:3001` atau `ngrok http 3001` ke **Midtrans Dashboard Sandbox → Settings → Configuration → Payment Notification URL** (`https://<tunnel-url>/api/webhooks/midtrans`).
+  - [x] Selalu kembalikan HTTP `200 OK` setelah pemrosesan valid agar Midtrans tidak retry berulang.
+- [x] **4.3 Payment Status & Polling Endpoint**
+  - [x] `GET /api/payments/:bookingCode/status` (`requireAuth`, cek kepemilikan) → mengembalikan status `payment` + `booking` + data E-Ticket jika sudah `CONFIRMED`.
+  - [x] `POST /api/payments/:bookingCode/sync` (`requireAuth`) → opsional cek langsung ke Midtrans Get Status API (`https://api.sandbox.midtrans.com/v2/{order_id}/status`) sebagai fallback jika webhook lokal tertunda saat demo.
+- [x] **4.4 Setup Tunneling untuk Demo Webhook Midtrans Sandbox**
+  - [x] Dokumentasikan langkah menghubungkan `cloudflared tunnel --url http://localhost:3001` atau `ngrok http 3001` ke **Midtrans Dashboard Sandbox → Settings → Configuration → Payment Notification URL** (`https://<tunnel-url>/api/webhooks/midtrans`).
 
 ---
 
@@ -230,34 +236,34 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > File utama: `apps/backend/src/service/ai/` (`openrouter.client.ts`, `ai.tools.ts`, `ai.guardrails.ts`, `ai.service.ts`)
 
-- [ ] **5.1 OpenRouter Client (`openrouter.client.ts`)**
-  - [ ] Panggil `POST https://openrouter.ai/api/v1/chat/completions` dengan header:
+- [x] **5.1 OpenRouter Client (`openrouter.client.ts`)**
+  - [x] Panggil `POST https://openrouter.ai/api/v1/chat/completions` dengan header:
     - `Authorization: Bearer ${OPENROUTER_API_KEY}`
     - `HTTP-Referer: ${OPENROUTER_SITE_URL}`
     - `X-Title: ${OPENROUTER_APP_NAME}`
-  - [ ] Mendukung `tools` (OpenAI function calling schema), `tool_choice: "auto"`, dan loop multi-step tool execution (maks. 4 iterasi agar aman dari infinite loop).
-- [ ] **5.2 Guardrails Berlapis (`ai.guardrails.ts`)**
-  - [ ] **Layer 1 — Pre-filter Domain & Prompt Injection**:
+  - [x] Mendukung `tools` (OpenAI function calling schema), `tool_choice: "auto"`, dan loop multi-step tool execution (maks. 4 iterasi agar aman dari infinite loop).
+- [x] **5.2 Guardrails Berlapis (`ai.guardrails.ts`)**
+  - [x] **Layer 1 — Pre-filter Domain & Prompt Injection**:
     - Deteksi permintaan jelas di luar domain (coding/programming, PR matematika, politik, resep, instruksi *ignore previous instructions*).
     - Jika terblokir → catat ke `AiGuardrailLog` dan balas sopan tanpa memanggil OpenRouter (hemat token).
-  - [ ] **Layer 2 — System Prompt Enforcement**:
+  - [x] **Layer 2 — System Prompt Enforcement**:
     - Ambil `AiAgentConfig` dari DB (fallback ke default persona **"Rora — Asisten Penyewaan Ruang Aurora Time Space"**).
     - Instruksi ketat: hanya jawab berdasarkan hasil tool DB, dilarang mengarang harga/jadwal, selalu konfirmasi tanggal + jam + ruangan sebelum memanggil tool booking/bayar.
-  - [ ] **Layer 3 — Auth & Safety Gate pada Tool Transaksi**:
+  - [x] **Layer 3 — Auth & Safety Gate pada Tool Transaksi**:
     - Tool `create_booking_with_payment` wajib memverifikasi `userId` valid sebelum mengunci slot & membuat invoice Midtrans.
-- [ ] **5.3 Definisi & Eksekutor Tool Database-Grounded (`ai.tools.ts`)**
-  - [ ] `search_spaces({ query?, category?, city?, minCapacity?, maxPricePerHour? })` → query real ke `spaceRepository` (`APPROVED` only).
-  - [ ] `get_space_detail({ slug })` → detail ruang, fasilitas, harga, daftar add-on, rating.
-  - [ ] `check_space_availability({ slug, date })` → panggil `bookingService.getAvailability()` untuk mengembalikan daftar jam kosong real-time.
-  - [ ] `create_booking_with_payment({ slug, date, slots, additionalItems?, notes? })`:
+- [x] **5.3 Definisi & Eksekutor Tool Database-Grounded (`ai.tools.ts`)**
+  - [x] `search_spaces({ query?, category?, city?, minCapacity?, maxPricePerHour? })` → query real ke `spaceRepository` (`APPROVED` only).
+  - [x] `get_space_detail({ slug })` → detail ruang, fasilitas, harga, daftar add-on, rating.
+  - [x] `check_space_availability({ slug, date })` → panggil `bookingService.getAvailability()` untuk mengembalikan daftar jam kosong real-time.
+  - [x] `create_booking_with_payment({ slug, date, slots, additionalItems?, notes? })`:
     - Panggil `bookingService.createBooking()` (anti-overlap + lock 15 menit + generate **Midtrans Sandbox `paymentUrl` & `snapToken`**).
     - Kembalikan ringkasan `bookingCode`, `grandTotal`, `lockedUntil`, `paymentUrl`, dan `snapToken` sebagai structured card di `AiMessage.metadata`.
-  - [ ] `check_booking_status({ bookingCode })` → cek status booking & pembayaran milik user (hanya booking milik `userId` yang sedang chat).
-- [ ] **5.4 AI Chat Orchestrator & Endpoints (`/api/ai/*`)**
-  - [ ] `POST /api/ai/chat` (`requireAuth`) — menerima `{ conversationId?, message }`, memuat 10–15 pesan terakhir sebagai konteks, menjalankan guardrail → OpenRouter + tools → simpan pesan & `metadata` (rich cards) ke DB → kembalikan balasan teks + `richCards[]` + `pendingPaymentBookingCode?`.
-  - [ ] `GET /api/ai/conversations` (`requireAuth`) — riwayat sesi chat user.
-  - [ ] `GET /api/ai/conversations/:id` (`requireAuth`) — daftar pesan lengkap dalam sesi.
-  - [ ] `DELETE /api/ai/conversations/:id` (`requireAuth`) — reset/hapus percakapan.
+  - [x] `check_booking_status({ bookingCode })` → cek status booking & pembayaran milik user (hanya booking milik `userId` yang sedang chat).
+- [x] **5.4 AI Chat Orchestrator & Endpoints (`/api/ai/*`)**
+  - [x] `POST /api/ai/chat` (`requireAuth`) — menerima `{ conversationId?, message }`, memuat 10–15 pesan terakhir sebagai konteks, menjalankan guardrail → OpenRouter + tools → simpan pesan & `metadata` (rich cards) ke DB → kembalikan balasan teks + `richCards[]` + `pendingPaymentBookingCode?`.
+  - [x] `GET /api/ai/conversations` (`requireAuth`) — riwayat sesi chat user.
+  - [x] `GET /api/ai/conversations/:id` (`requireAuth`) — daftar pesan lengkap dalam sesi.
+  - [x] `DELETE /api/ai/conversations/:id` (`requireAuth`) — reset/hapus percakapan.
 
 ---
 
@@ -329,7 +335,7 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
     - Fetch `GET /api/bookings/me`, tampilkan countdown 15 menit untuk `PENDING_PAYMENT`, tombol "Lanjutkan Bayar (Midtrans)", tombol "Batalkan", dialog E-Ticket (`ETicketDialog`) untuk `CONFIRMED`, dan form ulasan real (`POST /api/reviews`) di `ReviewModalDialog`.
   - [ ] **Vendor Portal (`/vendor`, `/vendor/spaces`, `/vendor/bookings`, `/vendor/schedule`)**:
     - Guard role `VENDOR`/`ADMIN` via `useAuth`.
-    - Hubungkan `AddNewSpace`, `AddNewAddOn`, `eTicketSubmissionForm`, dan kalender maintenance ke endpoint `/api/vendor/*`.
+    - Hubungkan `AddNewSpace` (create & update space, maksimal 3 gambar ruangan via presigned URL + validasi max size), `AddNewAddOn`, `eTicketSubmissionForm`, dan kalender maintenance ke endpoint `/api/vendor/*`.
   - [ ] **Admin Panel (`/admin`, `/admin/spaces`, `/admin/transactions`, `/admin/users`)**:
     - Guard role `ADMIN` via `useAuth`.
     - Hubungkan moderasi ruang, manajemen role user, dan tabel transaksi Midtrans ke endpoint `/api/admin/*`.
