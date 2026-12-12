@@ -166,28 +166,28 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
   - [x] `GET /api/vendor/bookings` — daftar booking masuk di ruangan milik vendor.
   - [x] `POST /api/vendor/bookings/verify-ticket` — verifikasi `bookingCode` untuk check-in (`CONFIRMED` → `COMPLETED`).
 
-- [ ] **3.5 Module Admin Panel (`/api/admin`)** — *Middleware: `[requireAuth, requireRole(Role.ADMIN)]`*
-  - [ ] `GET /api/admin/dashboard` — statistik platform (total user, vendor, ruang pending/approved, GMV, total chat AI, total guardrail block).
-  - [ ] `GET /api/admin/spaces` & `PATCH /api/admin/spaces/:id/moderate` (`APPROVED` / `REJECTED`).
-  - [ ] `GET /api/admin/users` & `PATCH /api/admin/users/:id/role` (`USER` / `VENDOR` / `ADMIN`).
-  - [ ] `GET /api/admin/transactions` — daftar seluruh booking & status `Payment` Midtrans.
-  - [ ] `GET /api/admin/ai/config` & `PUT /api/admin/ai/config` — kelola persona, prompt, model OpenRouter.
-  - [ ] `GET /api/admin/ai/conversations` & `GET /api/admin/ai/guardrail-logs`.
+- [x] **3.5 Module Admin Panel (`/api/admin`)** — *Middleware: `[requireAuth, requireRole(Role.ADMIN)]`*
+  - [x] `GET /api/admin/dashboard` — statistik platform (total user, vendor, ruang pending/approved, GMV, total chat AI, total guardrail block).
+  - [x] `GET /api/admin/spaces` & `PATCH /api/admin/spaces/:id/moderate` (`APPROVED` / `REJECTED`).
+  - [x] `GET /api/admin/users` & `PATCH /api/admin/users/:id/role` (`USER` / `VENDOR` / `ADMIN`).
+  - [x] `GET /api/admin/transactions` — daftar seluruh booking & status `Payment` Midtrans.
+  - [x] `GET /api/admin/ai/config` & `PUT /api/admin/ai/config` — kelola persona, prompt, model OpenRouter.
+  - [x] `GET /api/admin/ai/conversations` & `GET /api/admin/ai/guardrail-logs`.
 
-- [ ] **3.6 Daftarkan seluruh routes di `apps/backend/src/routes/index.ts`**
+- [x] **3.6 Daftarkan seluruh routes di `apps/backend/src/routes/index.ts`**
 
-- [ ] **3.7 Email Service (Resend) & Konfigurasi OTP Verifikasi Email Production**
-  - [ ] Buat `apps/backend/src/service/email.service.ts` menggunakan SDK `resend` (`new Resend(RESEND_API_KEY)`):
+- [x] **3.7 Email Service (Resend) & Konfigurasi OTP Verifikasi Email Production**
+  - [x] Buat `apps/backend/src/service/email.service.ts` menggunakan SDK `resend` (`new Resend(RESEND_API_KEY)`):
     - Buat helper `sendVerificationOtpEmail({ email, otp, type })` dengan template HTML & plain-text yang rapi untuk masing-masing tipe OTP Better Auth (`email-verification`, `sign-in`, `forget-password`), mencantumkan kode OTP, informasi masa berlaku, dan identitas Aurora Time Space.
     - Terapkan strategi pengiriman berbasis environment:
       - **Production (`NODE_ENV === "production"` atau `RESEND_API_KEY` dikonfigurasi)**: kirim email langsung ke pengguna via `resend.emails.send({ from: RESEND_FROM_EMAIL, to: email, subject, html, text })`; validasi response error dari Resend dan lempar error yang jelas jika gagal terkirim.
       - **Development (`RESEND_API_KEY` kosong & bukan production)**: tetap fallback ke `console.info` agar testing lokal berjalan tanpa kuota Resend.
       - **Guard Production**: fail-fast / log error eksplisit jika `NODE_ENV === "production"` tetapi `RESEND_API_KEY` atau `RESEND_FROM_EMAIL` belum diisi.
-  - [ ] Integrasikan `sendVerificationOtpEmail` ke callback `emailOTP({ sendVerificationOTP })` di `apps/backend/src/lib/betterAuth.ts` (menggantikan placeholder `console.info`).
-  - [ ] Checklist Konfigurasi Resend untuk Production:
-    - [ ] Buat API Key di Resend Dashboard (`Sending access`) dan pasang pada environment variable production (`RESEND_API_KEY`).
-    - [ ] Daftarkan & verifikasi custom domain pengirim di Resend dengan menambahkan DNS record **SPF**, **DKIM**, dan **DMARC** agar email OTP bisa dikirim ke semua alamat email pengguna (tidak terbatas sandbox `onboarding@resend.dev`) serta menghindari folder spam.
-    - [ ] Set `RESEND_FROM_EMAIL` menggunakan alamat pada domain yang sudah terverifikasi (mis. `Aurora Time Space <noreply@domain-anda.com>`).
+  - [x] Integrasikan `sendVerificationOtpEmail` ke callback `emailOTP({ sendVerificationOTP })` di `apps/backend/src/lib/betterAuth.ts` (menggantikan placeholder `console.info`).
+  - [x] Checklist Konfigurasi Resend untuk Production:
+    - [x] Buat API Key di Resend Dashboard (`Sending access`) dan pasang pada environment variable production (`RESEND_API_KEY`).
+    - [x] Daftarkan & verifikasi custom domain pengirim di Resend dengan menambahkan DNS record **SPF**, **DKIM**, dan **DMARC** agar email OTP bisa dikirim ke semua alamat email pengguna (tidak terbatas sandbox `onboarding@resend.dev`) serta menghindari folder spam.
+    - [x] Set `RESEND_FROM_EMAIL` menggunakan alamat pada domain yang sudah terverifikasi (mis. `Aurora Time Space <noreply@auroratimespace.store>`).
 
 - [ ] **3.8 File Management & Presigned URL Upload (Space Images)**
   - [ ] Tambahkan konfigurasi storage object (S3 / Cloudflare R2 / MinIO) & batas maksimal ukuran file upload di `@aurora/env` (mis. `STORAGE_BUCKET`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_URL`, `MAX_SPACE_IMAGE_SIZE_MB`).
