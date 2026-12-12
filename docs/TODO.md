@@ -132,16 +132,16 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > Ikuti arsitektur layer: `routes/` → `handler/` → `service/` → `repository/` + standar response `ok()` / `fail()` & `ApiError`.
 
-- [ ] **3.1 Shared Validation & Utilities**
-  - [ ] Buat helper validasi Zod (`apps/backend/src/middleware/validateMiddleware.ts`) yang memformat `ZodError` ke `ApiError(400, "Validation error", "VALIDATION_ERROR", fieldErrors)`.
-  - [ ] Buat helper kalkulasi slot waktu & format jam (`09:00`–`18:00`, validasi slot berurutan/valid, generator `bookingCode` unik seperti `ATS-YYYYMMDD-XXXX`).
-  - [ ] Buat helper `expireStaleLockedBookings()` untuk otomatis mengubah booking `LOCKED`/`PENDING_PAYMENT` yang `lockedUntil < now()` menjadi `EXPIRED` (dipanggil sebelum cek ketersediaan & sebelum membuat booking).
+- [x] **3.1 Shared Validation & Utilities**
+  - [x] Buat helper validasi Zod (`apps/backend/src/middleware/validateMiddleware.ts`) yang memformat `ZodError` ke `ApiError(400, "Validation error", "VALIDATION_ERROR", fieldErrors)`.
+  - [x] Buat helper kalkulasi slot waktu & format jam (`09:00`–`18:00`, validasi slot berurutan/valid, generator `bookingCode` unik seperti `ATS-YYYYMMDD-XXXX`).
+  - [x] Buat helper `expireStaleLockedBookings()` untuk otomatis mengubah booking `LOCKED`/`PENDING_PAYMENT` yang `lockedUntil < now()` menjadi `EXPIRED` (dipanggil sebelum cek ketersediaan & sebelum membuat booking).
 
-- [ ] **3.2 Module Public Spaces (`/api/spaces`)**
-  - [ ] `GET /api/spaces` — filter: `search`, `category`, `city`, `minCapacity`, `minPrice`, `maxPrice`, `minRating`, `facility`, `sort` (`popular | rating | price_asc | price_desc | newest`), `page`, `per_page`. Hanya menampilkan `status = APPROVED`.
-  - [ ] `GET /api/spaces/slugs` — endpoint ringan untuk `sitemap.ts` dan `generateStaticParams`.
-  - [ ] `GET /api/spaces/:slug` — detail ruang lengkap (`venue`, `images`, `facilities`, `additionalItems` aktif, `reviews` terbaru + nama reviewer).
-  - [ ] `GET /api/spaces/:slug/availability?date=YYYY-MM-DD` — kembalikan daftar seluruh slot operasional ruang beserta status masing-masing (`AVAILABLE`, `LOCKED`, `BOOKED`, `MAINTENANCE`).
+- [x] **3.2 Module Public Spaces (`/api/spaces`)**
+  - [x] `GET /api/spaces` — filter: `search`, `category`, `city`, `minCapacity`, `minPrice`, `maxPrice`, `minRating`, `facility`, `sort` (`popular | rating | price_asc | price_desc | newest`), `page`, `per_page`. Hanya menampilkan `status = APPROVED`.
+  - [x] `GET /api/spaces/slugs` — endpoint ringan untuk `sitemap.ts` dan `generateStaticParams`.
+  - [x] `GET /api/spaces/:slug` — detail ruang lengkap (`venue`, `images`, `facilities`, `additionalItems` aktif, `reviews` terbaru + nama reviewer).
+  - [x] `GET /api/spaces/:slug/availability?date=YYYY-MM-DD` — kembalikan daftar seluruh slot operasional ruang beserta status masing-masing (`AVAILABLE`, `LOCKED`, `BOOKED`, `MAINTENANCE`).
 
 - [ ] **3.3 Module Customer Bookings & Reviews (`/api/bookings`, `/api/reviews`)** — *Middleware: `[requireAuth]`*
   - [ ] `POST /api/bookings`:

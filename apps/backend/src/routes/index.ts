@@ -1,6 +1,7 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { auth } from "../lib/betterAuth";
 import { healthRoute } from "./health.route";
+import { spaceRoute } from "./space.route";
 // import { Role } from "@aurora/database";
 // import { requireAuth, requireRole } from "../middleware/authMiddleware";
 
@@ -13,6 +14,7 @@ type RouteEntry = {
 const featureRoutes: RouteEntry[] = [
   // 1. Public Route
   { path: "/", router: healthRoute },
+  { path: "/api/spaces", router: spaceRoute },
 
   // 2. Protected Route
   // { path: "/api/bookings", router: bookingsRoute, middlewares: [requireAuth] },
