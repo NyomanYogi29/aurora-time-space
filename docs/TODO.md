@@ -198,22 +198,22 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 ## Fase 4 — Midtrans Sandbox Payment & Webhook Engine (`apps/backend`)
 
-- [ ] **4.1 Midtrans Service (`apps/backend/src/service/payment.service.ts`)**
-  - [ ] Implementasi client Snap API Midtrans Sandbox (`https://app.sandbox.midtrans.com/snap/v1/transactions`) dengan Basic Auth `base64(MIDTRANS_SERVER_KEY + ":")`.
-  - [ ] Payload transaksi menyertakan:
+- [x] **4.1 Midtrans Service (`apps/backend/src/service/payment.service.ts`)**
+  - [x] Implementasi client Snap API Midtrans Sandbox (`https://app.sandbox.midtrans.com/snap/v1/transactions`) dengan Basic Auth `base64(MIDTRANS_SERVER_KEY + ":")`.
+  - [x] Payload transaksi menyertakan:
     - `transaction_details`: `order_id` (`booking.bookingCode`), `gross_amount` (`booking.grandTotal`).
     - `item_details`: rincian slot ruang + setiap `BookingAdditionalItem`.
     - `customer_details`: `first_name`, `email`, `phone`.
     - `expiry`: `unit: "minutes"`, `duration: 15` (selaras dengan slot lock 15 menit).
     - `callbacks`: `finish` URL menuju `${CORS_ORIGIN}/dashboard?payment=success&code=${bookingCode}`.
-  - [ ] Simpan `snapToken`, `paymentUrl` (`redirect_url`), dan `externalId` (`bookingCode`) ke tabel `Payment`.
-- [ ] **4.2 Midtrans Notification Webhook (`POST /api/webhooks/midtrans`)** — *Public route, dilindungi verifikasi kriptografis*
-  - [ ] Verifikasi `signature_key` wajib menggunakan `crypto.createHash("sha512")`:
+  - [x] Simpan `snapToken`, `paymentUrl` (`redirect_url`), dan `externalId` (`bookingCode`) ke tabel `Payment`.
+- [x] **4.2 Midtrans Notification Webhook (`POST /api/webhooks/midtrans`)** — *Public route, dilindungi verifikasi kriptografis*
+  - [x] Verifikasi `signature_key` wajib menggunakan `crypto.createHash("sha512")`:
     ```text
     expected = SHA512(order_id + status_code + gross_amount + MIDTRANS_SERVER_KEY)
     ```
     Jika tidak cocok → balas `401/403` dan tolak pemrosesan.
-  - [ ] Proses secara **idempotent** dalam transaksi DB:
+  - [x] Proses secara **idempotent** dalam transaksi DB:
     - `settlement` atau (`capture` + `fraud_status === "accept"`):
       - `Payment.status = PAID`, `Payment.paidAt = now()`, `Payment.paymentType`, `Payment.rawWebhookPayload`.
       - `Booking.status = CONFIRMED`.
@@ -223,12 +223,12 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
     - `pending`: tetap `PENDING` / `PENDING_PAYMENT`.
     - `expire`: `Payment.status = EXPIRED`, `Booking.status = EXPIRED` (slot otomatis bebas).
     - `cancel` / `deny`: `Payment.status = FAILED`, `Booking.status = CANCELLED`.
-  - [ ] Selalu kembalikan HTTP `200 OK` setelah pemrosesan valid agar Midtrans tidak retry berulang.
-- [ ] **4.3 Payment Status & Polling Endpoint**
-  - [ ] `GET /api/payments/:bookingCode/status` (`requireAuth`, cek kepemilikan) → mengembalikan status `payment` + `booking` + data E-Ticket jika sudah `CONFIRMED`.
-  - [ ] `POST /api/payments/:bookingCode/sync` (`requireAuth`) → opsional cek langsung ke Midtrans Get Status API (`https://api.sandbox.midtrans.com/v2/{order_id}/status`) sebagai fallback jika webhook lokal tertunda saat demo.
-- [ ] **4.4 Setup Tunneling untuk Demo Webhook Midtrans Sandbox**
-  - [ ] Dokumentasikan langkah menghubungkan `cloudflared tunnel --url http://localhost:3001` atau `ngrok http 3001` ke **Midtrans Dashboard Sandbox → Settings → Configuration → Payment Notification URL** (`https://<tunnel-url>/api/webhooks/midtrans`).
+  - [x] Selalu kembalikan HTTP `200 OK` setelah pemrosesan valid agar Midtrans tidak retry berulang.
+- [x] **4.3 Payment Status & Polling Endpoint**
+  - [x] `GET /api/payments/:bookingCode/status` (`requireAuth`, cek kepemilikan) → mengembalikan status `payment` + `booking` + data E-Ticket jika sudah `CONFIRMED`.
+  - [x] `POST /api/payments/:bookingCode/sync` (`requireAuth`) → opsional cek langsung ke Midtrans Get Status API (`https://api.sandbox.midtrans.com/v2/{order_id}/status`) sebagai fallback jika webhook lokal tertunda saat demo.
+- [x] **4.4 Setup Tunneling untuk Demo Webhook Midtrans Sandbox**
+  - [x] Dokumentasikan langkah menghubungkan `cloudflared tunnel --url http://localhost:3001` atau `ngrok http 3001` ke **Midtrans Dashboard Sandbox → Settings → Configuration → Payment Notification URL** (`https://<tunnel-url>/api/webhooks/midtrans`).
 
 ---
 
