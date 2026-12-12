@@ -1,12 +1,14 @@
-import { Hono } from "hono";
 import {
   bookingIdParamSchema,
+  createBookingSchema,
+  myBookingsQuerySchema,
+} from "@aurora/types";
+import { Hono } from "hono";
+import {
   cancelBooking,
   createBooking,
-  createBookingSchema,
   getBookingDetail,
   getMyBookings,
-  myBookingsQuerySchema,
 } from "../handler/booking.handler";
 import type { AuthVariables } from "../middleware/authMiddleware";
 import { validate } from "../middleware/validateMiddleware";

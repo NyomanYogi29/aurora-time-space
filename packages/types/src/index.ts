@@ -7,3 +7,6 @@ export * from "./vendor";
 export * from "./admin";
 export * from "./ai";
 export * from "./whatsapp";
+export * from "./validators/spaces";
+export * from "./validators/bookings";
+export * from "./validators/vendor";

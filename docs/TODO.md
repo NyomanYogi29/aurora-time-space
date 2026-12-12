@@ -157,14 +157,14 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
   - [x] `PATCH /api/bookings/:id/cancel` — batalkan booking `LOCKED`/`PENDING_PAYMENT` milik sendiri dan lepas slot.
   - [x] `POST /api/reviews` — validasi kepemilikan booking & status `CONFIRMED`/`COMPLETED` & belum direview → simpan `Review` + recalculate `Space.avgRating` & `Space.reviewCount` secara atomik.
 
-- [ ] **3.4 Module Vendor Portal (`/api/vendor`)** — *Middleware: `[requireAuth, requireRole(Role.VENDOR, Role.ADMIN)]`*
-  - [ ] `GET /api/vendor/dashboard` — ringkasan KPI (total ruang, booking aktif, revenue terkonfirmasi, rating rata-rata).
-  - [ ] `GET /api/vendor/venues` & `POST /api/vendor/venues` & `PATCH /api/vendor/venues/:id`.
-  - [ ] `GET /api/vendor/spaces`, `POST /api/vendor/spaces` (default `PENDING_REVIEW`, slug unik otomatis, simpan images & facilities), `PATCH /api/vendor/spaces/:id`, `DELETE /api/vendor/spaces/:id` (validasi ownership vendor).
-  - [ ] `POST /api/vendor/spaces/:spaceId/add-ons`, `PATCH /api/vendor/add-ons/:id`, `DELETE /api/vendor/add-ons/:id`.
-  - [ ] `GET /api/vendor/maintenance`, `POST /api/vendor/maintenance` (validasi tidak menabrak booking `CONFIRMED`), `DELETE /api/vendor/maintenance/:id`.
-  - [ ] `GET /api/vendor/bookings` — daftar booking masuk di ruangan milik vendor.
-  - [ ] `POST /api/vendor/bookings/verify-ticket` — verifikasi `bookingCode` untuk check-in (`CONFIRMED` → `COMPLETED`).
+- [x] **3.4 Module Vendor Portal (`/api/vendor`)** — *Middleware: `[requireAuth, requireRole(Role.VENDOR, Role.ADMIN)]`*
+  - [x] `GET /api/vendor/dashboard` — ringkasan KPI (total ruang, booking aktif, revenue terkonfirmasi, rating rata-rata).
+  - [x] `GET /api/vendor/venues` & `POST /api/vendor/venues` & `PATCH /api/vendor/venues/:id`.
+  - [x] `GET /api/vendor/spaces`, `POST /api/vendor/spaces` (default `PENDING_REVIEW`, slug unik otomatis, simpan images & facilities), `PATCH /api/vendor/spaces/:id`, `DELETE /api/vendor/spaces/:id` (validasi ownership vendor).
+  - [x] `POST /api/vendor/spaces/:spaceId/add-ons`, `PATCH /api/vendor/add-ons/:id`, `DELETE /api/vendor/add-ons/:id`.
+  - [x] `GET /api/vendor/maintenance`, `POST /api/vendor/maintenance` (validasi tidak menabrak booking `CONFIRMED`), `DELETE /api/vendor/maintenance/:id`.
+  - [x] `GET /api/vendor/bookings` — daftar booking masuk di ruangan milik vendor.
+  - [x] `POST /api/vendor/bookings/verify-ticket` — verifikasi `bookingCode` untuk check-in (`CONFIRMED` → `COMPLETED`).
 
 - [ ] **3.5 Module Admin Panel (`/api/admin`)** — *Middleware: `[requireAuth, requireRole(Role.ADMIN)]`*
   - [ ] `GET /api/admin/dashboard` — statistik platform (total user, vendor, ruang pending/approved, GMV, total chat AI, total guardrail block).

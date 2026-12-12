@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import { auth } from "../lib/betterAuth";
 import { Role } from "@aurora/database";
@@ -7,6 +8,8 @@ export type AuthVariables = {
   user: typeof auth.$Infer.Session.user;
   session: typeof auth.$Infer.Session.session;
 };
+
+export type AuthContext = Context<{ Variables: AuthVariables }>;
 
 export const requireAuth = createMiddleware<{ Variables: AuthVariables }>(
   async (c, next) => {

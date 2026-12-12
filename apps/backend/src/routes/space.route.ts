@@ -1,12 +1,14 @@
-import { Hono } from "hono";
 import {
   availabilityQuerySchema,
+  listSpacesQuerySchema,
+  spaceSlugParamSchema,
+} from "@aurora/types";
+import { Hono } from "hono";
+import {
   getSpaceAvailability,
   getSpaceDetail,
   getSpaces,
   getSpaceSlugs,
-  listSpacesQuerySchema,
-  spaceSlugParamSchema,
 } from "../handler/space.handler";
 import { validate } from "../middleware/validateMiddleware";
 
