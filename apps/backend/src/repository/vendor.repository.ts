@@ -2,10 +2,17 @@ import {
   BookingStatus,
   prisma,
   SpaceStatus,
-  type AddOnPricingUnit,
   type Prisma,
-  type SpaceCategory,
 } from "@aurora/database";
+import type {
+  CreateAddOnData,
+  CreateMaintenanceSlotData,
+  CreateSpaceData,
+  CreateVenueData,
+  UpdateAddOnData,
+  UpdateSpaceData,
+  UpdateVenueData,
+} from "../types";
 
 export const vendorRepository = {
   async getDashboardAggregates(vendorId: string) {
@@ -80,13 +87,7 @@ export const vendorRepository = {
     return prisma.venue.findUnique({ where: { id } });
   },
 
-  async createVenue(data: {
-    vendorId: string;
-    name: string;
-    city: string;
-    address: string;
-    description?: string;
-  }) {
+  async createVenue(data: CreateVenueData) {
     return prisma.venue.create({
       data: {
         vendorId: data.vendorId,
@@ -98,15 +99,7 @@ export const vendorRepository = {
     });
   },
 
-  async updateVenue(
-    id: string,
-    data: {
-      name?: string;
-      city?: string;
-      address?: string;
-      description?: string;
-    },
-  ) {
+  async updateVenue(id: string, data: UpdateVenueData) {
     return prisma.venue.update({
       where: { id },
       data,
@@ -144,20 +137,7 @@ export const vendorRepository = {
     });
   },
 
-  async createSpace(data: {
-    venueId: string;
-    slug: string;
-    name: string;
-    description: string;
-    category: SpaceCategory;
-    pricePerHour: number;
-    capacity: number;
-    primaryImage: string;
-    openTime: string;
-    closeTime: string;
-    images: string[];
-    facilities: Array<{ name: string; icon?: string; notes?: string }>;
-  }) {
+  async createSpace(data: CreateSpaceData) {
     return prisma.space.create({
       data: {
         venueId: data.venueId,
@@ -200,21 +180,7 @@ export const vendorRepository = {
     });
   },
 
-  async updateSpace(
-    id: string,
-    data: {
-      name?: string;
-      description?: string;
-      category?: SpaceCategory;
-      pricePerHour?: number;
-      capacity?: number;
-      primaryImage?: string;
-      openTime?: string;
-      closeTime?: string;
-      images?: string[];
-      facilities?: Array<{ name: string; icon?: string; notes?: string }>;
-    },
-  ) {
+  async updateSpace(id: string, data: UpdateSpaceData) {
     return prisma.$transaction(async (tx) => {
       if (data.images !== undefined) {
         await tx.spaceImage.deleteMany({ where: { spaceId: id } });
@@ -279,17 +245,7 @@ export const vendorRepository = {
     return prisma.space.delete({ where: { id } });
   },
 
-  async createAddOn(
-    spaceId: string,
-    data: {
-      name: string;
-      description?: string;
-      price: number;
-      pricingUnit: AddOnPricingUnit;
-      maxQty: number;
-      isActive: boolean;
-    },
-  ) {
+  async createAddOn(spaceId: string, data: CreateAddOnData) {
     return prisma.additionalItem.create({
       data: {
         spaceId,
@@ -317,17 +273,7 @@ export const vendorRepository = {
     });
   },
 
-  async updateAddOn(
-    id: string,
-    data: {
-      name?: string;
-      description?: string;
-      price?: number;
-      pricingUnit?: AddOnPricingUnit;
-      maxQty?: number;
-      isActive?: boolean;
-    },
-  ) {
+  async updateAddOn(id: string, data: UpdateAddOnData) {
     return prisma.additionalItem.update({
       where: { id },
       data,
@@ -364,13 +310,7 @@ export const vendorRepository = {
     });
   },
 
-  async createMaintenanceSlot(data: {
-    spaceId: string;
-    date: Date;
-    startTime: string;
-    endTime: string;
-    reason?: string;
-  }) {
+  async createMaintenanceSlot(data: CreateMaintenanceSlotData) {
     return prisma.maintenanceSlot.create({
       data: {
         spaceId: data.spaceId,

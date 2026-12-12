@@ -1,11 +1,11 @@
 import {
-  AddOnPricingUnit,
   BookingStatus,
   PaymentStatus,
   prisma,
   SpaceStatus,
   type Prisma,
 } from "@aurora/database";
+import type { CreateBookingData, CreateReviewData } from "../types";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -134,26 +134,7 @@ export const bookingRepository = {
   },
 
   async createBooking(
-    data: {
-      bookingCode: string;
-      userId: string;
-      spaceId: string;
-      bookingDate: Date;
-      baseTotal: number;
-      addOnTotal: number;
-      grandTotal: number;
-      lockedUntil: Date;
-      notes?: string;
-      slots: Array<{ startTime: string; endTime: string }>;
-      additionalItems: Array<{
-        additionalItemId: string;
-        itemName: string;
-        unitPrice: number;
-        pricingUnit: AddOnPricingUnit;
-        quantity: number;
-        subtotal: number;
-      }>;
-    },
+    data: CreateBookingData,
     db: DbClient = prisma,
   ) {
     return db.booking.create({
@@ -224,13 +205,7 @@ export const bookingRepository = {
     });
   },
 
-  async createReviewAndRecalculateSpace(data: {
-    spaceId: string;
-    userId: string;
-    bookingId: string;
-    rating: number;
-    comment?: string;
-  }) {
+  async createReviewAndRecalculateSpace(data: CreateReviewData) {
     return prisma.$transaction(async (tx) => {
       const review = await tx.review.create({
         data: {

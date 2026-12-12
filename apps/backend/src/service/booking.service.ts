@@ -9,6 +9,7 @@ import type {
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
 import { bookingRepository } from "../repository/booking.repository";
+import type { PreparedBookingAddOn } from "../types";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
 import { parseDateOnlyUtc } from "../utils/date";
 import {
@@ -181,14 +182,7 @@ export const bookingService = {
       );
 
       let addOnTotal = 0;
-      const preparedAddOns: Array<{
-        additionalItemId: string;
-        itemName: string;
-        unitPrice: number;
-        pricingUnit: AddOnPricingUnit;
-        quantity: number;
-        subtotal: number;
-      }> = [];
+      const preparedAddOns: PreparedBookingAddOn[] = [];
 
       for (const reqAddOn of input.additionalItems ?? []) {
         const item = addOnMap.get(reqAddOn.additionalItemId);
