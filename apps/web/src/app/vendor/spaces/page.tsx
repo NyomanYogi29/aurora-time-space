@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@aurora/ui/components/ui/badge";
 import { Button } from "@aurora/ui/components/ui/button";
 import { Card } from "@aurora/ui/components/ui/card";
@@ -40,8 +40,10 @@ export default function VendorSpacesPage() {
     INITIAL_VENUE_SUBMISSIONS[2]?.id ?? INITIAL_VENUE_SUBMISSIONS[0]?.id ?? "",
   );
 
-  // State Modal Tambah Ruangan
+  // State Modal Tambah & Edit Ruangan
   const [isAddSpaceOpen, setIsAddSpaceOpen] = useState(false);
+  const [editingSpace, setEditingSpace] =
+    useState<VendorVenueSubmission | null>(null);
 
   const selectedSpace =
     spaces.find((s) => s.id === selectedSpaceId) ?? spaces[0];
@@ -50,6 +52,12 @@ export default function VendorSpacesPage() {
   const handleCreateSpace = (newEntry: VendorVenueSubmission) => {
     setSpaces((prev) => [newEntry, ...prev]);
     setSelectedSpaceId(newEntry.id);
+  };
+
+  const handleUpdateSpace = (updatedEntry: VendorVenueSubmission) => {
+    setSpaces((prev) =>
+      prev.map((sp) => (sp.id === updatedEntry.id ? updatedEntry : sp)),
+    );
   };
 
   const handleAddAddon = (newItem: AdditionalItem) => {
@@ -161,17 +169,29 @@ export default function VendorSpacesPage() {
         {/* Pengaturan Additional Items untuk Ruangan Terpilih */}
         {selectedSpace && (
           <Card className="lg:col-span-7 p-6 space-y-6">
-            <div className="pb-4 border-b border-(--border-subtle)">
-              <span className="text-xs text-(--text-muted)">
-                Konfigurasi Alat Tambahan
-              </span>
-              <h2 className="text-lg font-bold text-(--text-primary) mt-0.5">
-                {selectedSpace.spaceName}
-              </h2>
-              <p className="text-xs text-(--text-muted) mt-0.5">
-                Item di bawah ini akan tampil sebagai opsi tambahan saat penyewa
-                memilih slot ruangan ini.
-              </p>
+            <div className="pb-4 border-b border-(--border-subtle) flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs text-(--text-muted)">
+                  Konfigurasi Alat Tambahan
+                </span>
+                <h2 className="text-lg font-bold text-(--text-primary) mt-0.5">
+                  {selectedSpace.spaceName}
+                </h2>
+                <p className="text-xs text-(--text-muted) mt-0.5">
+                  Item di bawah ini akan tampil sebagai opsi tambahan saat
+                  penyewa memilih slot ruangan ini.
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() => setEditingSpace(selectedSpace)}
+                className="shrink-0 text-xs"
+              >
+                <Pencil className="size-3" aria-hidden="true" />
+                Edit Ruangan
+              </Button>
             </div>
 
             {/* Daftar Item Saat Ini */}
@@ -230,6 +250,16 @@ export default function VendorSpacesPage() {
         onCreateSpace={handleCreateSpace}
         defaultPrice="125000"
         submitLabel="Kirim Pengajuan"
+      />
+
+      {/* Dialog Edit Unit Ruangan */}
+      <AddNewSpace
+        open={Boolean(editingSpace)}
+        onOpenChange={(open) => {
+          if (!open) setEditingSpace(null);
+        }}
+        initialSpace={editingSpace}
+        onUpdateSpace={handleUpdateSpace}
       />
     </main>
   );

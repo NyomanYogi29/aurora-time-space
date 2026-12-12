@@ -2,7 +2,7 @@ import { prisma } from "@aurora/database";
 import { getEnv, getEnvOrDefault, requireEnv } from "@aurora/env";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { emailOTP } from "better-auth/plugins";
+import { emailOTP, phoneNumber } from "better-auth/plugins";
 
 const googleClientId = getEnv("GOOGLE_CLIENT_ID");
 const googleClientSecret = getEnv("GOOGLE_CLIENT_SECRET");
@@ -50,6 +50,17 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         defaultValue: "USER",
+        input: false,
+      },
+      phoneNumber: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      whatsappVerified: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
         input: false,
       },
     },

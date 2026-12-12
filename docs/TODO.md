@@ -78,36 +78,37 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > File utama: `packages/database/prisma/schema.prisma`
 
-- [ ] **1.1 Update model `User` untuk integrasi WhatsApp**
-  - [ ] Tambah `phoneNumber String? @unique` (format dinormalisasi E.164 tanpa `+`, mis. `6281234567890`).
-  - [ ] Tambah `whatsappVerified Boolean @default(false)`.
-  - [ ] Tambah relasi ke `AiConversation[]` dan `AiGuardrailLog[]`.
-  - [ ] Expose `phoneNumber` & `whatsappVerified` di `apps/backend/src/lib/betterAuth.ts` (`user.additionalFields`).
-- [ ] **1.2 Update model `Payment` untuk Midtrans Sandbox & Webhook Idempotency**
-  - [ ] Tambah `snapToken String?` (untuk popup Midtrans Snap di web).
-  - [ ] Tambah `paymentType String?` (mis. `qris`, `bank_transfer`, `gopay`).
-  - [ ] Tambah `rawWebhookPayload Json?` (audit trail notifikasi Midtrans).
-  - [ ] Tambah unique index pada `externalId` (`order_id` Midtrans, mis. `bookingCode`).
-- [ ] **1.3 Tambah model AI & WhatsApp Gateway ke Prisma Schema**
-  - [ ] Enum `ChatChannel { WEB, WHATSAPP }` dan `ChatMessageRole { USER, ASSISTANT, TOOL }`.
-  - [ ] Model `WaRegistrationToken`:
+- [x] **1.1 Update model `User` untuk integrasi WhatsApp**
+  - [x] Tambah `phoneNumber String? @unique` (format dinormalisasi E.164 tanpa `+`, mis. `6281234567890`).
+  - [x] Tambah `whatsappVerified Boolean @default(false)`.
+  - [x] Tambah relasi ke `AiConversation[]` dan `AiGuardrailLog[]`.
+  - [x] Expose `phoneNumber` & `whatsappVerified` di `apps/backend/src/lib/betterAuth.ts` (`user.additionalFields`).
+- [x] **1.2 Update model `Payment` untuk Midtrans Sandbox & Webhook Idempotency**
+  - [x] Tambah `snapToken String?` (untuk popup Midtrans Snap di web).
+  - [x] Tambah `paymentType String?` (mis. `qris`, `bank_transfer`, `gopay`).
+  - [x] Tambah `rawWebhookPayload Json?` (audit trail notifikasi Midtrans).
+  - [x] Tambah unique index pada `externalId` (`order_id` Midtrans, mis. `bookingCode`).
+- [x] **1.3 Tambah model AI & WhatsApp Gateway ke Prisma Schema**
+  - [x] Enum `ChatChannel { WEB, WHATSAPP }` dan `ChatMessageRole { USER, ASSISTANT, TOOL }`.
+  - [x] Model `WaRegistrationToken`:
     - `id`, `phoneNumber`, `token @unique`, `expiresAt`, `usedAt?`, `createdAt`.
-  - [ ] Model `AiAgentConfig`:
+  - [x] Model `AiAgentConfig`:
     - `id`, `name` (default `"Rora"`), `avatarUrl?`, `persona`, `systemPrompt`, `welcomeMessage`, `modelName`, `isActive`, `updatedAt`.
-  - [ ] Model `AiConversation`:
+  - [x] Model `AiConversation`:
     - `id`, `userId`, `channel (ChatChannel)`, `externalChatId?` (no WA / session ID), `title?`, `createdAt`, `updatedAt`, relasi `messages AiMessage[]`.
-  - [ ] Model `AiMessage`:
+  - [x] Model `AiMessage`:
     - `id`, `conversationId`, `role (ChatMessageRole)`, `content`, `metadata Json?` (menyimpan kartu rekomendasi ruangan, data booking/payment Midtrans, atau e-ticket agar bisa dirender ulang), `createdAt`.
-  - [ ] Model `AiGuardrailLog`:
+  - [x] Model `AiGuardrailLog`:
     - `id`, `userId?`, `channel`, `userMessage`, `reason`, `category` (mis. `OFF_TOPIC`, `PROMPT_INJECTION`, `UNAUTHENTICATED_BOOKING`), `createdAt`.
 - [ ] **1.4 Regenerate Client & Push ke NeonDB**
-  - [ ] `bun --filter @aurora/database db:generate`
+  - [x] `bun --filter @aurora/database db:generate`
   - [ ] `bun --filter @aurora/database db:push`
-- [ ] **1.5 Buat Database Seeder (`packages/database/prisma/seed.ts`)**
-  - [ ] Seed 3 akun demo (`ADMIN`, `VENDOR`, `USER`) beserta kredensial `Account` (password hash valid Better Auth) & `emailVerified: true`.
-  - [ ] Seed minimal 3 `Venue` dan 6–9 `Space` (mencakup `MEETING_ROOM`, `COWORKING_SPACE`, `MUSIC_STUDIO`, status `APPROVED` + 1–2 `PENDING_REVIEW` untuk demo moderasi Admin).
-  - [ ] Seed `SpaceImage`, `Facility`, `AdditionalItem` (`PER_HOUR` & `PER_BOOKING`), `Review` awal (dengan `avgRating` & `reviewCount` sinkron), dan 1 record default `AiAgentConfig`.
-  - [ ] Tambahkan script `"db:seed": "bun prisma/seed.ts"` di `packages/database/package.json`.
+- [x] **1.5 Buat Database Seeder (`packages/database/prisma/seed/index.ts`) & Form Upload Gambar Ruangan (UI Awal)**
+  - [x] Seed 3 akun demo (`ADMIN`, `VENDOR`, `USER`) beserta kredensial `Account` (password hash valid Better Auth) & `emailVerified: true`.
+  - [x] Seed minimal 3 `Venue` dan 6–9 `Space` (mencakup `MEETING_ROOM`, `COWORKING_SPACE`, `MUSIC_STUDIO`, status `APPROVED` + 1–2 `PENDING_REVIEW` untuk demo moderasi Admin).
+  - [x] Seed `SpaceImage`, `Facility`, `AdditionalItem` (`PER_HOUR` & `PER_BOOKING`), `Review` awal (dengan `avgRating` & `reviewCount` sinkron), dan 1 record default `AiAgentConfig`.
+  - [x] Tambahkan script `"db:seed": "bun prisma/seed/index.ts"` di `packages/database/package.json`.
+  - [x] Sediakan form upload gambar pada `AddNewSpace` (`apps/web/src/components/vendor/AddNewSpace.tsx`) untuk mode create & update space dengan batas **maksimal 3 gambar ruangan** (konfigurasi max file size & mekanisme presigned URL dihandle pada fase File Management 3.8 & 7.3).
 
 ---
 
@@ -187,6 +188,11 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
     - [ ] Buat API Key di Resend Dashboard (`Sending access`) dan pasang pada environment variable production (`RESEND_API_KEY`).
     - [ ] Daftarkan & verifikasi custom domain pengirim di Resend dengan menambahkan DNS record **SPF**, **DKIM**, dan **DMARC** agar email OTP bisa dikirim ke semua alamat email pengguna (tidak terbatas sandbox `onboarding@resend.dev`) serta menghindari folder spam.
     - [ ] Set `RESEND_FROM_EMAIL` menggunakan alamat pada domain yang sudah terverifikasi (mis. `Aurora Time Space <noreply@domain-anda.com>`).
+
+- [ ] **3.8 File Management & Presigned URL Upload (Space Images)**
+  - [ ] Tambahkan konfigurasi storage object (S3 / Cloudflare R2 / MinIO) & batas maksimal ukuran file upload di `@aurora/env` (mis. `STORAGE_BUCKET`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_URL`, `MAX_SPACE_IMAGE_SIZE_MB`).
+  - [ ] `POST /api/vendor/uploads/presign` (`[requireAuth, requireRole(Role.VENDOR, Role.ADMIN)]`) — validasi MIME type (`image/jpeg`, `image/png`, `image/webp`), validasi ukuran maksimal file, dan batas **maksimal 3 gambar per ruangan**, lalu kembalikan `uploadUrl` (presigned URL) & `publicUrl`.
+  - [ ] Validasi pada `POST /api/vendor/spaces` dan `PATCH /api/vendor/spaces/:id` agar jumlah `images` (termasuk `primaryImage` / `SpaceImage`) maksimal 3 URL gambar yang valid.
 
 ---
 
@@ -329,7 +335,7 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
     - Fetch `GET /api/bookings/me`, tampilkan countdown 15 menit untuk `PENDING_PAYMENT`, tombol "Lanjutkan Bayar (Midtrans)", tombol "Batalkan", dialog E-Ticket (`ETicketDialog`) untuk `CONFIRMED`, dan form ulasan real (`POST /api/reviews`) di `ReviewModalDialog`.
   - [ ] **Vendor Portal (`/vendor`, `/vendor/spaces`, `/vendor/bookings`, `/vendor/schedule`)**:
     - Guard role `VENDOR`/`ADMIN` via `useAuth`.
-    - Hubungkan `AddNewSpace`, `AddNewAddOn`, `eTicketSubmissionForm`, dan kalender maintenance ke endpoint `/api/vendor/*`.
+    - Hubungkan `AddNewSpace` (create & update space, maksimal 3 gambar ruangan via presigned URL + validasi max size), `AddNewAddOn`, `eTicketSubmissionForm`, dan kalender maintenance ke endpoint `/api/vendor/*`.
   - [ ] **Admin Panel (`/admin`, `/admin/spaces`, `/admin/transactions`, `/admin/users`)**:
     - Guard role `ADMIN` via `useAuth`.
     - Hubungkan moderasi ruang, manajemen role user, dan tabel transaksi Midtrans ke endpoint `/api/admin/*`.

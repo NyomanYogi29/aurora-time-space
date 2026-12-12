@@ -47,25 +47,40 @@ enum PaymentStatus {
   EXPIRED
 }
 
+enum ChatChannel {
+  WEB
+  WHATSAPP
+}
+
+enum ChatMessageRole {
+  USER
+  ASSISTANT
+  TOOL
+}
+
 model HealthCheck {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  role          Role      @default(USER)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  venues        Venue[]
-  bookings      Booking[]
-  reviews       Review[]
+  id               String    @id
+  name             String
+  email            String
+  emailVerified    Boolean   @default(false)
+  image            String?
+  role             Role      @default(USER)
+  phoneNumber      String?   @unique
+  whatsappVerified Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  venues           Venue[]
+  bookings         Booking[]
+  reviews          Review[]
+  aiConversations  AiConversation[]
+  aiGuardrailLogs  AiGuardrailLog[]
 
   @@unique([email])
   @@map("user")
@@ -281,17 +296,20 @@ model MaintenanceSlot {
 }
 
 model Payment {
-  id         String        @id @default(cuid())
-  bookingId  String        @unique
-  booking    Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  provider   String
-  externalId String?
-  amount     Int
-  status     PaymentStatus @default(PENDING)
-  paymentUrl String?
-  paidAt     DateTime?
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  bookingId         String        @unique
+  booking           Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  provider          String
+  externalId        String?       @unique
+  amount            Int
+  status            PaymentStatus @default(PENDING)
+  snapToken         String?
+  paymentUrl        String?
+  paymentType       String?
+  rawWebhookPayload Json?
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   @@index([status])
   @@map("payment")
@@ -313,4 +331,76 @@ model Review {
   @@index([spaceId, rating])
   @@index([userId])
   @@map("review")
+}
+
+model WaRegistrationToken {
+  id          String    @id @default(cuid())
+  phoneNumber String
+  token       String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([phoneNumber])
+  @@index([expiresAt])
+  @@map("wa_registration_token")
+}
+
+model AiAgentConfig {
+  id             String   @id @default(cuid())
+  name           String   @default("Rora")
+  avatarUrl      String?
+  persona        String
+  systemPrompt   String
+  welcomeMessage String
+  modelName      String   @default("google/gemini-2.5-flash")
+  isActive       Boolean  @default(true)
+  updatedAt      DateTime @updatedAt
+
+  @@map("ai_agent_config")
+}
+
+model AiConversation {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel        ChatChannel @default(WEB)
+  externalChatId String?
+  title          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  messages       AiMessage[]
+
+  @@index([userId, channel])
+  @@index([externalChatId])
+  @@map("ai_conversation")
+}
+
+model AiMessage {
+  id             String          @id @default(cuid())
+  conversationId String
+  conversation   AiConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           ChatMessageRole
+  content        String
+  metadata       Json?
+  createdAt      DateTime        @default(now())
+
+  @@index([conversationId, createdAt])
+  @@map("ai_message")
+}
+
+model AiGuardrailLog {
+  id          String      @id @default(cuid())
+  userId      String?
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  channel     ChatChannel
+  userMessage String
+  reason      String
+  category    String
+  createdAt   DateTime    @default(now())
+
+  @@index([userId])
+  @@index([channel, category])
+  @@index([createdAt])
+  @@map("ai_guardrail_log")
 }
