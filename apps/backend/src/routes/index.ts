@@ -1,13 +1,17 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { auth } from "../lib/betterAuth";
+import { requireAuth } from "../middleware/authMiddleware";
+import { bookingRoute } from "./booking.route";
 import { healthRoute } from "./health.route";
+import { reviewRoute } from "./review.route";
 import { spaceRoute } from "./space.route";
 // import { Role } from "@aurora/database";
-// import { requireAuth, requireRole } from "../middleware/authMiddleware";
+// import { requireRole } from "../middleware/authMiddleware";
 
 type RouteEntry = {
   path: string;
-  router: Hono;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  router: Hono<any>;
   middlewares?: MiddlewareHandler[];
 };
 
@@ -17,7 +21,8 @@ const featureRoutes: RouteEntry[] = [
   { path: "/api/spaces", router: spaceRoute },
 
   // 2. Protected Route
-  // { path: "/api/bookings", router: bookingsRoute, middlewares: [requireAuth] },
+  { path: "/api/bookings", router: bookingRoute, middlewares: [requireAuth] },
+  { path: "/api/reviews", router: reviewRoute, middlewares: [requireAuth] },
 
   // 3. Role-protected Route
   // { path: "/api/vendor", router: vendorRoute, middlewares: [requireAuth, requireRole(Role.VENDOR, Role.ADMIN)] },

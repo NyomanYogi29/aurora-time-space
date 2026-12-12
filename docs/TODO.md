@@ -143,8 +143,8 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
   - [x] `GET /api/spaces/:slug` — detail ruang lengkap (`venue`, `images`, `facilities`, `additionalItems` aktif, `reviews` terbaru + nama reviewer).
   - [x] `GET /api/spaces/:slug/availability?date=YYYY-MM-DD` — kembalikan daftar seluruh slot operasional ruang beserta status masing-masing (`AVAILABLE`, `LOCKED`, `BOOKED`, `MAINTENANCE`).
 
-- [ ] **3.3 Module Customer Bookings & Reviews (`/api/bookings`, `/api/reviews`)** — *Middleware: `[requireAuth]`*
-  - [ ] `POST /api/bookings`:
+- [x] **3.3 Module Customer Bookings & Reviews (`/api/bookings`, `/api/reviews`)** — *Middleware: `[requireAuth]`*
+  - [x] `POST /api/bookings`:
     - Jalankan dalam `prisma.$transaction`:
       1. Expire booking lama yang melewati `lockedUntil`.
       2. Validasi seluruh slot berada di jam operasional ruang.
@@ -152,10 +152,10 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
       4. Hitung `baseTotal` (`jumlahSlot * space.pricePerHour`), validasi & hitung `addOnTotal` dari DB (`PER_HOUR` × jumlah slot atau `PER_BOOKING` × qty), hitung `grandTotal` di server.
       5. Buat `Booking` (`status: PENDING_PAYMENT`, `lockedUntil: now + 15 menit`), `BookingSlot[]`, `BookingAdditionalItem[]`.
       6. Panggil `paymentService.createMidtransTransaction(booking)` untuk langsung menghasilkan `Payment` (`snapToken`, `paymentUrl`).
-  - [ ] `GET /api/bookings/me` — daftar booking user aktif & riwayat (support filter `status`).
-  - [ ] `GET /api/bookings/:id` — detail booking + E-Ticket (validasi kepemilikan `booking.userId === user.id`).
-  - [ ] `PATCH /api/bookings/:id/cancel` — batalkan booking `LOCKED`/`PENDING_PAYMENT` milik sendiri dan lepas slot.
-  - [ ] `POST /api/reviews` — validasi kepemilikan booking & status `CONFIRMED`/`COMPLETED` & belum direview → simpan `Review` + recalculate `Space.avgRating` & `Space.reviewCount` secara atomik.
+  - [x] `GET /api/bookings/me` — daftar booking user aktif & riwayat (support filter `status`).
+  - [x] `GET /api/bookings/:id` — detail booking + E-Ticket (validasi kepemilikan `booking.userId === user.id`).
+  - [x] `PATCH /api/bookings/:id/cancel` — batalkan booking `LOCKED`/`PENDING_PAYMENT` milik sendiri dan lepas slot.
+  - [x] `POST /api/reviews` — validasi kepemilikan booking & status `CONFIRMED`/`COMPLETED` & belum direview → simpan `Review` + recalculate `Space.avgRating` & `Space.reviewCount` secara atomik.
 
 - [ ] **3.4 Module Vendor Portal (`/api/vendor`)** — *Middleware: `[requireAuth, requireRole(Role.VENDOR, Role.ADMIN)]`*
   - [ ] `GET /api/vendor/dashboard` — ringkasan KPI (total ruang, booking aktif, revenue terkonfirmasi, rating rata-rata).
