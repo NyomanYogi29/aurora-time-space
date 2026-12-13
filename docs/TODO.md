@@ -378,24 +378,24 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > Perhatikan bahwa `apps/web/next.config.ts` mengaktifkan `cacheComponents: true` (Next.js 16) — pastikan pembacaan `params`/`searchParams` dibungkus `<Suspense>` dengan benar.
 
-- [ ] **8.1 Static SEO & Metadata Dasar (`apps/web/src/app/layout.tsx`)**
-  - [ ] Set `metadataBase: new URL(clientEnv.NEXT_PUBLIC_SITE_URL)`.
-  - [ ] Set `title: { default: "Aurora Time Space — ...", template: "%s | Aurora Time Space" }`.
-  - [ ] Tambahkan `keywords`, `authors`, `openGraph` (`type: "website"`, `locale: "id_ID"`, `siteName`), `twitter` (`card: "summary_large_image"`), dan `robots: { index: true, follow: true }`.
-  - [ ] Tambahkan `noindex, nofollow` pada layout backpage (`/admin/layout.tsx`, `/vendor/layout.tsx`, `/dashboard`).
-- [ ] **8.2 Dynamic Sitemap & Robots**
-  - [ ] Buat `apps/web/src/app/robots.ts`: izinkan `/`, `/spaces`, `/spaces/*`; disallow `/admin`, `/vendor`, `/dashboard`, `/api`.
-  - [ ] Buat `apps/web/src/app/sitemap.ts`: fetch seluruh slug ruang `APPROVED` dari `GET /api/spaces/slugs` secara dinamis dan gabungkan dengan rute statis (`/`, `/spaces`).
-- [ ] **8.3 Dynamic SEO Halaman Katalog (`apps/web/src/app/spaces/page.tsx`)**
-  - [ ] Tambahkan `generateMetadata({ searchParams })` yang menghasilkan `title` & `description` dinamis berdasarkan filter aktif (contoh: *"Sewa Studio Musik di Jakarta — Aurora Time Space"*).
-- [ ] **8.4 Dynamic SEO Halaman Detail Ruang (`apps/web/src/app/spaces/[slug]/page.tsx`)**
-  - [ ] Ubah `generateMetadata({ params })` dan `SpaceDetailContent` agar mengambil data **real dari backend API** (`GET /api/spaces/:slug`).
-  - [ ] Lengkapi metadata dinamis:
+- [x] **8.1 Static SEO & Metadata Dasar (`apps/web/src/app/layout.tsx`)**
+  - [x] Set `metadataBase: new URL(clientEnv.NEXT_PUBLIC_SITE_URL)`.
+  - [x] Set `title: { default: "Aurora Time Space — ...", template: "%s | Aurora Time Space" }`.
+  - [x] Tambahkan `keywords`, `authors`, `openGraph` (`type: "website"`, `locale: "id_ID"`, `siteName`), `twitter` (`card: "summary_large_image"`), dan `robots: { index: true, follow: true }`.
+  - [x] Tambahkan `noindex, nofollow` pada layout backpage (`/admin/layout.tsx`, `/vendor/layout.tsx`, `/dashboard`).
+- [x] **8.2 Dynamic Sitemap & Robots**
+  - [x] Buat `apps/web/src/app/robots.ts`: izinkan `/`, `/spaces`, `/spaces/*`; disallow `/admin`, `/vendor`, `/dashboard`, `/api`.
+  - [x] Buat `apps/web/src/app/sitemap.ts`: fetch seluruh slug ruang `APPROVED` dari `GET /api/spaces/slugs` secara dinamis dan gabungkan dengan rute statis (`/`, `/spaces`).
+- [x] **8.3 Dynamic SEO Halaman Katalog (`apps/web/src/app/spaces/page.tsx`)**
+  - [x] Tambahkan `generateMetadata({ searchParams })` yang menghasilkan `title` & `description` dinamis berdasarkan filter aktif (contoh: *"Sewa Studio Musik di Jakarta — Aurora Time Space"*).
+- [x] **8.4 Dynamic SEO Halaman Detail Ruang (`apps/web/src/app/spaces/[slug]/page.tsx`)**
+  - [x] Ubah `generateMetadata({ params })` dan `SpaceDetailContent` agar mengambil data **real dari backend API** (`GET /api/spaces/:slug`).
+  - [x] Lengkapi metadata dinamis:
     - `title`, `description` (berisi kategori, kota, kapasitas, harga per jam, rating).
     - `alternates: { canonical: "/spaces/${space.slug}" }`.
     - `openGraph`: `title`, `description`, `url`, `images: [{ url: space.primaryImage, width: 1200, height: 630, alt: space.name }]`.
     - `twitter`: `card: "summary_large_image"`, `images: [space.primaryImage]`.
-  - [ ] Perbarui JSON-LD (`application/ld+json`) dari data real menjadi schema `LocalBusiness` lengkap dengan `image`, `address`, `priceRange`, `offers` (`Offer` dengan `priceCurrency: "IDR"`), dan `aggregateRating` (`ratingValue`, `reviewCount`).
+  - [x] Perbarui JSON-LD (`application/ld+json`) dari data real menjadi schema `LocalBusiness` lengkap dengan `image`, `address`, `priceRange`, `offers` (`Offer` dengan `priceCurrency: "IDR"`), dan `aggregateRating` (`ratingValue`, `reviewCount`).
 
 ---
 
