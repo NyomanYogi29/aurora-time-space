@@ -1,56 +1,70 @@
-import { Suspense } from 'react';
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { Skeleton } from '@aurora/ui/components/ui/skeleton';
-import { SpaceDetailHeader } from '@/components/spaces/SpaceDetailHeader';
-import { SpaceGallery } from '@/components/spaces/SpaceGallery';
-import { CATEGORY_LABELS, MOCK_REVIEWS, MOCK_SPACES } from '@/data/mockData';
-import SlotBookingWidget from './SlotBookingWidget';
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { clientEnv } from "@aurora/env/client";
+import type { ApiSuccessResponse, SpaceDetailDto } from "@aurora/types";
+import { Skeleton } from "@aurora/ui/components/ui/skeleton";
+import { SpaceDetailHeader } from "@/components/spaces/SpaceDetailHeader";
+import { SpaceGallery } from "@/components/spaces/SpaceGallery";
+import { CATEGORY_LABELS } from "@/lib/constants";
+import SlotBookingWidget from "./SlotBookingWidget";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return MOCK_SPACES.map((space) => ({
-    slug: space.slug,
-  }));
+async function fetchSpaceBySlug(slug: string): Promise<SpaceDetailDto | null> {
+  try {
+    const res = await fetch(
+      `${clientEnv.NEXT_PUBLIC_API_URL}/api/spaces/${encodeURIComponent(slug)}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as ApiSuccessResponse<SpaceDetailDto>;
+    return json.data ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const space = MOCK_SPACES.find((s) => s.slug === slug);
-  if (!space) return { title: 'Ruangan Tidak Ditemukan - Aurora Time Space' };
+  const space = await fetchSpaceBySlug(slug);
+  if (!space) return { title: "Ruangan Tidak Ditemukan - Aurora Time Space" };
 
   return {
     title: `${space.name} (${CATEGORY_LABELS[space.category]}) - Aurora Time Space`,
-    description: `${space.description} Tarif Rp ${space.pricePerHour.toLocaleString('id-ID')}/jam di ${space.city}.`,
+    description: `${space.description} Tarif Rp ${space.pricePerHour.toLocaleString("id-ID")}/jam di ${space.venue.city}.`,
   };
 }
 
 async function SpaceDetailContent({ params }: Props) {
   const { slug } = await params;
-  const space = MOCK_SPACES.find((s) => s.slug === slug);
+  const space = await fetchSpaceBySlug(slug);
   if (!space) notFound();
 
-  const initialReviews = MOCK_REVIEWS.filter((r) => r.spaceSlug === space.slug);
   const avgRating =
-    initialReviews.length > 0
-      ? (initialReviews.reduce((acc, r) => acc + r.rating, 0) / initialReviews.length).toFixed(1)
-      : '5.0';
+    space.avgRating > 0
+      ? space.avgRating.toFixed(1)
+      : space.reviews.length > 0
+        ? (
+            space.reviews.reduce((acc, r) => acc + r.rating, 0) /
+            space.reviews.length
+          ).toFixed(1)
+        : "5.0";
 
   const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: `${space.name} - ${space.venueName}`,
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: `${space.name} - ${space.venue.name}`,
     description: space.description,
     address: {
-      '@type': 'PostalAddress',
-      streetAddress: space.address,
-      addressLocality: space.city,
-      addressCountry: 'ID',
+      "@type": "PostalAddress",
+      streetAddress: space.venue.address,
+      addressLocality: space.venue.city,
+      addressCountry: "ID",
     },
-    priceRange: `Rp ${space.pricePerHour.toLocaleString('id-ID')} / jam`,
+    priceRange: `Rp ${space.pricePerHour.toLocaleString("id-ID")} / jam`,
   };
 
   return (
@@ -63,7 +77,7 @@ async function SpaceDetailContent({ params }: Props) {
       <SpaceDetailHeader
         space={space}
         avgRating={avgRating}
-        reviewCount={initialReviews.length}
+        reviewCount={space.reviewCount || space.reviews.length}
       />
 
       <SpaceGallery space={space} />

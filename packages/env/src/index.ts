@@ -72,7 +72,7 @@ export const env = Object.freeze({
   OPENROUTER_API_KEY: getEnvOrDefault("OPENROUTER_API_KEY", ""),
   OPENROUTER_MODEL: getEnvOrDefault(
     "OPENROUTER_MODEL",
-    "google/gemini-2.5-flash",
+    "deepseek/deepseek-v4.1-flash-1017",
   ),
   OPENROUTER_SITE_URL: getEnvOrDefault(
     "OPENROUTER_SITE_URL",

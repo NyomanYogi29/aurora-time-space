@@ -16,8 +16,17 @@ const nextConfig: NextConfig = {
       "NEXT_PUBLIC_MIDTRANS_CLIENT_KEY",
       "",
     ),
+    NEXT_PUBLIC_WHATSAPP_BOT_NUMBER: getEnvOrDefault(
+      "NEXT_PUBLIC_WHATSAPP_BOT_NUMBER",
+      getEnvOrDefault("WHATSAPP_BOT_NUMBER", ""),
+    ),
   },
   cacheComponents: true,
+  experimental: {
+    instantInsights: {
+      validationLevel: "manual-warning",
+    },
+  },
   images: {
     remotePatterns: [
       {

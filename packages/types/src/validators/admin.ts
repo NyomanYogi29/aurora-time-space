@@ -46,5 +46,8 @@ export const updateAiConfigSchema = z.object({
   systemPrompt: z.string().trim().min(10).optional(),
   welcomeMessage: z.string().trim().min(5).optional(),
   modelName: z.string().trim().min(3).optional(),
+  reasoningEffort: z
+    .enum(["none", "minimal", "low", "medium", "high", "xhigh"])
+    .optional(),
   isActive: z.boolean().optional(),
 });

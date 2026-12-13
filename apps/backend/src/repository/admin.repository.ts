@@ -282,7 +282,8 @@ export const adminRepository = {
         welcomeMessage:
           data.welcomeMessage ??
           "Halo! Saya Aura dari Aurora Time Space. Ada yang bisa dibantu?",
-        modelName: data.modelName ?? "google/gemini-2.5-flash",
+        modelName: data.modelName ?? "deepseek/deepseek-v4.1-flash-1017",
+        reasoningEffort: data.reasoningEffort ?? "low",
         isActive: data.isActive ?? true,
       },
     });

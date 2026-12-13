@@ -1,7 +1,9 @@
+import type { AiReasoningEffort } from "@aurora/types";
 import type { ModelMessage, ToolSet } from "ai";
 
 export interface RunAgentTextInput {
   model?: string;
+  reasoningEffort?: AiReasoningEffort;
   system: string;
   messages: ModelMessage[];
   tools?: ToolSet;

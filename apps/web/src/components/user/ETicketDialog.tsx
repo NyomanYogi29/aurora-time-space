@@ -1,6 +1,7 @@
-'use client';
+"use client";
 
-import { Button } from '@aurora/ui/components/ui/button';
+import type { BookingDto } from "@aurora/types";
+import { Button } from "@aurora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,11 +9,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aurora/ui/components/ui/dialog';
-import type { BookingItem } from '@/data/mockBookings';
+} from "@aurora/ui/components/ui/dialog";
+import { formatDateId, formatRupiah } from "@/lib/constants";
 
 interface ETicketDialogProps {
-  ticket: BookingItem | null;
+  ticket: BookingDto | null;
   customerName: string;
   onOpenChange: (open: boolean) => void;
 }
@@ -22,6 +23,12 @@ export function ETicketDialog({
   customerName,
   onOpenChange,
 }: ETicketDialogProps) {
+  const sortedSlots = ticket
+    ? [...ticket.slots].sort((a, b) => a.startTime.localeCompare(b.startTime))
+    : [];
+  const startTime = sortedSlots[0]?.startTime ?? "-";
+  const endTime = sortedSlots[sortedSlots.length - 1]?.endTime ?? "-";
+
   return (
     <Dialog open={ticket !== null} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md space-y-5">
@@ -31,8 +38,8 @@ export function ETicketDialog({
               <span className="text-[11px] font-semibold text-(--status-success-text)">
                 E-Ticket Terkonfirmasi
               </span>
-              <DialogTitle className="text-lg">{ticket.space.name}</DialogTitle>
-              <DialogDescription>{ticket.space.venueName}</DialogDescription>
+              <DialogTitle className="text-lg">{ticket.spaceName}</DialogTitle>
+              <DialogDescription>{ticket.venueName}</DialogDescription>
             </DialogHeader>
 
             <div className="p-4 rounded-lg bg-(--bg-subtle) border border-dashed border-(--border-subtle) text-center space-y-1">
@@ -57,25 +64,25 @@ export function ETicketDialog({
               <div className="flex justify-between">
                 <span className="text-(--text-muted)">Tanggal</span>
                 <span className="font-medium text-(--text-primary)">
-                  {ticket.date}
+                  {formatDateId(ticket.bookingDate)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-(--text-muted)">Waktu Sewa</span>
                 <span className="font-mono-tabular font-medium text-(--text-primary)">
-                  {ticket.startTime} – {ticket.endTime} WITA
+                  {startTime} – {endTime}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-(--text-muted)">Alamat Lokasi</span>
-                <span className="font-medium text-(--text-primary) text-right max-w-52">
-                  {ticket.space.address}, {ticket.space.city}
+                <span className="text-(--text-muted)">Kota</span>
+                <span className="font-medium text-(--text-primary)">
+                  {ticket.city}
                 </span>
               </div>
               <div className="flex justify-between pt-2 border-t border-(--border-subtle)">
-                <span className="text-(--text-muted)">Status Pembayaran</span>
-                <span className="font-semibold text-(--status-success-text)">
-                  Lunas ({ticket.paymentMethod})
+                <span className="text-(--text-muted)">Total Dibayar</span>
+                <span className="font-mono-tabular font-semibold text-(--status-success-text)">
+                  {formatRupiah(ticket.grandTotal)} (Lunas)
                 </span>
               </div>
             </div>

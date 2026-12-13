@@ -1,10 +1,90 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { CATEGORY_LABELS, MOCK_SPACES } from '@/data/mockData';
+import { Suspense } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { clientEnv } from "@aurora/env/client";
+import type { ApiSuccessResponse, SpaceSummaryDto } from "@aurora/types";
+import { Skeleton } from "@aurora/ui/components/ui/skeleton";
+import { LandingHeroActions } from "@/components/LandingHeroActions";
+import { SpaceCatalogCard } from "@/components/spaces/SpaceCatalogCard";
+
+async function fetchFeaturedSpaces(): Promise<{
+  spaces: SpaceSummaryDto[];
+  total: number;
+}> {
+  try {
+    const res = await fetch(
+      `${clientEnv.NEXT_PUBLIC_API_URL}/api/spaces?sort=rating&per_page=6`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return { spaces: [], total: 0 };
+    const json = (await res.json()) as ApiSuccessResponse<SpaceSummaryDto[]>;
+    return {
+      spaces: json.data ?? [],
+      total: json.pagination?.total ?? json.data?.length ?? 0,
+    };
+  } catch {
+    return { spaces: [], total: 0 };
+  }
+}
+
+async function FeaturedSpacesSection() {
+  const { spaces, total } = await fetchFeaturedSpaces();
+
+  return (
+    <section className="space-y-5">
+      <div className="flex items-end justify-between">
+        <div>
+          <h2 className="text-xl font-semibold tracking-[-0.015em] text-(--text-primary)">
+            Ruangan Siap Dipesan
+          </h2>
+          <p className="text-[13px] text-(--text-muted) mt-1">
+            Seluruh listing telah melalui verifikasi kelayakan fasilitas oleh
+            admin platform.
+          </p>
+        </div>
+        <Link
+          href="/spaces"
+          className="text-[13px] font-semibold text-(--accent-primary) hover:underline"
+        >
+          Semua Katalog ({total}) →
+        </Link>
+      </div>
+
+      {spaces.length === 0 ? (
+        <div className="rounded-lg border border-(--border-subtle) bg-(--bg-surface) p-8 text-center text-sm text-(--text-muted)">
+          Belum ada ruangan yang tersedia saat ini.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {spaces.map((space) => (
+            <SpaceCatalogCard key={space.id} space={space} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function FeaturedSpacesSkeleton() {
+  return (
+    <section className="space-y-5">
+      <div className="flex items-end justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-48 rounded" />
+          <Skeleton className="h-4 w-72 rounded" />
+        </div>
+        <Skeleton className="h-4 w-28 rounded" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <Skeleton key={idx} className="h-80 w-full rounded-lg" />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function LandingPage() {
-  const approvedSpaces = MOCK_SPACES.filter((s) => s.status === 'APPROVED');
-
   return (
     <main className="max-w-7xl mx-auto px-6 py-12 space-y-16">
       {/* HERO: Split-Screen 50/50 */}
@@ -12,10 +92,13 @@ export default function LandingPage() {
         <div className="lg:col-span-6 p-8 md:p-12 flex flex-col justify-between">
           <div className="space-y-4">
             <h1 className="text-2xl md:text-4xl font-bold tracking-[-0.02em] leading-tight text-(--text-primary)">
-              Pesan Meeting Room, Coworking Space, dan Studio Musik dalam 2 Menit.
+              Pesan Meeting Room, Coworking Space, dan Studio Musik dalam 2
+              Menit.
             </h1>
             <p className="text-[15px] leading-relaxed text-(--text-secondary) max-w-prose">
-              Bandingkan tarif per jam, periksa spesifikasi peralatan, kunci slot jadwal selama 15 menit agar tidak bentrok, dan terima E-Ticket otomatis di dashboard maupun WhatsApp.
+              Bandingkan tarif per jam, periksa spesifikasi peralatan, kunci slot
+              jadwal selama 15 menit agar tidak bentrok, dan terima E-Ticket
+              otomatis di dashboard maupun WhatsApp.
             </p>
           </div>
 
@@ -26,12 +109,7 @@ export default function LandingPage() {
             >
               Cari Ruangan Sekarang
             </Link>
-            <Link
-              href="/register?redirect=whatsapp"
-              className="px-5 py-2.5 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-sm font-medium text-(--text-primary) transition"
-            >
-              Konsultasi via WhatsApp
-            </Link>
+            <LandingHeroActions />
           </div>
         </div>
 
@@ -53,29 +131,30 @@ export default function LandingPage() {
             Kategori Ruangan
           </h2>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Pilih tipe ruangan sesuai kebutuhan kerja, rapat tim, atau latihan musik Anda.
+            Pilih tipe ruangan sesuai kebutuhan kerja, rapat tim, atau latihan
+            musik Anda.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
             {
-              cat: 'MEETING_ROOM',
-              title: 'Meeting Room',
-              desc: 'Ruang rapat tertutup dengan layar presentasi 4K, papan tulis kaca, dan koneksi HDMI.',
-              price: 'Rp 110.000',
+              cat: "MEETING_ROOM",
+              title: "Meeting Room",
+              desc: "Ruang rapat tertutup dengan layar presentasi 4K, papan tulis kaca, dan koneksi HDMI.",
+              price: "Rp 110.000",
             },
             {
-              cat: 'COWORKING_SPACE',
-              title: 'Coworking Space',
-              desc: 'Meja kerja ergonomis dengan Wi-Fi fiber simetris, stopkontak di tiap meja, dan ruang tenang.',
-              price: 'Rp 65.000',
+              cat: "COWORKING_SPACE",
+              title: "Coworking Space",
+              desc: "Meja kerja ergonomis dengan Wi-Fi fiber simetris, stopkontak di tiap meja, dan ruang tenang.",
+              price: "Rp 65.000",
             },
             {
-              cat: 'MUSIC_STUDIO',
-              title: 'Music Studio',
-              desc: 'Ruang akustik kedap suara lengkap dengan set drum, ampli gitar/bass, dan mixer audio.',
-              price: 'Rp 95.000',
+              cat: "MUSIC_STUDIO",
+              title: "Music Studio",
+              desc: "Ruang akustik kedap suara lengkap dengan set drum, ampli gitar/bass, dan mixer audio.",
+              price: "Rp 95.000",
             },
           ].map((item) => (
             <Link
@@ -84,7 +163,9 @@ export default function LandingPage() {
               className="group p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) transition flex flex-col justify-between"
             >
               <div>
-                <h3 className="text-base font-semibold text-(--text-primary)">{item.title}</h3>
+                <h3 className="text-base font-semibold text-(--text-primary)">
+                  {item.title}
+                </h3>
                 <p className="text-sm text-(--text-secondary) mt-2 leading-relaxed max-w-prose">
                   {item.desc}
                 </p>
@@ -103,73 +184,9 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 3: Ruangan Terverifikasi */}
-      <section className="space-y-5">
-        <div className="flex items-end justify-between">
-          <div>
-            <h2 className="text-xl font-semibold tracking-[-0.015em] text-(--text-primary)">
-              Ruangan Siap Dipesan
-            </h2>
-            <p className="text-[13px] text-(--text-muted) mt-1">
-              Seluruh listing telah melalui verifikasi kelayakan fasilitas oleh admin platform.
-            </p>
-          </div>
-          <Link
-            href="/spaces"
-            className="text-[13px] font-semibold text-(--accent-primary) hover:underline"
-          >
-            Semua Katalog ({approvedSpaces.length}) →
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {approvedSpaces.map((space) => (
-            <article
-              key={space.id}
-              className="rounded-lg border border-(--border-subtle) bg-(--bg-surface) overflow-hidden flex flex-col"
-            >
-              <div className="h-44 relative bg-(--bg-subtle) border-b border-(--border-subtle)">
-                <Image
-                  src={space.primaryImage}
-                  alt={space.name}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
-                />
-              </div>
-
-              <div className="p-5 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-(--text-muted)">
-                    <span>{CATEGORY_LABELS[space.category]}</span>
-                    <span className="font-mono-tabular">Maks. {space.capacity} org</span>
-                  </div>
-                  <h3 className="text-base font-semibold text-(--text-primary) mt-1 line-clamp-1">
-                    {space.name}
-                  </h3>
-                  <p className="text-[13px] text-(--text-muted) mt-0.5 line-clamp-1">
-                    {space.venueName} • {space.city}
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-4 border-t border-(--border-subtle) flex items-center justify-between">
-                  <div className="font-mono-tabular">
-                    <span className="text-sm font-bold text-(--text-primary)">
-                      Rp {space.pricePerHour.toLocaleString('id-ID')}
-                    </span>
-                    <span className="text-xs text-(--text-muted)">/jam</span>
-                  </div>
-                  <Link
-                    href={`/spaces/${space.slug}`}
-                    className="px-3.5 py-1.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-[13px] font-semibold transition"
-                  >
-                    Lihat Detail
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <Suspense fallback={<FeaturedSpacesSkeleton />}>
+        <FeaturedSpacesSection />
+      </Suspense>
     </main>
   );
 }

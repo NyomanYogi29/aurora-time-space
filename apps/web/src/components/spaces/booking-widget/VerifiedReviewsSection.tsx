@@ -1,8 +1,9 @@
-import { Star } from 'lucide-react';
-import type { SpaceReview } from '@/data/mockData';
+import type { SpaceReviewDto } from "@aurora/types";
+import { Star } from "lucide-react";
+import { formatDateId } from "@/lib/constants";
 
 interface VerifiedReviewsSectionProps {
-  reviews: SpaceReview[];
+  reviews: SpaceReviewDto[];
   averageRating: string;
 }
 
@@ -23,10 +24,15 @@ export function VerifiedReviewsSection({
         </div>
         <div className="flex items-center gap-2 font-mono-tabular">
           <span className="inline-flex items-center gap-1 text-lg font-bold text-(--text-primary)">
-            <Star className="size-4 fill-current text-(--status-warning-text)" aria-hidden="true" />
+            <Star
+              className="size-4 fill-current text-(--status-warning-text)"
+              aria-hidden="true"
+            />
             {averageRating}
           </span>
-          <span className="text-xs text-(--text-muted)">/ 5.0 ({reviews.length} ulasan)</span>
+          <span className="text-xs text-(--text-muted)">
+            / 5.0 ({reviews.length} ulasan)
+          </span>
         </div>
       </div>
 
@@ -44,15 +50,15 @@ export function VerifiedReviewsSection({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-(--text-primary)">
-                    {review.authorName}
+                    {review.author.name}
                   </span>
-                  {review.verifiedBooking && (
-                    <span className="px-2 py-0.5 rounded bg-(--status-success-bg) text-(--status-success-text) text-[10px] font-semibold">
-                      Sesi Terverifikasi
-                    </span>
-                  )}
+                  <span className="px-2 py-0.5 rounded bg-(--status-success-bg) text-(--status-success-text) text-[10px] font-semibold">
+                    Sesi Terverifikasi
+                  </span>
                 </div>
-                <span className="text-[11px] text-(--text-muted)">{review.createdAt}</span>
+                <span className="text-[11px] text-(--text-muted)">
+                  {formatDateId(review.createdAt)}
+                </span>
               </div>
 
               <div
@@ -63,16 +69,18 @@ export function VerifiedReviewsSection({
                   <Star
                     key={idx}
                     className={`size-3.5 ${
-                      idx < review.rating ? 'fill-current' : 'text-(--text-muted)'
+                      idx < review.rating ? "fill-current" : "opacity-25"
                     }`}
                     aria-hidden="true"
                   />
                 ))}
               </div>
 
-              <p className="text-[13px] text-(--text-secondary) leading-relaxed">
-                {review.comment}
-              </p>
+              {review.comment && (
+                <p className="text-sm text-(--text-secondary) leading-relaxed">
+                  {review.comment}
+                </p>
+              )}
             </article>
           ))}
         </div>

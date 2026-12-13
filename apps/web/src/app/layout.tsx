@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import { Toaster } from '@aurora/ui/components/ui/toast';
 import './globals.css';
+import { AIChatDrawer } from '@/components/ai/AIChatDrawer';
 import Navbar from '@/components/Navbar';
+import { Providers } from '@/components/Providers';
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -31,25 +33,28 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${jakartaSans.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen flex flex-col bg-(--bg-canvas) text-(--text-primary)">
-        <Navbar />
-        <div className="flex-1">{children}</div>
-        <Toaster />
-        <footer className="border-t border-(--border-subtle) bg-(--bg-surface) py-8 px-6 text-xs text-(--text-muted)">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <span>© 2026 Aurora Time Space. Marketplace Sewa Ruang &amp; Studio Per Jam.</span>
-            <div className="flex items-center gap-5">
-              <Link href="/spaces" className="hover:text-(--text-primary)">
-                Katalog Ruang
-              </Link>
-              <Link href="/login" className="hover:text-(--text-primary)">
-                Masuk
-              </Link>
-              <Link href="/register" className="hover:text-(--text-primary)">
-                Daftar Akun
-              </Link>
+        <Providers>
+          <Navbar />
+          <div className="flex-1">{children}</div>
+          <AIChatDrawer />
+          <Toaster />
+          <footer className="border-t border-(--border-subtle) bg-(--bg-surface) py-8 px-6 text-xs text-(--text-muted)">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+              <span>© 2026 Aurora Time Space. Marketplace Sewa Ruang &amp; Studio Per Jam.</span>
+              <div className="flex items-center gap-5">
+                <Link href="/spaces" className="hover:text-(--text-primary)">
+                  Katalog Ruang
+                </Link>
+                <Link href="/login" className="hover:text-(--text-primary)">
+                  Masuk
+                </Link>
+                <Link href="/register" className="hover:text-(--text-primary)">
+                  Daftar Akun
+                </Link>
+              </div>
             </div>
-          </div>
-        </footer>
+          </footer>
+        </Providers>
       </body>
     </html>
   );

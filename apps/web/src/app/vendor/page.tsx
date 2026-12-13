@@ -1,102 +1,119 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { CheckCircle2, Plus } from 'lucide-react';
-import { EmptyState } from '@aurora/ui/components/data-state';
-import { Badge } from '@aurora/ui/components/ui/badge';
-import { Button } from '@aurora/ui/components/ui/button';
-import { Card } from '@aurora/ui/components/ui/card';
-import { toast } from '@aurora/ui/components/ui/toast';
-import { AddNewSpace } from '@/components/vendor/AddNewSpace';
-import { ETicketSubmissionForm } from '@/components/vendor/eTicketSubmissionForm';
-import { CATEGORY_LABELS, type SpaceStatus } from '@/data/mockData';
-import {
-  INITIAL_VENDOR_CHECKINS,
-  INITIAL_VENUE_SUBMISSIONS,
-  type VendorCheckInItem,
-  type VendorVenueSubmission,
-} from '@/data/mockOperations';
+import { useState } from "react";
+import type { CreateSpaceRequest, SpaceStatus } from "@aurora/types";
+import { DataState, EmptyState } from "@aurora/ui/components/data-state";
+import { Badge } from "@aurora/ui/components/ui/badge";
+import { Button } from "@aurora/ui/components/ui/button";
+import { Card } from "@aurora/ui/components/ui/card";
+import { Skeleton } from "@aurora/ui/components/ui/skeleton";
+import { toast } from "@aurora/ui/components/ui/toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import { AddNewSpace } from "@/components/vendor/AddNewSpace";
+import { ETicketSubmissionForm } from "@/components/vendor/eTicketSubmissionForm";
+import { formatDateId, formatRupiah } from "@/lib/constants";
+import { vendorService } from "@/service/vendor.service";
 
 const SUBMISSION_STATUS_LABELS: Record<SpaceStatus, string> = {
-  APPROVED: 'Tayang',
-  PENDING_REVIEW: 'Menunggu Review',
-  REJECTED: 'Ditolak',
+  APPROVED: "Tayang",
+  PENDING_REVIEW: "Menunggu Review",
+  REJECTED: "Ditolak",
 };
 
-const SUBMISSION_STATUS_VARIANT: Record<SpaceStatus, 'success' | 'warning' | 'destructive'> = {
-  APPROVED: 'success',
-  PENDING_REVIEW: 'warning',
-  REJECTED: 'destructive',
+const SUBMISSION_STATUS_VARIANT: Record<
+  SpaceStatus,
+  "success" | "warning" | "destructive"
+> = {
+  APPROVED: "success",
+  PENDING_REVIEW: "warning",
+  REJECTED: "destructive",
 };
 
 export default function VendorDashboardPage() {
-  const [checkIns, setCheckIns] = useState<VendorCheckInItem[]>(INITIAL_VENDOR_CHECKINS);
-  const [submissions, setSubmissions] = useState<VendorVenueSubmission[]>(INITIAL_VENUE_SUBMISSIONS);
-
-  // State Modal Tambah Ruangan Baru
+  const queryClient = useQueryClient();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  const handleVerifyCode = (code: string): boolean => {
+  const dashboardQuery = useQuery({
+    queryKey: ["vendor", "dashboard"],
+    queryFn: () => vendorService.getDashboard(),
+  });
+
+  const venuesQuery = useQuery({
+    queryKey: ["vendor", "venues"],
+    queryFn: () => vendorService.getVenues(),
+  });
+
+  const spacesQuery = useQuery({
+    queryKey: ["vendor", "spaces"],
+    queryFn: () => vendorService.getSpaces(),
+  });
+
+  const bookingsQuery = useQuery({
+    queryKey: ["vendor", "bookings", { status: "CONFIRMED", per_page: 20 }],
+    queryFn: () =>
+      vendorService.getBookings({ status: "CONFIRMED", per_page: 20 }),
+  });
+
+  const createSpaceMutation = useMutation({
+    mutationFn: (payload: CreateSpaceRequest) =>
+      vendorService.createSpace(payload),
+    onSuccess: (created) => {
+      toast.success(
+        `Ruangan "${created.name}" berhasil diajukan dan menunggu verifikasi Admin.`,
+      );
+      void queryClient.invalidateQueries({ queryKey: ["vendor"] });
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal mengajukan ruangan.",
+      );
+    },
+  });
+
+  const handleVerifyCode = async (code: string): Promise<boolean> => {
     const cleaned = code.trim().toUpperCase();
     if (!cleaned) {
-      toast.error('Masukkan kode booking terlebih dahulu sebelum melakukan verifikasi.');
-      return false;
-    }
-
-    const found = checkIns.find((item) => item.bookingCode.toUpperCase() === cleaned);
-    if (!found) {
-      toast.error(`Kode booking "${cleaned}" tidak ditemukan pada jadwal hari ini.`);
-      return false;
-    }
-
-    if (found.checkedIn) {
       toast.error(
-        `Kode "${cleaned}" atas nama ${found.customerName} sudah melakukan check-in sebelumnya.`
+        "Masukkan kode booking terlebih dahulu sebelum melakukan verifikasi.",
       );
       return false;
     }
 
-    setCheckIns((prev) =>
-      prev.map((item) => (item.id === found.id ? { ...item, checkedIn: true } : item))
-    );
-    toast.success(
-      `Check-in berhasil! Penyewa ${found.customerName} (${found.spaceName}) dipersilakan masuk.`
-    );
-    return true;
+    try {
+      const verified = await vendorService.verifyTicket({
+        bookingCode: cleaned,
+      });
+      toast.success(
+        `Check-in berhasil! Kode ${verified.bookingCode} (${verified.spaceName}) telah diverifikasi.`,
+      );
+      void queryClient.invalidateQueries({ queryKey: ["vendor"] });
+      return true;
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Verifikasi tiket gagal.",
+      );
+      return false;
+    }
   };
 
-  const handleToggleCheckIn = (id: string) => {
-    setCheckIns((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, checkedIn: !item.checkedIn } : item))
-    );
-  };
-
-  const handleCreateSpace = (created: VendorVenueSubmission) => {
-    setSubmissions((prev) => [created, ...prev]);
-    toast.success(
-      `Ruangan "${created.spaceName}" berhasil diajukan dan menunggu verifikasi Admin.`
-    );
-  };
-
-  const totalRevenueToday = checkIns.reduce((sum, item) => sum + item.totalPaid, 0);
-  const checkedInCount = checkIns.filter((item) => item.checkedIn).length;
+  const stats = dashboardQuery.data;
+  const venues = venuesQuery.data ?? [];
+  const spaces = spacesQuery.data ?? [];
+  const confirmedBookings = bookingsQuery.data?.items ?? [];
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-      {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
             Operasional &amp; Check-in Lokasi
           </h1>
-          <div className="flex flex-wrap items-center gap-2 mt-1">
-            <p className="text-[13px] text-(--text-muted)">
-              Lokasi aktif: Aurora Hub Renon
-            </p>
-            <Badge variant="outline" className="font-medium">
-              [DATA SIMULASI] Belum terhubung ke API
-            </Badge>
-          </div>
+          <p className="text-[13px] text-(--text-muted) mt-1">
+            {venues.length > 0
+              ? `Venue aktif: ${venues.map((v) => v.name).join(", ")}`
+              : "Kelola verifikasi E-Ticket penyewa dan unit ruangan Anda."}
+          </p>
         </div>
         <Button
           type="button"
@@ -108,165 +125,151 @@ export default function VendorDashboardPage() {
         </Button>
       </div>
 
-      {/* Ringkasan Operasional: 1 metrik aksi utama + 2 metrik ringkasan */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-5 border-2 border-(--text-primary)">
-          <div className="text-xs font-semibold text-(--text-primary)">Jadwal Sesi Hari Ini</div>
+          <div className="text-xs font-semibold text-(--text-primary)">
+            Booking Aktif
+          </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
-            {checkedInCount} / {checkIns.length}{' '}
-            <span className="text-xs font-normal text-(--text-muted)">sudah check-in</span>
+            {stats?.activeBookings ?? confirmedBookings.length}{" "}
+            <span className="text-xs font-normal text-(--text-muted)">
+              sesi terkonfirmasi
+            </span>
           </div>
         </Card>
 
         <Card className="p-5 bg-(--bg-subtle)/50">
-          <div className="text-xs text-(--text-muted)">Pendapatan Kotor Hari Ini</div>
+          <div className="text-xs text-(--text-muted)">
+            Pendapatan Terkonfirmasi
+          </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
-            Rp {totalRevenueToday.toLocaleString('id-ID')}
+            {formatRupiah(stats?.confirmedRevenue ?? 0)}
           </div>
         </Card>
 
         <Card className="p-5 bg-(--bg-subtle)/50">
-          <div className="text-xs text-(--text-muted)">Unit Ruangan Terdaftar</div>
+          <div className="text-xs text-(--text-muted)">
+            Unit Ruangan Terdaftar
+          </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
-            {submissions.length}{' '}
-            <span className="text-xs font-normal text-(--text-muted)">ruangan</span>
+            {stats?.totalSpaces ?? spaces.length}{" "}
+            <span className="text-xs font-normal text-(--text-muted)">
+              ruangan ({stats?.approvedSpaces ?? 0} tayang)
+            </span>
           </div>
         </Card>
       </section>
 
-      {/* Validasi Cepat Kode E-Ticket */}
       <ETicketSubmissionForm onVerifyCode={handleVerifyCode} />
 
-      {/* Daftar Jadwal Masuk & Persiapan Alat Tambahan */}
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-(--text-primary)">
-          Jadwal Masuk &amp; Daftar Alat Tambahan Hari Ini
+          Booking Terkonfirmasi (Siap Check-in)
         </h2>
 
-        {checkIns.length === 0 ? (
-          <Card className="p-4">
-            <EmptyState
-              title="Belum ada jadwal check-in untuk hari ini."
-              description="Pesanan penyewa yang terkonfirmasi untuk hari ini akan muncul di daftar ini."
-            />
-          </Card>
-        ) : (
-          <div className="space-y-3">
-            {checkIns.map((item) => (
-              <Card
-                key={item.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-tabular text-xs font-bold text-(--text-primary)">
-                      #{item.bookingCode}
-                    </span>
-                    <Badge variant={item.checkedIn ? 'success' : 'warning'}>
-                      {item.checkedIn ? 'Sudah Check-in' : 'Menunggu Kedatangan'}
-                    </Badge>
-                  </div>
+        <DataState
+          isLoading={bookingsQuery.isLoading}
+          isError={bookingsQuery.isError}
+          error={bookingsQuery.error}
+          data={confirmedBookings}
+          isEmpty={(items) => items.length === 0}
+          onRetry={() => void bookingsQuery.refetch()}
+          loadingFallback={
+            <div className="space-y-3">
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton className="h-24 w-full rounded-lg" />
+            </div>
+          }
+          emptyFallback={
+            <Card className="p-4">
+              <EmptyState
+                title="Belum ada jadwal check-in aktif."
+                description="Pesanan penyewa yang sudah dibayar akan muncul di daftar ini."
+              />
+            </Card>
+          }
+        >
+          {(items) => (
+            <div className="space-y-3">
+              {items.map((item) => {
+                const firstSlot = item.slots[0]?.startTime ?? "-";
+                const lastSlot =
+                  item.slots[item.slots.length - 1]?.endTime ?? "-";
 
-                  <div className="text-sm font-semibold text-(--text-primary)">
-                    {item.customerName}{' '}
-                    <span className="font-normal text-(--text-secondary)">({item.spaceName})</span>
-                  </div>
-
-                  <div className="text-xs text-(--text-muted) font-mono-tabular">
-                    Waktu: {item.timeSlot}
-                  </div>
-
-                  {item.additionalItems.length > 0 && (
-                    <div className="pt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-medium text-(--text-secondary)">
-                        Siapkan Alat:
-                      </span>
-                      {item.additionalItems.map((addon) => (
-                        <Badge key={addon} variant="secondary" className="font-normal">
-                          {addon}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-(--border-subtle)">
-                  <div className="font-mono-tabular text-sm font-bold text-(--text-primary)">
-                    Rp {item.totalPaid.toLocaleString('id-ID')}
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={item.checkedIn ? 'outline' : 'default'}
-                    onClick={() => handleToggleCheckIn(item.id)}
-                    className="min-h-9 text-xs font-semibold"
+                return (
+                  <Card
+                    key={item.id}
+                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                   >
-                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                    {item.checkedIn ? 'Batalkan Status' : 'Konfirmasi Check-in'}
-                  </Button>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono-tabular text-xs font-bold text-(--text-primary)">
+                          #{item.bookingCode}
+                        </span>
+                        <Badge variant="success">Terkonfirmasi</Badge>
+                      </div>
+                      <h3 className="text-sm font-semibold text-(--text-primary)">
+                        {item.spaceName}
+                      </h3>
+                      <p className="text-xs text-(--text-muted)">
+                        {formatDateId(item.bookingDate)} • {firstSlot} –{" "}
+                        {lastSlot} ({item.slots.length} jam)
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono-tabular text-sm font-bold text-(--text-primary)">
+                        {formatRupiah(item.grandTotal)}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void handleVerifyCode(item.bookingCode)}
+                        className="min-h-10 text-xs font-semibold"
+                      >
+                        Check-in Sekarang
+                      </Button>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </DataState>
+      </section>
+
+      {spaces.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-base font-semibold text-(--text-primary)">
+            Status Pengajuan Ruangan
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {spaces.map((space) => (
+              <Card key={space.id} className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-(--text-primary) line-clamp-1">
+                    {space.name}
+                  </span>
+                  <Badge variant={SUBMISSION_STATUS_VARIANT[space.status]}>
+                    {SUBMISSION_STATUS_LABELS[space.status]}
+                  </Badge>
                 </div>
+                <p className="text-xs text-(--text-muted)">
+                  {space.venue.name} • {formatRupiah(space.pricePerHour)}/jam
+                </p>
               </Card>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      {/* Status Pengajuan Unit Ruangan Milik Vendor */}
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold text-(--text-primary)">
-          Status Unit Ruangan &amp; Moderasi Admin
-        </h2>
-
-        {submissions.length === 0 ? (
-          <Card className="p-4">
-            <EmptyState
-              title="Belum ada unit ruangan yang diajukan."
-              description="Ajukan unit ruangan pertama Anda agar dapat ditinjau oleh Admin dan tampil di katalog."
-              action={
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setIsAddModalOpen(true)}
-                  className="text-xs font-semibold"
-                >
-                  <Plus className="size-3.5" aria-hidden="true" />
-                  Tambah Unit Ruang
-                </Button>
-              }
-            />
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {submissions.map((sub) => (
-              <Card
-                key={sub.id}
-                className="p-4 flex items-start justify-between gap-3"
-              >
-                <div className="space-y-1">
-                  <div className="text-xs text-(--text-muted)">
-                    {CATEGORY_LABELS[sub.category]} • Maks. {sub.capacity} Orang
-                  </div>
-                  <div className="text-sm font-semibold text-(--text-primary)">{sub.spaceName}</div>
-                  <div className="font-mono-tabular text-xs text-(--text-secondary)">
-                    Rp {sub.pricePerHour.toLocaleString('id-ID')} / jam
-                  </div>
-                </div>
-
-                <Badge variant={SUBMISSION_STATUS_VARIANT[sub.status]} className="shrink-0">
-                  {SUBMISSION_STATUS_LABELS[sub.status]}
-                </Badge>
-              </Card>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Dialog Tambah Unit Ruangan */}
       <AddNewSpace
         open={isAddModalOpen}
         onOpenChange={setIsAddModalOpen}
-        onCreateSpace={handleCreateSpace}
-        submitLabel="Ajukan ke Admin"
+        venues={venues}
+        onCreateSpace={async (payload) => {
+          await createSpaceMutation.mutateAsync(payload);
+        }}
       />
     </main>
   );

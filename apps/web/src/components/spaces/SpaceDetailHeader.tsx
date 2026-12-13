@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import type { SpaceDetailDto } from '@aurora/types';
 import { ArrowLeft, Star } from 'lucide-react';
-import { CATEGORY_LABELS, type SpaceItem } from '@/data/mockData';
+import { CATEGORY_LABELS } from '@/lib/constants';
 
 interface SpaceDetailHeaderProps {
-  space: SpaceItem;
+  space: SpaceDetailDto;
   avgRating: string;
   reviewCount: number;
 }
@@ -50,15 +51,12 @@ export function SpaceDetailHeader({
               <Star className="size-3.5 fill-current" aria-hidden="true" />
               {avgRating} ({reviewCount} ulasan)
             </span>
-            <span className="px-2 py-0.5 rounded border border-(--border-subtle) bg-(--bg-subtle) text-[11px] font-medium text-(--text-secondary)">
-              [DATA SIMULASI]
-            </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-(--text-primary)">
             {space.name}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            {space.venueName} • {space.address} • Maks. {space.capacity} Orang
+            {space.venue.name} • {space.venue.address} • Maks. {space.capacity} Orang
           </p>
         </div>
 

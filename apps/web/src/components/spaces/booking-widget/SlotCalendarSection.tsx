@@ -1,32 +1,30 @@
-'use client';
+"use client";
 
-const ALL_SLOTS = [
-  '09:00 - 10:00',
-  '10:00 - 11:00',
-  '11:00 - 12:00',
-  '13:00 - 14:00',
-  '14:00 - 15:00',
-  '15:00 - 16:00',
-  '16:00 - 17:00',
-  '17:00 - 18:00',
-];
+import type { SpaceSlotDto } from "@aurora/types";
+import { Skeleton } from "@aurora/ui/components/ui/skeleton";
 
 interface SlotCalendarSectionProps {
   date: string;
   onDateChange: (date: string) => void;
-  bookedSlots: string[];
-  lockedSlots: string[];
+  slots: SpaceSlotDto[];
+  loading?: boolean;
+  error?: string | null;
   selectedSlots: string[];
-  onToggleSlot: (slot: string) => void;
+  onToggleSlot: (slot: SpaceSlotDto) => void;
   infoMessage: string | null;
   onInfoMessage: (message: string) => void;
+}
+
+export function formatSlotLabel(slot: Pick<SpaceSlotDto, "startTime" | "endTime">): string {
+  return `${slot.startTime} - ${slot.endTime}`;
 }
 
 export function SlotCalendarSection({
   date,
   onDateChange,
-  bookedSlots,
-  lockedSlots,
+  slots,
+  loading = false,
+  error = null,
   selectedSlots,
   onToggleSlot,
   infoMessage,
@@ -40,7 +38,7 @@ export function SlotCalendarSection({
             Kalender Ketersediaan Slot
           </h2>
           <p className="text-xs text-(--text-muted) mt-0.5">
-            Periksa slot jam yang kosong. Login diperlukan untuk mengunci jadwal.
+            Periksa slot jam yang kosong secara real-time. Login diperlukan untuk mengunci jadwal.
           </p>
         </div>
         <input
@@ -77,71 +75,97 @@ export function SlotCalendarSection({
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tabular">
-        {ALL_SLOTS.map((slot) => {
-          const isBooked = bookedSlots.includes(slot);
-          const isLocked = lockedSlots.includes(slot);
-          const isSelected = selectedSlots.includes(slot);
+      {error && (
+        <div className="p-3.5 rounded-lg bg-(--status-danger-bg) text-(--status-danger-text) text-xs font-medium">
+          {error}
+        </div>
+      )}
 
-          if (isBooked) {
+      {loading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <Skeleton key={idx} className="h-14 w-full rounded-md" />
+          ))}
+        </div>
+      ) : slots.length === 0 ? (
+        <p className="text-xs text-(--text-muted)">
+          Tidak ada slot operasional yang tersedia untuk tanggal ini.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tabular">
+          {slots.map((slot) => {
+            const label = formatSlotLabel(slot);
+            const isBookedOrMaint =
+              slot.status === "BOOKED" || slot.status === "MAINTENANCE";
+            const isLocked = slot.status === "LOCKED";
+            const isSelected = selectedSlots.includes(label);
+
+            if (isBookedOrMaint) {
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() =>
+                    onInfoMessage(
+                      slot.status === "MAINTENANCE"
+                        ? `Slot ${label} sedang dalam jadwal maintenance.`
+                        : `Slot ${label} sudah terisi.`,
+                    )
+                  }
+                  className="min-h-11 py-2.5 px-3 rounded-md border border-(--border-subtle) bg-(--bg-subtle) text-xs text-(--text-muted) line-through cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
+                >
+                  {label}
+                  <span className="block text-[10px] no-underline mt-0.5">
+                    {slot.status === "MAINTENANCE" ? "Maintenance" : "Terisi"}
+                  </span>
+                </button>
+              );
+            }
+
+            if (isLocked) {
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() =>
+                    onInfoMessage(
+                      `Slot ${label} sedang dikunci pengguna lain (menunggu pembayaran 15 menit).`,
+                    )
+                  }
+                  className="min-h-11 py-2.5 px-3 rounded-md border border-(--status-warning-text)/40 bg-(--status-warning-bg) text-xs text-(--status-warning-text) cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
+                >
+                  {label}
+                  <span className="block text-[10px] mt-0.5">Hold 15m</span>
+                </button>
+              );
+            }
+
             return (
               <button
-                key={slot}
+                key={label}
                 type="button"
-                onClick={() =>
-                  onInfoMessage(`Slot ${slot} sudah terisi atau dalam jadwal maintenance.`)
-                }
-                className="min-h-11 py-2.5 px-3 rounded-md border border-(--border-subtle) bg-(--bg-subtle) text-xs text-(--text-muted) line-through cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
-              >
-                {slot}
-                <span className="block text-[10px] no-underline mt-0.5">Terisi</span>
-              </button>
-            );
-          }
-
-          if (isLocked) {
-            return (
-              <button
-                key={slot}
-                type="button"
-                onClick={() =>
-                  onInfoMessage(
-                    `Slot ${slot} sedang dikunci pengguna lain (menunggu pembayaran 15 menit).`
-                  )
-                }
-                className="min-h-11 py-2.5 px-3 rounded-md border border-(--status-warning-text)/40 bg-(--status-warning-bg) text-xs text-(--status-warning-text) cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
-              >
-                {slot}
-                <span className="block text-[10px] mt-0.5">Hold 15m</span>
-              </button>
-            );
-          }
-
-          return (
-            <button
-              key={slot}
-              type="button"
-              onClick={() => onToggleSlot(slot)}
-              className={`min-h-11 py-2.5 px-3 rounded-md border text-xs font-medium transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary) ${
-                isSelected
-                  ? 'border-(--text-primary) bg-(--accent-primary) text-(--text-primary)'
-                  : 'border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) text-(--text-primary)'
-              }`}
-            >
-              {slot}
-              <span
-                className={`block text-[10px] mt-0.5 ${
+                onClick={() => onToggleSlot(slot)}
+                className={`min-h-11 py-2.5 px-3 rounded-md border text-xs font-medium transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary) ${
                   isSelected
-                    ? 'text-(--text-primary)/80 font-semibold'
-                    : 'text-(--status-success-text)'
+                    ? "border-(--text-primary) bg-(--accent-primary) text-(--accent-contrast)"
+                    : "border-(--border-subtle) bg-(--bg-surface) hover:border-(--text-primary) text-(--text-primary)"
                 }`}
               >
-                {isSelected ? 'Dipilih' : 'Kosong'}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                {label}
+                <span
+                  className={`block text-[10px] mt-0.5 ${
+                    isSelected
+                      ? "text-(--accent-contrast)/85 font-semibold"
+                      : "text-(--status-success-text)"
+                  }`}
+                >
+                  {isSelected ? "Dipilih" : "Kosong"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

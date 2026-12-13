@@ -1,7 +1,7 @@
-import type { SpaceItem } from '@/data/mockData';
+import type { SpaceDetailDto } from '@aurora/types';
 
 interface SpaceFacilitiesSectionProps {
-  space: SpaceItem;
+  space: SpaceDetailDto;
 }
 
 export function SpaceFacilitiesSection({ space }: SpaceFacilitiesSectionProps) {

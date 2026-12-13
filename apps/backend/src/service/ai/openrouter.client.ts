@@ -38,11 +38,17 @@ export const openRouterClient = {
   async runAgentText(input: RunAgentTextInput): Promise<RunAgentTextResult> {
     const openrouter = getOpenRouterProvider();
     const modelId = input.model?.trim() || env.OPENROUTER_MODEL;
+    const reasoningEffort = input.reasoningEffort ?? "low";
     const maxSteps = input.maxSteps ?? DEFAULT_MAX_STEPS;
     const hasTools = Boolean(input.tools && Object.keys(input.tools).length > 0);
 
     const result = await generateText({
-      model: openrouter(modelId),
+      model: openrouter(modelId, {
+        reasoning: {
+          effort: reasoningEffort,
+          exclude: true,
+        },
+      }),
       system: input.system,
       messages: input.messages,
       ...(hasTools ? { tools: input.tools, toolChoice: "auto" as const } : {}),
@@ -71,11 +77,17 @@ export const openRouterClient = {
   streamAgentText(input: RunAgentTextInput) {
     const openrouter = getOpenRouterProvider();
     const modelId = input.model?.trim() || env.OPENROUTER_MODEL;
+    const reasoningEffort = input.reasoningEffort ?? "low";
     const maxSteps = input.maxSteps ?? DEFAULT_MAX_STEPS;
     const hasTools = Boolean(input.tools && Object.keys(input.tools).length > 0);
 
     return streamText({
-      model: openrouter(modelId),
+      model: openrouter(modelId, {
+        reasoning: {
+          effort: reasoningEffort,
+          exclude: true,
+        },
+      }),
       system: input.system,
       messages: input.messages,
       ...(hasTools ? { tools: input.tools, toolChoice: "auto" as const } : {}),

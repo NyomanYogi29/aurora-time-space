@@ -56,7 +56,11 @@ Monorepo managed with **Bun workspaces** (`apps/*`, `packages/*`). Use `bun` for
 - Keep `@import "@aurora/ui/globals.css";` and `@source "../../../../packages/ui/src";` in `apps/web/src/app/globals.css` so Tailwind semantic utilities (`bg-primary`, `bg-muted`, `bg-card`, `border-border`) remain active.
 - Use `@aurora/ui/components/data-state` (`DataState`, `ErrorState`, `EmptyState`, `OverflowText`, `OverflowBadgeList`, `PaginationControls`) for standard 5-state API data rendering.
 
-### 7. React & Next.js 16
+### 7. Frontend Architecture, React & Next.js 16 (`apps/web`)
+- **API Service Layer (`apps/web/src/service/`)**: Centralize all backend HTTP calls in domain service modules (`spaces.service.ts`, `bookings.service.ts`, `payments.service.ts`, `ai.service.ts`, `whatsapp.service.ts`, `vendor.service.ts`, `admin.service.ts`) wrapping `api` from `apps/web/src/lib/axios.ts` with `@aurora/types` contracts. Never scatter raw `api.get`/`api.post` URLs inside UI components or hooks.
+- **Server State vs Client State**:
+  - Use **TanStack Query** (`@tanstack/react-query`: `useQuery`, `useMutation`, `refetchInterval`, `invalidateQueries`) wrapped in domain hooks under `apps/web/src/hooks/` for all async server state, caching, and polling instead of manual `useEffect` data fetching.
+  - Use **Zustand** (`apps/web/src/stores/`) for client/UI state (`useBookingStore`, `useFilterStore`, `useChatStore`).
 - Import React hooks directly (`import { useState } from "react"`), without the `React.` namespace prefix.
 - Avoid synchronous `setState` inside `useEffect` (`react-hooks/set-state-in-effect`); derive initial state or adjust state during render when syncing with props/searchParams.
 - Read `apps/web/AGENTS.md` for Next.js 16 breaking-change guidance before modifying App Router or caching configuration.

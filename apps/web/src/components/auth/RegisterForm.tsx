@@ -7,6 +7,17 @@ import { cn } from "@aurora/ui/lib/utils";
 import { GoogleIcon } from "./google-icon";
 import { PasswordInput } from "./password-input";
 
+export interface WhatsAppTokenBannerState {
+  status: "loading" | "valid" | "invalid";
+  maskedPhoneNumber?: string;
+  errorMessage?: string;
+}
+
+export interface LinkedWhatsAppState {
+  phoneNumber: string;
+  botNumber: string;
+}
+
 export interface RegisterFormProps {
   onSubmit?: (values: {
     name: string;
@@ -15,6 +26,9 @@ export interface RegisterFormProps {
   }) => void | Promise<void>;
   onGoogleRegister?: () => void;
   errorMessage?: string | null;
+  whatsappTokenState?: WhatsAppTokenBannerState | null;
+  linkedWhatsApp?: LinkedWhatsAppState | null;
+  isLinkingWhatsApp?: boolean;
   loginHref?: string;
   termsHref?: string;
   privacyHref?: string;
@@ -25,6 +39,9 @@ export function RegisterForm({
   onSubmit,
   onGoogleRegister,
   errorMessage,
+  whatsappTokenState,
+  linkedWhatsApp,
+  isLinkingWhatsApp = false,
   loginHref = "/login",
   termsHref = "/terms",
   privacyHref = "/privacy",
@@ -47,6 +64,57 @@ export function RegisterForm({
     }
   }
 
+  if (linkedWhatsApp) {
+    const cleanBotNumber = linkedWhatsApp.botNumber.replace(/\D/g, "");
+    const whatsappReturnUrl = cleanBotNumber
+      ? `https://wa.me/${cleanBotNumber}`
+      : "https://wa.me/";
+
+    return (
+      <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-background px-4 py-8">
+        <div
+          className={cn(
+            "w-full max-w-[420px] rounded-2xl border border-border bg-card p-6 text-center shadow-xs sm:p-8",
+            className,
+          )}
+        >
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-status-success-bg text-status-success-text">
+            <span className="text-xl font-bold">✓</span>
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            WhatsApp Terhubung!
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Akun Aurora Time Space Anda berhasil terhubung dengan nomor
+            WhatsApp{" "}
+            <span className="font-medium text-foreground">
+              {linkedWhatsApp.phoneNumber}
+            </span>
+            . Anda sekarang dapat langsung mencari ruangan dan melakukan booking
+            bersama Aura AI di WhatsApp.
+          </p>
+
+          <div className="mt-6 space-y-3">
+            <a
+              href={whatsappReturnUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-accent-hover"
+            >
+              Kembali ke WhatsApp
+            </a>
+            <Link
+              href="/dashboard"
+              className="inline-flex h-10 w-full items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              Buka Dashboard Aurora
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-background px-4 py-8">
       <div
@@ -63,6 +131,49 @@ export function RegisterForm({
             Daftar untuk mulai mengeksplorasi fitur lebih lanjut
           </p>
         </div>
+
+        {whatsappTokenState ? (
+          <div
+            role="status"
+            className={cn(
+              "mb-4 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed",
+              whatsappTokenState.status === "invalid"
+                ? "border-destructive/30 bg-destructive/10 text-destructive"
+                : "border-emerald-500/30 bg-status-success-bg text-status-success-text",
+            )}
+          >
+            {whatsappTokenState.status === "loading" ? (
+              <p className="font-medium">
+                Memvalidasi tautan WhatsApp Anda...
+              </p>
+            ) : whatsappTokenState.status === "valid" ? (
+              <>
+                <p className="font-semibold">
+                  Menghubungkan akun dengan WhatsApp Anda
+                </p>
+                {whatsappTokenState.maskedPhoneNumber ? (
+                  <p className="mt-0.5 opacity-90">
+                    Nomor terdeteksi: {whatsappTokenState.maskedPhoneNumber}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <p className="font-medium">
+                {whatsappTokenState.errorMessage ||
+                  "Tautan WhatsApp tidak valid atau sudah kedaluwarsa."}
+              </p>
+            )}
+          </div>
+        ) : null}
+
+        {isLinkingWhatsApp ? (
+          <div
+            role="status"
+            className="mb-4 rounded-xl border border-border bg-muted px-3.5 py-2.5 text-center text-xs font-medium text-foreground"
+          >
+            Sedang menghubungkan akun Anda dengan WhatsApp...
+          </div>
+        ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {errorMessage ? (

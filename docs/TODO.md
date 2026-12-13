@@ -48,7 +48,7 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
     # OpenRouter AI
     OPENROUTER_API_KEY=""
-    OPENROUTER_MODEL="google/gemini-2.5-flash"
+    OPENROUTER_MODEL="deepseek/deepseek-v4.1-flash-1017"
     OPENROUTER_SITE_URL="http://localhost:3000"
     OPENROUTER_APP_NAME="Aurora Time Space"
 
@@ -269,14 +269,14 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 ## Fase 6 — WhatsApp Gateway & Webhook Integration (`apps/backend` + `apps/web`)
 
-- [ ] **6.1 Provider-Agnostic WhatsApp Adapter (`apps/backend/src/service/whatsapp/`)**
-  - [ ] Buat interface `WhatsAppProvider` (`sendText(phone, message)`, `verifyWebhook(req)`, `parseIncoming(payload)`).
-  - [ ] Implementasikan adapter untuk **Fonnte** (atau **WAHA** / **Meta Cloud API** via switch `WHATSAPP_PROVIDER`), plus mode `console` fallback jika token belum diisi saat testing lokal.
-  - [ ] Buat utility normalisasi nomor HP Indonesia (`08xx` / `+628xx` → `628xx`).
-- [ ] **6.2 Inbound WhatsApp Webhook (`POST /api/webhooks/whatsapp`)**
-  - [ ] Validasi webhook secret / token header (`WHATSAPP_WEBHOOK_SECRET`).
-  - [ ] Abaikan pesan dari grup / pesan kosong / pesan yang dikirim oleh bot sendiri.
-  - [ ] **No-LLM Registration Gate**:
+- [x] **6.1 Provider-Agnostic WhatsApp Adapter (`apps/backend/src/service/whatsapp/`)**
+  - [x] Buat interface `WhatsAppProvider` (`sendText(phone, message)`, `verifyWebhook(req)`, `parseIncoming(payload)`).
+  - [x] Implementasikan adapter untuk **Fonnte** (atau **WAHA** / **Meta Cloud API** via switch `WHATSAPP_PROVIDER`), plus mode `console` fallback jika token belum diisi saat testing lokal.
+  - [x] Buat utility normalisasi nomor HP Indonesia (`08xx` / `+628xx` → `628xx`).
+- [x] **6.2 Inbound WhatsApp Webhook (`POST /api/webhooks/whatsapp`)**
+  - [x] Validasi webhook secret / token header (`WHATSAPP_WEBHOOK_SECRET`).
+  - [x] Abaikan pesan dari grup / pesan kosong / pesan yang dikirim oleh bot sendiri.
+  - [x] **No-LLM Registration Gate**:
     1. Cari `User` berdasarkan `phoneNumber` yang sudah dinormalisasi.
     2. Jika **belum terdaftar**:
        - *Jangan panggil OpenRouter API.*
@@ -286,12 +286,12 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
        - Teruskan pesan ke `aiService.processMessage({ userId, channel: "WHATSAPP", externalChatId: phoneNumber, message })`.
        - Format respons AI (teks ringkas ramah WhatsApp: daftar ruangan, jam kosong, atau **link pembayaran Midtrans Sandbox langsung di chat WA**).
        - Kirim balasan via `whatsappAdapter.sendText(phoneNumber, replyText)`.
-- [ ] **6.3 Alur Registrasi & Linking Akun WhatsApp (`apps/backend` + `apps/web`)**
-  - [ ] `GET /api/whatsapp/token/:token` (public) — validasi token belum expired/terpakai & kembalikan masked phone number untuk UI registrasi.
-  - [ ] `POST /api/whatsapp/link-account` (`requireAuth`) — konsumsi `wa_token`, simpan `phoneNumber` & `whatsappVerified = true` ke akun `User`, kirim pesan sambutan ke WhatsApp user bahwa akun sudah terhubung dengan Rora AI.
-  - [ ] Update `apps/web/src/app/register/page.tsx` & `RegisterForm.tsx` untuk membaca `?wa_token=...`, menampilkan banner *"Menghubungkan akun dengan WhatsApp Anda"*, memanggil `/api/whatsapp/link-account` setelah verifikasi/login, dan menampilkan tombol redirect kembali ke `https://wa.me/${WHATSAPP_BOT_NUMBER}`.
-- [ ] **6.4 Outbound Notifikasi Webhook Midtrans → WhatsApp**
-  - [ ] Saat `POST /api/webhooks/midtrans` mengubah status booking ke `CONFIRMED`, jika `booking.user.phoneNumber` ada → kirim pesan WhatsApp berisi:
+- [x] **6.3 Alur Registrasi & Linking Akun WhatsApp (`apps/backend` + `apps/web`)**
+  - [x] `GET /api/whatsapp/token/:token` (public) — validasi token belum expired/terpakai & kembalikan masked phone number untuk UI registrasi.
+  - [x] `POST /api/whatsapp/link-account` (`requireAuth`) — konsumsi `wa_token`, simpan `phoneNumber` & `whatsappVerified = true` ke akun `User`, kirim pesan sambutan ke WhatsApp user bahwa akun sudah terhubung dengan Rora AI.
+  - [x] Update `apps/web/src/app/register/page.tsx` & `RegisterForm.tsx` untuk membaca `?wa_token=...`, menampilkan banner *"Menghubungkan akun dengan WhatsApp Anda"*, memanggil `/api/whatsapp/link-account` setelah verifikasi/login, dan menampilkan tombol redirect kembali ke `https://wa.me/${WHATSAPP_BOT_NUMBER}`.
+- [x] **6.4 Outbound Notifikasi Webhook Midtrans → WhatsApp**
+  - [x] Saat `POST /api/webhooks/midtrans` mengubah status booking ke `CONFIRMED`, jika `booking.user.phoneNumber` ada → kirim pesan WhatsApp berisi:
     - Konfirmasi pembayaran lunas,
     - Kode E-Ticket (`bookingCode`),
     - Nama ruang, venue, tanggal, slot jam, dan total bayar.
@@ -300,56 +300,77 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 ## Fase 7 — Frontend State Management (Zustand, Context/Hooks) & Integrasi API (`apps/web`)
 
-- [ ] **7.1 Zustand Stores (`apps/web/src/stores/`)**
-  - [ ] `useBookingStore.ts` (dengan middleware `persist` ke `sessionStorage`):
+- [x] **7.1 Zustand Stores (`apps/web/src/stores/`)**
+  - [x] `useBookingStore.ts` (dengan middleware `persist` ke `sessionStorage`):
     - State: `draft` (`spaceSlug`, `spaceName`, `date`, `selectedSlots`, `selectedAddOns`, `notes`), `activeBooking` (`bookingId`, `bookingCode`, `lockedUntil`, `paymentUrl`, `snapToken`, `status`).
     - Actions: `setDraft`, `toggleSlot`, `setAddOnQty`, `clearDraft`, `setActiveBooking`, `clearActiveBooking`.
     - Digunakan untuk menjaga draft booking saat guest diarahkan ke `/login?redirect=/spaces/[slug]` dan saat menampilkan countdown 15 menit.
-  - [ ] `useFilterStore.ts`:
+  - [x] `useFilterStore.ts`:
     - State: `search`, `category`, `city`, `minCapacity`, `maxPrice`, `minRating`, `sort`, `page`.
     - Actions: setter per filter, `resetFilters()`, sinkronisasi dengan URL query string `/spaces`.
-  - [ ] `useChatStore.ts`:
+  - [x] `useChatStore.ts`:
     - State: `isOpen`, `conversationId`, `messages`, `isSending`, `watchingBookingCode` (booking yang sedang menunggu webhook Midtrans).
     - Actions: `openChat`, `closeChat`, `toggleChat`, `sendMessage`, `loadConversation`, `markBookingConfirmedInChat`, `resetChat`.
 
-- [ ] **7.2 React Context & Custom Hooks (`apps/web/src/context/` & `apps/web/src/hooks/`)**
-  - [ ] `AuthContext.tsx` + `AuthProvider` (dipasang di `apps/web/src/app/layout.tsx`):
+- [x] **7.2 API Service Layer, TanStack Query, Context & Custom Hooks (`apps/web/src/service/`, `context/`, `hooks/`)**
+  - [x] **API Service Layer (`apps/web/src/service/`)**:
+    - Seluruh HTTP fetching ke backend dipusatkan dalam modul per domain yang membungkus `api` (`get`, `post`, `put`, `patch`, `delete`) dari `apps/web/src/lib/axios.ts` dan bertipe dari `@aurora/types` (mengembalikan `res.data` / payload terstruktur):
+      - `spaces.service.ts` (`getSpaces`, `getSpaceBySlug`, `getSpaceAvailability`, `getSpaceSlugs`)
+      - `bookings.service.ts` (`createBooking`, `getMyBookings`, `getBookingByCode`, `cancelBooking`, `createReview`)
+      - `payments.service.ts` (`getPaymentStatus`, `syncPaymentStatus`)
+      - `ai.service.ts` (`sendChat`, `getConversations`, `getConversationDetail`, `deleteConversation`)
+      - `whatsapp.service.ts` (`getTokenInfo`, `linkAccount`)
+      - `vendor.service.ts` & `admin.service.ts` (endpoint portal `/api/vendor/*` dan `/api/admin/*`)
+    - Refactor pemanggilan `api.*` langsung di `useChatStore.ts` / `register/page.tsx` agar melalui `ai.service.ts` & `whatsapp.service.ts`.
+  - [x] **TanStack Query (`@tanstack/react-query`) & Providers (`apps/web/src/app/layout.tsx`)**:
+    - Pasang `@tanstack/react-query` + `QueryClientProvider` (di client `Providers.tsx` bersama `AuthProvider`).
+    - Gunakan `useQuery` / `useMutation` untuk seluruh server state, menggantikan pola manual `useEffect` fetching.
+  - [x] `AuthContext.tsx` + `AuthProvider` (dipasang di `apps/web/src/app/layout.tsx`):
     - Membungkus `useSession()` dari `apps/web/src/lib/auth-client.ts`, mengekspose `{ user, session, isLoading, isAuthenticated, isAdmin, isVendor, refreshSession, signOut }`.
-  - [ ] Custom hooks:
+  - [x] Custom hooks (berbasis TanStack Query + `apps/web/src/service/`):
     - `useAuth()` — konsumsi `AuthContext`.
     - `useDebounce(value, delay)` — untuk search input katalog & tabel.
-    - `useSpaces(filters)` — fetch `GET /api/spaces` + 5-state (`loading`, `error`, `empty`, `data`, `refetch`).
-    - `useSpaceAvailability(slug, date)` — fetch slot real-time `GET /api/spaces/:slug/availability`.
-    - `useMyBookings()` — fetch & cancel booking di `/dashboard`.
-    - `usePaymentWatcher(bookingCode, enabled)` — polling `GET /api/payments/:bookingCode/status` tiap 3–5 detik saat menunggu pembayaran Midtrans; begitu webhook mengubah status menjadi `CONFIRMED`, langsung munculkan toast sukses + E-Ticket & hentikan polling.
+    - `useSpaces(filters)` — `useQuery` memanggil `spacesService.getSpaces(filters)` + 5-state (`loading`, `error`, `empty`, `data`, `refetch`).
+    - `useSpaceAvailability(slug, date)` — `useQuery` memanggil `spacesService.getSpaceAvailability(slug, date)`.
+    - `useMyBookings()` — `useQuery` (`bookingsService.getMyBookings`) & `useMutation` (`bookingsService.cancelBooking` + `invalidateQueries`).
+    - `usePaymentWatcher(bookingCode, enabled)` — `useQuery` polling `paymentsService.getPaymentStatus` via `refetchInterval` (tiap 3–5 detik saat menunggu pembayaran Midtrans); otomatis berhenti saat status menjadi `CONFIRMED` / `EXPIRED` / `CANCELLED` + munculkan toast sukses & E-Ticket.
 
-- [ ] **7.3 Migrasi Seluruh Halaman dari Mock Data ke Real REST API**
-  - [ ] **Landing Page (`/`)**: Fetch featured/top-rated spaces dari `GET /api/spaces?sort=rating&per_page=6` + tombol CTA *"Tanya Rora AI"* (membuka `AIChatDrawer`) & *"Chat via WhatsApp"*.
-  - [ ] **Katalog (`/spaces`)**: Hubungkan `SpacesFilterSidebar` & grid ke `useFilterStore` + `useSpaces` + `DataState` + `PaginationControls`.
-  - [ ] **Detail Ruang (`/spaces/[slug]` & `SlotBookingWidget.tsx`)**:
+- [x] **7.3 Migrasi Seluruh Halaman dari Mock Data ke Real REST API**
+  - [x] **Landing Page (`/`)**: Fetch featured/top-rated spaces dari `GET /api/spaces?sort=rating&per_page=6` + tombol CTA *"Tanya Aura AI"* (membuka `AIChatDrawer`) & *"Chat via WhatsApp"*.
+  - [x] **Katalog (`/spaces`)**: Hubungkan `SpacesFilterSidebar` & grid ke `useFilterStore` + `useSpaces` + `DataState` + `PaginationControls`.
+  - [x] **Detail Ruang (`/spaces/[slug]` & `SlotBookingWidget.tsx`)**:
     - Fetch space detail real di Server Component.
     - Fetch slot real-time via `useSpaceAvailability`.
     - Hubungkan pemilihan slot & `AdditionalItemsSection` ke `useBookingStore`.
     - Saat klik "Kunci Slot & Bayar": panggil `POST /api/bookings` → buka Midtrans Snap Popup (`window.snap.pay(snapToken)`) atau redirect ke `paymentUrl` + aktifkan `usePaymentWatcher`.
-  - [ ] **Customer Dashboard (`/dashboard`)**:
+  - [x] **Customer Dashboard (`/dashboard`)**:
     - Fetch `GET /api/bookings/me`, tampilkan countdown 15 menit untuk `PENDING_PAYMENT`, tombol "Lanjutkan Bayar (Midtrans)", tombol "Batalkan", dialog E-Ticket (`ETicketDialog`) untuk `CONFIRMED`, dan form ulasan real (`POST /api/reviews`) di `ReviewModalDialog`.
-  - [ ] **Vendor Portal (`/vendor`, `/vendor/spaces`, `/vendor/bookings`, `/vendor/schedule`)**:
+  - [x] **Vendor Portal (`/vendor`, `/vendor/spaces`, `/vendor/bookings`, `/vendor/schedule`)**:
     - Guard role `VENDOR`/`ADMIN` via `useAuth`.
     - Hubungkan `AddNewSpace` (create & update space, maksimal 3 gambar ruangan via presigned URL + validasi max size), `AddNewAddOn`, `eTicketSubmissionForm`, dan kalender maintenance ke endpoint `/api/vendor/*`.
-  - [ ] **Admin Panel (`/admin`, `/admin/spaces`, `/admin/transactions`, `/admin/users`)**:
+  - [x] **Admin Panel (`/admin`, `/admin/spaces`, `/admin/transactions`, `/admin/users`)**:
     - Guard role `ADMIN` via `useAuth`.
     - Hubungkan moderasi ruang, manajemen role user, dan tabel transaksi Midtrans ke endpoint `/api/admin/*`.
     - Tambah halaman baru **`/admin/ai`** (dan link di `AdminSubNavbar.tsx`) untuk mengelola `AiAgentConfig`, memantau log percakapan Web & WhatsApp, serta tabel `AiGuardrailLog`.
-  - [ ] Hapus/arsipkan penggunaan `apps/web/src/data/mockData.ts`, `mockBookings.ts`, dan `mockOperations.ts` dari seluruh halaman production.
+  - [x] Hapus/arsipkan penggunaan `apps/web/src/data/mockData.ts`, `mockBookings.ts`, dan `mockOperations.ts` dari seluruh halaman production.
 
-- [ ] **7.4 Implementasi In-Web `AIChatDrawer` di `apps/web`**
-  - [ ] Buat `apps/web/src/components/ai/AIChatDrawer.tsx` (mengacu ke desain `apps/ui-prototype/src/components/AIChatDrawer.tsx` & `@aurora/ui` tokens) dan mount secara global di `apps/web/src/app/layout.tsx`.
-  - [ ] Gunakan `useChatStore` + `useAuth` (jika guest belum login, tampilkan CTA menuju `/login`).
-  - [ ] Render **Rich Cards** di dalam bubble chat berdasarkan `metadata`:
+- [x] **7.4 Implementasi In-Web `AIChatDrawer` di `apps/web`**
+  - [x] Buat `apps/web/src/components/ai/AIChatDrawer.tsx` (mengacu ke desain `apps/ui-prototype/src/components/AIChatDrawer.tsx` & `@aurora/ui` tokens) dan mount secara global di `apps/web/src/app/layout.tsx`.
+  - [x] Gunakan `useChatStore` + `useAuth` (jika guest belum login, tampilkan CTA menuju `/login`).
+  - [x] Render **Rich Cards** di dalam bubble chat berdasarkan `metadata`:
     - **Kartu Rekomendasi Ruang**: foto, harga/jam, kapasitas, rating, link cepat ke `/spaces/[slug]`.
     - **Kartu Pembayaran Midtrans**: kode booking, rincian jadwal, total harga, countdown 15 menit, tombol **"Bayar Sekarang via Midtrans"** (Snap Popup / new tab `paymentUrl`).
     - **Live Webhook Update**: gunakan `usePaymentWatcher` pada `watchingBookingCode` sehingga begitu pembayaran Midtrans selesai & webhook diproses, chat otomatis menampilkan bubble **Kartu E-Ticket Terkonfirmasi**!
     - **Badge Guardrail**: indikator sopan jika pertanyaan di luar domain.
+
+- [x] **7.5 Halaman Profil Pengguna (`/profile`, `apps/backend` + `apps/web`)**
+  - [x] Tambahkan link **Profil Saya** (`/profile`) di dropdown `Navbar.tsx`.
+  - [x] Buat halaman `apps/web/src/app/profile/page.tsx` (proteksi `useAuth`, redirect ke `/login?redirect=/profile` jika belum login) dengan fitur:
+    1. **Ganti Nama**: form update `name` (via Better Auth `authClient.updateUser` / endpoint profil).
+    2. **Ganti Email**: form update `email` dengan alur verifikasi/konfirmasi Better Auth (`authClient.changeEmail`).
+    3. **Ganti Password**: form `currentPassword` & `newPassword` (`authClient.changePassword`, dengan penanganan akun OAuth yang belum memiliki password).
+    4. **Ganti / Reset Foto Profil**: upload foto profil baru via presigned URL Object Storage (atau URL) dan tombol **"Hapus ke Default"** (`image: null`).
+    5. **Red Zone — Hapus Akun (2x Verifikasi)**: bagian khusus Red Zone / Danger Zone dengan 2 tahap konfirmasi sebelum penghapusan permanen (mis. modal 1 konfirmasi awal + modal 2 *"Peringatan terakhir! Apakah anda yakin ingin menghapus akun anda?"* beserta konfirmasi input/password, memanggil `authClient.deleteUser` / endpoint delete account dan redirect ke `/`).
 
 ---
 

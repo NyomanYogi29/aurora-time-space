@@ -1,11 +1,20 @@
-import type { ReactNode } from 'react';
-import { AdminSubNavbar } from '@/components/admin/AdminSubNavbar';
+import type { ReactNode } from "react";
+import { AdminSubNavbar } from "@/components/admin/AdminSubNavbar";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 
-export default function AdminPortalLayout({ children }: { children: ReactNode }) {
+export const instant = false;
+
+export default function AdminPortalLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
-    <div className="min-h-screen">
-      <AdminSubNavbar />
-      {children}
-    </div>
+    <RoleGuard allowedRoles={["ADMIN"]}>
+      <div className="min-h-screen">
+        <AdminSubNavbar />
+        {children}
+      </div>
+    </RoleGuard>
   );
 }

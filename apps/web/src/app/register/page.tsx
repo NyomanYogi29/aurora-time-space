@@ -1,16 +1,114 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { clientEnv } from "@aurora/env/client";
 import { EmailVerificationForm } from "@/components/auth/EmailVerificationForm";
-import { RegisterForm } from "@/components/auth/RegisterForm";
-import { authClient, signIn, signUp } from "@/lib/auth-client";
+import {
+  RegisterForm,
+  type LinkedWhatsAppState,
+  type WhatsAppTokenBannerState,
+} from "@/components/auth/RegisterForm";
+import { authClient, signIn, signUp, useSession } from "@/lib/auth-client";
+import { ApiClientError } from "@/lib/errors";
+import { whatsappService } from "@/service/whatsapp.service";
 
-export default function RegisterPage() {
+function RegisterContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const waToken = searchParams.get("wa_token")?.trim() || null;
+
+  const { data: session } = useSession();
+
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [pendingPassword, setPendingPassword] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [whatsappTokenState, setWhatsappTokenState] =
+    useState<WhatsAppTokenBannerState | null>(() =>
+      waToken ? { status: "loading" } : null,
+    );
+  const [linkedWhatsApp, setLinkedWhatsApp] =
+    useState<LinkedWhatsAppState | null>(null);
+  const [isLinkingWhatsApp, setIsLinkingWhatsApp] = useState(false);
+  const autoLinkedRef = useRef(false);
+
+  // Validate wa_token on mount / token change
+  useEffect(() => {
+    if (!waToken) {
+      return;
+    }
+
+    let cancelled = false;
+    whatsappService
+      .getTokenInfo(waToken)
+      .then((info) => {
+        if (cancelled) return;
+        setWhatsappTokenState({
+          status: "valid",
+          maskedPhoneNumber: info.maskedPhoneNumber,
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const message =
+          err instanceof ApiClientError
+            ? err.message
+            : "Tautan WhatsApp tidak valid atau sudah kedaluwarsa.";
+        setWhatsappTokenState({
+          status: "invalid",
+          errorMessage: message,
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [waToken]);
+
+  // If user is already authenticated (e.g., returned from /login?wa_token=... or Google OAuth), link automatically
+  useEffect(() => {
+    if (
+      !waToken ||
+      !session?.user ||
+      whatsappTokenState?.status !== "valid" ||
+      linkedWhatsApp ||
+      autoLinkedRef.current
+    ) {
+      return;
+    }
+
+    autoLinkedRef.current = true;
+    let cancelled = false;
+
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) setIsLinkingWhatsApp(true);
+        return whatsappService.linkAccount({ token: waToken });
+      })
+      .then((linked) => {
+        if (cancelled) return;
+        setLinkedWhatsApp({
+          phoneNumber: linked.phoneNumber,
+          botNumber: clientEnv.NEXT_PUBLIC_WHATSAPP_BOT_NUMBER,
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const message =
+          err instanceof ApiClientError
+            ? err.message
+            : "Gagal menghubungkan akun WhatsApp.";
+        setErrorMessage(message);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLinkingWhatsApp(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [waToken, session?.user, whatsappTokenState?.status, linkedWhatsApp]);
 
   async function handleRegister(values: {
     name: string;
@@ -30,6 +128,7 @@ export default function RegisterPage() {
     }
 
     setPendingEmail(values.email);
+    setPendingPassword(values.password);
     setInfoMessage(
       "Kode verifikasi 6 digit telah dikirim. Cek console backend (mode development).",
     );
@@ -50,7 +149,45 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push("/login?verified=1");
+    if (waToken && whatsappTokenState?.status === "valid" && pendingPassword) {
+      const signInRes = await signIn.email({
+        email: pendingEmail,
+        password: pendingPassword,
+      });
+
+      if (signInRes.error) {
+        router.push(
+          `/login?verified=1&wa_token=${encodeURIComponent(waToken)}`,
+        );
+        return;
+      }
+
+      try {
+        const linked = await whatsappService.linkAccount({ token: waToken });
+        setPendingEmail(null);
+        setPendingPassword(null);
+        setLinkedWhatsApp({
+          phoneNumber: linked.phoneNumber,
+          botNumber: clientEnv.NEXT_PUBLIC_WHATSAPP_BOT_NUMBER,
+        });
+        return;
+      } catch (err) {
+        const message =
+          err instanceof ApiClientError
+            ? err.message
+            : "Email terverifikasi, namun gagal menghubungkan WhatsApp.";
+        setPendingEmail(null);
+        setPendingPassword(null);
+        setErrorMessage(message);
+        return;
+      }
+    }
+
+    router.push(
+      waToken
+        ? `/login?verified=1&wa_token=${encodeURIComponent(waToken)}`
+        : "/login?verified=1",
+    );
   }
 
   async function handleResendOtp() {
@@ -73,9 +210,13 @@ export default function RegisterPage() {
 
   async function handleGoogleRegister() {
     setErrorMessage(null);
+    const callbackURL = waToken
+      ? `${window.location.origin}/register?wa_token=${encodeURIComponent(waToken)}`
+      : `${window.location.origin}/`;
+
     const { error } = await signIn.social({
       provider: "google",
-      callbackURL: `${window.location.origin}/`,
+      callbackURL,
     });
 
     if (error) {
@@ -91,6 +232,7 @@ export default function RegisterPage() {
         onResend={handleResendOtp}
         onChangeEmail={() => {
           setPendingEmail(null);
+          setPendingPassword(null);
           setErrorMessage(null);
           setInfoMessage(null);
         }}
@@ -105,9 +247,22 @@ export default function RegisterPage() {
       onSubmit={handleRegister}
       onGoogleRegister={handleGoogleRegister}
       errorMessage={errorMessage}
-      loginHref="/login"
+      whatsappTokenState={waToken ? whatsappTokenState : null}
+      linkedWhatsApp={linkedWhatsApp}
+      isLinkingWhatsApp={isLinkingWhatsApp}
+      loginHref={
+        waToken ? `/login?wa_token=${encodeURIComponent(waToken)}` : "/login"
+      }
       termsHref="#"
       privacyHref="#"
     />
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterContent />
+    </Suspense>
   );
 }

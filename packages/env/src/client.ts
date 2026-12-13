@@ -9,4 +9,6 @@ export const clientEnv = Object.freeze({
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000",
   NEXT_PUBLIC_MIDTRANS_CLIENT_KEY:
     process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY?.trim() || "",
+  NEXT_PUBLIC_WHATSAPP_BOT_NUMBER:
+    process.env.NEXT_PUBLIC_WHATSAPP_BOT_NUMBER?.trim() || "",
 });

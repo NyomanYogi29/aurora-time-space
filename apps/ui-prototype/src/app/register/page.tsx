@@ -20,7 +20,7 @@ export default function RegisterPage() {
     setErrorMsg(null);
     if (fromWa) {
       alert(
-        "Nomor WhatsApp berhasil diverifikasi. Mengalihkan kembali ke chat Rora AI...",
+        "Nomor WhatsApp berhasil diverifikasi. Mengalihkan kembali ke chat Aura AI...",
       );
     }
     router.push(role === "PARTNER" ? "/partner" : "/dashboard");
@@ -34,7 +34,7 @@ export default function RegisterPage() {
             Daftar Akun Baru
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Tautkan nomor WhatsApp untuk mengakses Rora AI dan menerima
+            Tautkan nomor WhatsApp untuk mengakses Aura AI dan menerima
             E-Ticket.
           </p>
         </div>
