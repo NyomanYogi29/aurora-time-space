@@ -17,7 +17,8 @@ export async function seedAiConfig(): Promise<void> {
       ].join(" "),
       welcomeMessage:
         "Halo! Saya Aura dari Aurora Time Space. Mau cari ruang rapat, coworking space, atau studio musik untuk tanggal berapa?",
-      modelName: "google/gemini-2.5-flash",
+      modelName: "deepseek/deepseek-v4.1-flash-1017",
+      reasoningEffort: "low",
       isActive: true,
     },
     create: {
@@ -33,7 +34,8 @@ export async function seedAiConfig(): Promise<void> {
       ].join(" "),
       welcomeMessage:
         "Halo! Saya Aura dari Aurora Time Space. Mau cari ruang rapat, coworking space, atau studio musik untuk tanggal berapa?",
-      modelName: "google/gemini-2.5-flash",
+      modelName: "deepseek/deepseek-v4.1-flash-1017",
+      reasoningEffort: "low",
       isActive: true,
     },
   });

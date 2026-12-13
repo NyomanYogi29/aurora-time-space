@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { Star } from 'lucide-react';
-import { Button } from '@aurora/ui/components/ui/button';
+import { useState, type FormEvent } from "react";
+import type { BookingDto } from "@aurora/types";
+import { Star } from "lucide-react";
+import { Button } from "@aurora/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,17 +11,23 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@aurora/ui/components/ui/dialog';
-import type { BookingItem } from '@/data/mockBookings';
+} from "@aurora/ui/components/ui/dialog";
+import { formatDateId } from "@/lib/constants";
 
 interface ReviewModalDialogProps {
-  booking: BookingItem | null;
+  booking: BookingDto | null;
+  isSubmitting?: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmitReview: (booking: BookingItem, rating: number, comment: string) => void;
+  onSubmitReview: (
+    booking: BookingDto,
+    rating: number,
+    comment: string,
+  ) => void | Promise<void>;
 }
 
 export function ReviewModalDialog({
   booking,
+  isSubmitting = false,
   onOpenChange,
   onSubmitReview,
 }: ReviewModalDialogProps) {
@@ -35,12 +42,12 @@ export function ReviewModalDialog({
     onOpenChange(open);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!booking || !commentInput.trim()) return;
-    onSubmitReview(booking, ratingInput, commentInput.trim());
+    if (!booking || !commentInput.trim() || isSubmitting) return;
+    await onSubmitReview(booking, ratingInput, commentInput.trim());
     setRatingInput(5);
-    setCommentInput('');
+    setCommentInput("");
   };
 
   return (
@@ -52,8 +59,10 @@ export function ReviewModalDialog({
               <span className="text-[11px] font-semibold text-(--text-muted)">
                 Ulasan Sesi #{booking.bookingCode}
               </span>
-              <DialogTitle className="text-lg">{booking.space.name}</DialogTitle>
-              <DialogDescription>{booking.date}</DialogDescription>
+              <DialogTitle className="text-lg">{booking.spaceName}</DialogTitle>
+              <DialogDescription>
+                {formatDateId(booking.bookingDate)}
+              </DialogDescription>
             </DialogHeader>
 
             <fieldset className="space-y-1.5">

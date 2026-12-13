@@ -113,6 +113,7 @@ export const aiGuardrails = {
   async loadSystemPromptAndModel(): Promise<{
     agentName: string;
     modelName: string;
+    reasoningEffort: "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
     systemPrompt: string;
   }> {
     const config = await aiRepository.getActiveAgentConfig();
@@ -121,6 +122,13 @@ export const aiGuardrails = {
     const basePrompt =
       config?.systemPrompt || DEFAULT_AGENT_CONFIG.systemPrompt;
     const modelName = config?.modelName || DEFAULT_AGENT_CONFIG.modelName;
+    const reasoningEffort = (config?.reasoningEffort || "low") as
+      | "none"
+      | "minimal"
+      | "low"
+      | "medium"
+      | "high"
+      | "xhigh";
 
     const todayIso = new Date().toISOString().slice(0, 10);
 
@@ -135,12 +143,14 @@ export const aiGuardrails = {
       "2. DILARANG KERAS mengarang nama ruangan, harga, fasilitas, atau ketersediaan slot jam.",
       "3. Sebelum memanggil tool `create_booking_with_payment`, WAJIB memastikan ruangan (slug), tanggal (YYYY-MM-DD), dan daftar slot jam sudah jelas dan dikonfirmasi oleh pengguna.",
       "4. Jika pengguna menanyakan topik di luar penyewaan ruang Aurora Time Space, tolak dengan sopan dan arahkan kembali ke layanan penyewaan ruang.",
-      "5. Jawab dalam Bahasa Indonesia yang ramah, ringkas, dan terstruktur.",
+      "5. Jawab dalam Bahasa Indonesia yang ramah, ringkas, dan terstruktur. Saat menampilkan detail ruangan/booking, tulis maksimal 1 informasi per baris dengan format 'Label: Nilai' (misal 'Harga: Rp95.000/jam', 'Kapasitas: 6 orang', 'Jam Operasional: 09.00-18.00') dan pisahkan antar bagian dengan baris kosong.",
+      "6. DILARANG menggunakan format Markdown (**bold**, *italic*, # heading, backtick, - bullet, atau tabel Markdown |...|). Tulis teks polos yang rapi dengan baris baru dan bullet • bila perlu.",
     ].join("\n");
 
     return {
       agentName,
       modelName,
+      reasoningEffort,
       systemPrompt,
     };
   },

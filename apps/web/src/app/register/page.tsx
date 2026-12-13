@@ -3,10 +3,6 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { clientEnv } from "@aurora/env/client";
-import type {
-  LinkWhatsAppAccountResponse,
-  WhatsAppTokenInfoDto,
-} from "@aurora/types";
 import { EmailVerificationForm } from "@/components/auth/EmailVerificationForm";
 import {
   RegisterForm,
@@ -14,8 +10,8 @@ import {
   type WhatsAppTokenBannerState,
 } from "@/components/auth/RegisterForm";
 import { authClient, signIn, signUp, useSession } from "@/lib/auth-client";
-import { api } from "@/lib/axios";
 import { ApiClientError } from "@/lib/errors";
+import { whatsappService } from "@/service/whatsapp.service";
 
 function RegisterContent() {
   const router = useRouter();
@@ -44,15 +40,13 @@ function RegisterContent() {
     }
 
     let cancelled = false;
-    api
-      .get<WhatsAppTokenInfoDto>(
-        `/api/whatsapp/token/${encodeURIComponent(waToken)}`,
-      )
-      .then((res) => {
+    whatsappService
+      .getTokenInfo(waToken)
+      .then((info) => {
         if (cancelled) return;
         setWhatsappTokenState({
           status: "valid",
-          maskedPhoneNumber: res.data.maskedPhoneNumber,
+          maskedPhoneNumber: info.maskedPhoneNumber,
         });
       })
       .catch((err) => {
@@ -90,15 +84,12 @@ function RegisterContent() {
     Promise.resolve()
       .then(() => {
         if (!cancelled) setIsLinkingWhatsApp(true);
-        return api.post<LinkWhatsAppAccountResponse>(
-          "/api/whatsapp/link-account",
-          { token: waToken },
-        );
+        return whatsappService.linkAccount({ token: waToken });
       })
-      .then((res) => {
+      .then((linked) => {
         if (cancelled) return;
         setLinkedWhatsApp({
-          phoneNumber: res.data.phoneNumber,
+          phoneNumber: linked.phoneNumber,
           botNumber: clientEnv.NEXT_PUBLIC_WHATSAPP_BOT_NUMBER,
         });
       })
@@ -172,14 +163,11 @@ function RegisterContent() {
       }
 
       try {
-        const linkRes = await api.post<LinkWhatsAppAccountResponse>(
-          "/api/whatsapp/link-account",
-          { token: waToken },
-        );
+        const linked = await whatsappService.linkAccount({ token: waToken });
         setPendingEmail(null);
         setPendingPassword(null);
         setLinkedWhatsApp({
-          phoneNumber: linkRes.data.phoneNumber,
+          phoneNumber: linked.phoneNumber,
           botNumber: clientEnv.NEXT_PUBLIC_WHATSAPP_BOT_NUMBER,
         });
         return;

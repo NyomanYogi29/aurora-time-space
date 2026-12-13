@@ -353,8 +353,9 @@ model AiAgentConfig {
   persona        String
   systemPrompt   String
   welcomeMessage String
-  modelName      String   @default("google/gemini-2.5-flash")
-  isActive       Boolean  @default(true)
+  modelName       String   @default("deepseek/deepseek-v4.1-flash-1017")
+  reasoningEffort String   @default("low")
+  isActive        Boolean  @default(true)
   updatedAt      DateTime @updatedAt
 
   @@map("ai_agent_config")

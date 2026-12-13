@@ -2,13 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Building2, LayoutDashboard, ReceiptText, Users } from 'lucide-react';
+import {
+  Bot,
+  Building2,
+  LayoutDashboard,
+  ReceiptText,
+  Users,
+} from "lucide-react";
 
 const ADMIN_NAV_ITEMS = [
-  { href: '/admin', label: 'Ringkasan & Moderasi', icon: LayoutDashboard },
-  { href: '/admin/spaces', label: 'Audit Katalog Ruang', icon: Building2 },
-  { href: '/admin/transactions', label: 'Transaksi & Ulasan', icon: ReceiptText },
-  { href: '/admin/users', label: 'Mitra & Pengguna', icon: Users },
+  { href: "/admin", label: "Ringkasan & Moderasi", icon: LayoutDashboard },
+  { href: "/admin/spaces", label: "Audit Katalog Ruang", icon: Building2 },
+  { href: "/admin/transactions", label: "Transaksi Midtrans", icon: ReceiptText },
+  { href: "/admin/users", label: "Mitra & Pengguna", icon: Users },
+  { href: "/admin/ai", label: "Aura AI & Guardrail", icon: Bot },
 ];
 
 export function AdminSubNavbar() {

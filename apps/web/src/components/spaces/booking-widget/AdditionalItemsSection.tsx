@@ -1,13 +1,13 @@
 'use client';
 
+import type { SpaceAdditionalItemDto } from '@aurora/types';
 import { Minus, Plus } from 'lucide-react';
-import type { AdditionalItem } from '@/data/mockData';
 
 interface AdditionalItemsSectionProps {
-  availableAddons: AdditionalItem[];
+  availableAddons: SpaceAdditionalItemDto[];
   selectedAddons: Record<string, number>;
   selectedCount: number;
-  onUpdateAddonQty: (item: AdditionalItem, delta: number) => void;
+  onUpdateAddonQty: (item: SpaceAdditionalItemDto, delta: number) => void;
 }
 
 export function AdditionalItemsSection({
@@ -47,12 +47,14 @@ export function AdditionalItemsSection({
             >
               <div className="space-y-0.5">
                 <div className="text-sm font-medium text-(--text-primary)">{item.name}</div>
-                {item.notes && (
-                  <div className="text-xs text-(--text-muted)">{item.notes}</div>
+                {item.description && (
+                  <div className="text-xs text-(--text-muted)">{item.description}</div>
                 )}
                 <div className="font-mono-tabular text-xs font-semibold text-(--text-secondary) pt-0.5">
                   Rp {item.price.toLocaleString('id-ID')}{' '}
-                  <span className="font-normal text-(--text-muted)">/ {item.unitLabel}</span>
+                  <span className="font-normal text-(--text-muted)">
+                    / {item.pricingUnit === 'PER_HOUR' ? 'jam' : 'sesi'}
+                  </span>
                 </div>
               </div>
 

@@ -2,131 +2,176 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import { EmptyState } from "@aurora/ui/components/data-state";
-import { Badge } from "@aurora/ui/components/ui/badge";
+import { useRouter } from "next/navigation";
+import type { BookingDto } from "@aurora/types";
+import { DataState, EmptyState } from "@aurora/ui/components/data-state";
+import { Skeleton } from "@aurora/ui/components/ui/skeleton";
 import { toast } from "@aurora/ui/components/ui/toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { BookingCard } from "@/components/user/BookingCard";
 import { CustomerSummaryCards } from "@/components/user/CustomerSummaryCards";
 import { ETicketDialog } from "@/components/user/ETicketDialog";
 import { ReviewModalDialog } from "@/components/user/ReviewModalDialog";
-import type { SpaceReview } from "@/data/mockData";
-import {
-  MOCK_BOOKINGS,
-  MOCK_CUSTOMER,
-  type BookingItem,
-} from "@/data/mockBookings";
+import { useAuth } from "@/hooks/useAuth";
+import { useMyBookings } from "@/hooks/useMyBookings";
+import { usePaymentWatcher } from "@/hooks/usePaymentWatcher";
+import { bookingsService } from "@/service/bookings.service";
 
 type TabFilter = "ALL" | "CONFIRMED" | "PENDING_PAYMENT" | "HISTORY";
 
 export default function CustomerDashboardPage() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+
   const [activeTab, setActiveTab] = useState<TabFilter>("ALL");
-  const [selectedTicket, setSelectedTicket] = useState<BookingItem | null>(
+  const [selectedTicket, setSelectedTicket] = useState<BookingDto | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<BookingDto | null>(null);
+  const [reviewedIds, setReviewedIds] = useState<Record<string, boolean>>({});
+  const [watchingBookingCode, setWatchingBookingCode] = useState<string | null>(
     null,
   );
-  const [reviewTarget, setReviewTarget] = useState<BookingItem | null>(null);
-  const [submittedReviews, setSubmittedReviews] = useState<
-    Record<string, SpaceReview>
-  >(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const saved = localStorage.getItem("aurora_custom_reviews");
-      if (saved) {
-        const parsed = JSON.parse(saved) as SpaceReview[];
-        const mapped: Record<string, SpaceReview> = {};
-        for (const rev of parsed) {
-          mapped[rev.bookingCode] = rev;
-        }
-        return mapped;
-      }
-    } catch {
-      // Abaikan jika storage tidak tersedia
-    }
-    return {};
-  });
-  const [holdSeconds, setHoldSeconds] = useState<number>(745);
+  const [nowMs, setNowMs] = useState<number>(0);
 
   useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.replace("/login?redirect=/dashboard");
+    }
+  }, [authLoading, isAuthenticated, router]);
+
+  useEffect(() => {
+    const initial = setTimeout(() => {
+      setNowMs(Date.now());
+    }, 0);
     const timer = setInterval(() => {
-      setHoldSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+      setNowMs(Date.now());
     }, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(timer);
+    };
   }, []);
 
-  const handleSubmitReview = (
-    booking: BookingItem,
+  const {
+    data: bookings,
+    loading,
+    error,
+    refetch,
+    cancelBooking,
+    isCancelling,
+  } = useMyBookings({ per_page: 50 }, isAuthenticated);
+
+  usePaymentWatcher(watchingBookingCode, {
+    enabled: Boolean(watchingBookingCode),
+    onConfirmed: () => {
+      setWatchingBookingCode(null);
+      void refetch();
+    },
+  });
+
+  const reviewMutation = useMutation({
+    mutationFn: (payload: {
+      bookingId: string;
+      rating: number;
+      comment: string;
+    }) => bookingsService.createReview(payload),
+    onSuccess: (_res, variables) => {
+      setReviewedIds((prev) => ({ ...prev, [variables.bookingId]: true }));
+      setReviewTarget(null);
+      toast.success("Ulasan Anda berhasil disimpan. Terima kasih!");
+      void queryClient.invalidateQueries({ queryKey: ["bookings"] });
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal menyimpan ulasan.",
+      );
+    },
+  });
+
+  const handleSubmitReview = async (
+    booking: BookingDto,
     rating: number,
     comment: string,
   ) => {
-    const newReview: SpaceReview = {
-      id: `rev-${Date.now()}`,
-      spaceSlug: booking.space.slug,
-      bookingCode: booking.bookingCode,
-      authorName: MOCK_CUSTOMER.name,
+    await reviewMutation.mutateAsync({
+      bookingId: booking.id,
       rating,
       comment,
-      createdAt: "Baru saja",
-      verifiedBooking: true,
-    };
+    });
+  };
 
-    const nextMap = {
-      ...submittedReviews,
-      [booking.bookingCode]: newReview,
-    };
-    setSubmittedReviews(nextMap);
+  const handlePayNow = (booking: BookingDto) => {
+    setWatchingBookingCode(booking.bookingCode);
 
-    try {
-      localStorage.setItem(
-        "aurora_custom_reviews",
-        JSON.stringify(Object.values(nextMap)),
+    if (
+      booking.snapToken &&
+      typeof window !== "undefined" &&
+      (window as unknown as { snap?: { pay: (token: string) => void } }).snap
+    ) {
+      (window as unknown as { snap: { pay: (token: string) => void } }).snap.pay(
+        booking.snapToken,
       );
-    } catch {
-      // Abaikan jika storage penuh
+      return;
     }
 
-    setReviewTarget(null);
-    toast.success(`Ulasan untuk ${booking.space.name} berhasil disimpan.`);
+    if (booking.paymentUrl) {
+      window.open(booking.paymentUrl, "_blank", "noopener,noreferrer");
+      toast.info(
+        `Silakan selesaikan pembayaran #${booking.bookingCode} di tab Midtrans.`,
+      );
+      return;
+    }
+
+    toast.error("Tautan pembayaran Midtrans tidak tersedia untuk booking ini.");
   };
 
-  const handlePayNow = (booking: BookingItem) => {
-    toast.info(
-      `[DATA SIMULASI] Pembayaran untuk #${booking.bookingCode} (${booking.space.name}) belum terhubung ke payment gateway.`,
-    );
+  const handleCancelBooking = async (booking: BookingDto) => {
+    await cancelBooking(booking.id);
   };
 
-  const activeCount = MOCK_BOOKINGS.filter(
-    (b) => b.status === "CONFIRMED",
+  const activeCount = bookings.filter((b) => b.status === "CONFIRMED").length;
+  const pendingCount = bookings.filter(
+    (b) => b.status === "PENDING_PAYMENT" || b.status === "LOCKED",
   ).length;
-  const pendingCount = MOCK_BOOKINGS.filter(
-    (b) => b.status === "PENDING_PAYMENT",
-  ).length;
-  const completedCount = MOCK_BOOKINGS.filter(
-    (b) => b.status === "COMPLETED" || b.status === "CANCELLED",
+  const completedCount = bookings.filter(
+    (b) =>
+      b.status === "COMPLETED" ||
+      b.status === "CANCELLED" ||
+      b.status === "EXPIRED",
   ).length;
 
-  const filteredBookings = MOCK_BOOKINGS.filter((booking) => {
+  const filteredBookings = bookings.filter((booking) => {
     if (activeTab === "ALL") return true;
     if (activeTab === "CONFIRMED") return booking.status === "CONFIRMED";
-    if (activeTab === "PENDING_PAYMENT")
-      return booking.status === "PENDING_PAYMENT";
-    return booking.status === "COMPLETED" || booking.status === "CANCELLED";
+    if (activeTab === "PENDING_PAYMENT") {
+      return booking.status === "PENDING_PAYMENT" || booking.status === "LOCKED";
+    }
+    return (
+      booking.status === "COMPLETED" ||
+      booking.status === "CANCELLED" ||
+      booking.status === "EXPIRED"
+    );
   });
+
+  if (authLoading || !isAuthenticated) {
+    return (
+      <main className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+        <Skeleton className="h-12 w-72 rounded" />
+        <Skeleton className="h-32 w-full rounded-lg" />
+      </main>
+    );
+  }
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-      {/* Header Profil & Aksi Cepat */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-(--text-muted)">
-              Dashboard Penyewa • {MOCK_CUSTOMER.email}
-            </span>
-            <Badge variant="outline" className="font-medium">
-              [DATA SIMULASI] Belum terhubung ke API
-            </Badge>
-          </div>
+          <span className="text-xs font-medium text-(--text-muted)">
+            Dashboard Penyewa • {user?.email}
+          </span>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary) mt-1">
-            Halo, {MOCK_CUSTOMER.name}
+            Halo, {user?.name ?? "Pengguna"}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-0.5">
             Kelola E-Ticket aktif, selesaikan pembayaran slot terkunci, atau
@@ -136,26 +181,24 @@ export default function CustomerDashboardPage() {
 
         <Link
           href="/spaces"
-          className="min-h-11 inline-flex items-center gap-1.5 self-start md:self-auto px-4 py-2.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
+          className="min-h-11 inline-flex items-center gap-1.5 self-start md:self-auto px-4 py-2.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
         >
           <Plus className="size-4" aria-hidden="true" />
           Pesan Ruangan Baru
         </Link>
       </div>
 
-      {/* Ringkasan Status */}
       <CustomerSummaryCards
         pendingCount={pendingCount}
         activeCount={activeCount}
         completedCount={completedCount}
       />
 
-      {/* Filter Tab & Daftar Pesanan */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-center gap-2 border-b border-(--border-subtle) pb-3">
           {(
             [
-              { id: "ALL", label: `Semua (${MOCK_BOOKINGS.length})` },
+              { id: "ALL", label: `Semua (${bookings.length})` },
               { id: "CONFIRMED", label: `Tiket Aktif (${activeCount})` },
               {
                 id: "PENDING_PAYMENT",
@@ -182,39 +225,58 @@ export default function CustomerDashboardPage() {
           })}
         </div>
 
-        {filteredBookings.length === 0 ? (
-          <EmptyState
-            title="Belum ada pesanan pada kategori ini"
-            description="Jelajahi katalog ruang rapat, coworking space, dan studio musik yang tersedia."
-            action={
-              <Link
-                href="/spaces"
-                className="min-h-11 inline-flex items-center px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--text-primary) text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
-              >
-                Cari Ruangan Sekarang
-              </Link>
-            }
-          />
-        ) : (
-          <div className="space-y-4">
-            {filteredBookings.map((booking) => (
-              <BookingCard
-                key={booking.id}
-                booking={booking}
-                existingReview={submittedReviews[booking.bookingCode]}
-                holdSeconds={holdSeconds}
-                onViewTicket={setSelectedTicket}
-                onPayNow={handlePayNow}
-                onOpenReview={setReviewTarget}
-              />
-            ))}
-          </div>
-        )}
+        <DataState
+          isLoading={loading}
+          isError={Boolean(error)}
+          error={error}
+          data={filteredBookings}
+          isEmpty={(items) => items.length === 0}
+          onRetry={() => void refetch()}
+          loadingFallback={
+            <div className="space-y-4">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-32 w-full rounded-lg" />
+              ))}
+            </div>
+          }
+          emptyFallback={
+            <EmptyState
+              title="Belum ada pesanan pada kategori ini"
+              description="Jelajahi katalog ruang rapat, coworking space, dan studio musik yang tersedia."
+              action={
+                <Link
+                  href="/spaces"
+                  className="min-h-11 inline-flex items-center px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
+                >
+                  Cari Ruangan Sekarang
+                </Link>
+              }
+            />
+          }
+        >
+          {(items) => (
+            <div className="space-y-4">
+              {items.map((booking) => (
+                <BookingCard
+                  key={booking.id}
+                  booking={booking}
+                  nowMs={nowMs}
+                  hasReviewed={Boolean(reviewedIds[booking.id])}
+                  isCancelling={isCancelling}
+                  onViewTicket={setSelectedTicket}
+                  onPayNow={handlePayNow}
+                  onCancel={handleCancelBooking}
+                  onOpenReview={setReviewTarget}
+                />
+              ))}
+            </div>
+          )}
+        </DataState>
       </section>
 
       <ETicketDialog
         ticket={selectedTicket}
-        customerName={MOCK_CUSTOMER.name}
+        customerName={user?.name ?? "Penyewa"}
         onOpenChange={(open) => {
           if (!open) setSelectedTicket(null);
         }}
@@ -222,6 +284,7 @@ export default function CustomerDashboardPage() {
 
       <ReviewModalDialog
         booking={reviewTarget}
+        isSubmitting={reviewMutation.isPending}
         onOpenChange={(open) => {
           if (!open) setReviewTarget(null);
         }}

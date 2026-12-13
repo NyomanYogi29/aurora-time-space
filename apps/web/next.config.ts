@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
     ),
   },
   cacheComponents: true,
+  experimental: {
+    instantInsights: {
+      validationLevel: "manual-warning",
+    },
+  },
   images: {
     remotePatterns: [
       {

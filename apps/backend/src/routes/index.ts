@@ -7,6 +7,7 @@ import { aiRoute } from "./ai.route";
 import { bookingRoute } from "./booking.route";
 import { healthRoute } from "./health.route";
 import { paymentRoute } from "./payment.route";
+import { profileRoute } from "./profile.route";
 import { reviewRoute } from "./review.route";
 import { spaceRoute } from "./space.route";
 import { vendorRoute } from "./vendor.route";
@@ -31,6 +32,7 @@ const featureRoutes: RouteEntry[] = [
   { path: "/api/bookings", router: bookingRoute, middlewares: [requireAuth] },
   { path: "/api/reviews", router: reviewRoute, middlewares: [requireAuth] },
   { path: "/api/payments", router: paymentRoute, middlewares: [requireAuth] },
+  { path: "/api/profile", router: profileRoute, middlewares: [requireAuth] },
   { path: "/api/ai", router: aiRoute, middlewares: [requireAuth] },
 
   // 3. Role-protected Route

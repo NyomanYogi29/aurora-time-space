@@ -29,6 +29,47 @@ function extractRichCards(metadata: unknown): AiRichCard[] | undefined {
   return record.richCards as AiRichCard[];
 }
 
+function sanitizePlainText(raw: string): string {
+  const lines = raw.split("\n");
+  const cleanedLines: string[] = [];
+
+  for (const line of lines) {
+    // Drop Markdown table separator rows like |---|---| or | :--- | ---: |
+    if (/^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(line)) {
+      continue;
+    }
+
+    let next = line;
+
+    // Convert Markdown table rows `| a | b |` -> `a • b`
+    if (/^\s*\|.*\|\s*$/.test(next)) {
+      const cells = next
+        .trim()
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((c) => c.trim())
+        .filter(Boolean);
+      next = cells.join(" • ");
+    }
+
+    // Strip heading markers `### Title` -> `Title`
+    next = next.replace(/^#{1,6}\s+/, "");
+    // Convert `- item` or `* item` at start of line to `• item`
+    next = next.replace(/^(\s*)[-*]\s+/, "$1• ");
+    // Strip bold/italic & inline code markers
+    next = next
+      .replace(/\*\*(.+?)\*\*/g, "$1")
+      .replace(/__(.+?)__/g, "$1")
+      .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1")
+      .replace(/`([^`]+)`/g, "$1");
+
+    cleanedLines.push(next);
+  }
+
+  return cleanedLines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 function mapMessageDto(msg: {
   id: string;
   conversationId: string;
@@ -48,14 +89,21 @@ function mapMessageDto(msg: {
   };
 }
 
+export interface ProcessAiMessageInput {
+  userId: string;
+  conversationId?: string;
+  channel?: ChatChannel;
+  externalChatId?: string;
+  message: string;
+}
+
+export type AiStreamEvent =
+  | { type: "delta"; text: string }
+  | { type: "done"; data: AiChatResponse }
+  | { type: "error"; message: string };
+
 export const aiService = {
-  async processMessage(params: {
-    userId: string;
-    conversationId?: string;
-    channel?: ChatChannel;
-    externalChatId?: string;
-    message: string;
-  }): Promise<AiChatResponse> {
+  async processMessage(params: ProcessAiMessageInput): Promise<AiChatResponse> {
     const channel = params.channel ?? ChatChannel.WEB;
     const trimmedMessage = params.message.trim();
 
@@ -143,7 +191,7 @@ export const aiService = {
     }));
 
     // Layer 2 Guardrail: System Prompt Enforcement + DB config
-    const { modelName, systemPrompt } =
+    const { modelName, reasoningEffort, systemPrompt } =
       await aiGuardrails.loadSystemPromptAndModel();
 
     // Database-grounded tools
@@ -155,6 +203,7 @@ export const aiService = {
 
     const agentResult = await openRouterClient.runAgentText({
       model: modelName,
+      reasoningEffort,
       system: systemPrompt,
       messages: modelMessages,
       tools,
@@ -162,8 +211,9 @@ export const aiService = {
     });
 
     const { richCards, pendingPaymentBookingCode } = getArtifacts();
+    const cleanedReply = sanitizePlainText(agentResult.text);
     const replyContent =
-      agentResult.text.trim() ||
+      cleanedReply ||
       "Maaf, saya belum bisa memproses permintaan Anda saat ini. Silakan coba lagi.";
 
     const savedAssistant = await aiRepository.createMessage({
@@ -188,6 +238,158 @@ export const aiService = {
       richCards,
       pendingPaymentBookingCode,
     };
+  },
+
+  async streamMessage(
+    params: ProcessAiMessageInput,
+    onEvent: (event: AiStreamEvent) => Promise<void> | void,
+  ): Promise<AiChatResponse> {
+    const channel = params.channel ?? ChatChannel.WEB;
+    const trimmedMessage = params.message.trim();
+
+    if (!trimmedMessage) {
+      throw new ApiError(400, "Pesan tidak boleh kosong", "EMPTY_MESSAGE");
+    }
+
+    let conversation = params.conversationId
+      ? await aiRepository.findConversationById(params.conversationId)
+      : null;
+
+    if (params.conversationId && !conversation) {
+      throw new ApiError(
+        404,
+        "Percakapan tidak ditemukan",
+        "CONVERSATION_NOT_FOUND",
+      );
+    }
+
+    if (conversation) {
+      if (conversation.userId !== params.userId) {
+        throw new ApiError(403, "Forbidden", "FORBIDDEN");
+      }
+    } else if (channel === ChatChannel.WHATSAPP && params.externalChatId) {
+      conversation = await aiRepository.findLatestWhatsAppConversation(
+        params.userId,
+        params.externalChatId,
+      );
+    }
+
+    if (!conversation) {
+      conversation = await aiRepository.createConversation({
+        userId: params.userId,
+        channel,
+        externalChatId: params.externalChatId ?? null,
+        title: trimmedMessage.slice(0, 60),
+      });
+    }
+
+    await aiRepository.createMessage({
+      conversationId: conversation.id,
+      role: ChatMessageRole.USER,
+      content: trimmedMessage,
+    });
+
+    const preFilter = await aiGuardrails.checkPreFilter({
+      userId: params.userId,
+      channel,
+      message: trimmedMessage,
+    });
+
+    if (preFilter.blocked) {
+      const richCards: AiRichCard[] = [
+        {
+          type: "GUARDRAIL_BLOCK",
+          category: preFilter.category,
+          reason: preFilter.reason,
+        },
+      ];
+
+      const savedAssistant = await aiRepository.createMessage({
+        conversationId: conversation.id,
+        role: ChatMessageRole.ASSISTANT,
+        content: preFilter.replyText,
+        metadata: { richCards } as unknown as Prisma.InputJsonValue,
+      });
+
+      await aiRepository.touchConversation(conversation.id);
+
+      const response: AiChatResponse = {
+        conversationId: conversation.id,
+        message: mapMessageDto(savedAssistant),
+        richCards,
+        pendingPaymentBookingCode: null,
+      };
+
+      await onEvent({ type: "delta", text: preFilter.replyText });
+      await onEvent({ type: "done", data: response });
+      return response;
+    }
+
+    const recentMessages = await aiRepository.findRecentMessages(
+      conversation.id,
+      14,
+    );
+
+    const modelMessages: ModelMessage[] = recentMessages.map((m) => ({
+      role: m.role === ChatMessageRole.USER ? "user" : "assistant",
+      content: m.content,
+    }));
+
+    const { modelName, reasoningEffort, systemPrompt } =
+      await aiGuardrails.loadSystemPromptAndModel();
+
+    const { tools, getArtifacts } = createAiTools({
+      userId: params.userId,
+      channel,
+      userMessage: trimmedMessage,
+    });
+
+    const streamResult = openRouterClient.streamAgentText({
+      model: modelName,
+      reasoningEffort,
+      system: systemPrompt,
+      messages: modelMessages,
+      tools,
+      maxSteps: 4,
+    });
+
+    let rawText = "";
+    for await (const chunk of streamResult.textStream) {
+      rawText += chunk;
+      await onEvent({ type: "delta", text: chunk });
+    }
+
+    const { richCards, pendingPaymentBookingCode } = getArtifacts();
+    const cleanedReply = sanitizePlainText(rawText);
+    const replyContent =
+      cleanedReply ||
+      "Maaf, saya belum bisa memproses permintaan Anda saat ini. Silakan coba lagi.";
+
+    const savedAssistant = await aiRepository.createMessage({
+      conversationId: conversation.id,
+      role: ChatMessageRole.ASSISTANT,
+      content: replyContent,
+      ...(richCards.length > 0 || pendingPaymentBookingCode
+        ? {
+            metadata: {
+              richCards,
+              pendingPaymentBookingCode,
+            } as unknown as Prisma.InputJsonValue,
+          }
+        : {}),
+    });
+
+    await aiRepository.touchConversation(conversation.id);
+
+    const response: AiChatResponse = {
+      conversationId: conversation.id,
+      message: mapMessageDto(savedAssistant),
+      richCards,
+      pendingPaymentBookingCode,
+    };
+
+    await onEvent({ type: "done", data: response });
+    return response;
   },
 
   async listConversations(userId: string): Promise<AiConversationDto[]> {

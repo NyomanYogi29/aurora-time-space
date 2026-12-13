@@ -1,91 +1,145 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import type {
+  SpaceAdditionalItemDto,
+  SpaceDetailDto,
+  SpaceSlotDto,
+} from "@aurora/types";
+import { toast } from "@aurora/ui/components/ui/toast";
 import { AdditionalItemsSection } from "@/components/spaces/booking-widget/AdditionalItemsSection";
 import { BookingSummarySidebar } from "@/components/spaces/booking-widget/BookingSummarySidebar";
-import { SlotCalendarSection } from "@/components/spaces/booking-widget/SlotCalendarSection";
+import {
+  SlotCalendarSection,
+  formatSlotLabel,
+} from "@/components/spaces/booking-widget/SlotCalendarSection";
 import { SpaceFacilitiesSection } from "@/components/spaces/booking-widget/SpaceFacilitiesSection";
 import { VerifiedReviewsSection } from "@/components/spaces/booking-widget/VerifiedReviewsSection";
-import { useSession } from "@/lib/auth-client";
-import {
-  ADDITIONAL_ITEMS_BY_CATEGORY,
-  MOCK_REVIEWS,
-  type AdditionalItem,
-  type SpaceItem,
-  type SpaceReview,
-} from "@/data/mockData";
+import { useAuth } from "@/hooks/useAuth";
+import { usePaymentWatcher } from "@/hooks/usePaymentWatcher";
+import { useSpaceAvailability } from "@/hooks/useSpaceAvailability";
+import { bookingsService } from "@/service/bookings.service";
+import { useBookingStore } from "@/stores/useBookingStore";
 
-export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
+declare global {
+  interface Window {
+    snap?: {
+      pay: (
+        snapToken: string,
+        callbacks?: {
+          onSuccess?: () => void;
+          onPending?: () => void;
+          onError?: () => void;
+          onClose?: () => void;
+        },
+      ) => void;
+    };
+  }
+}
+
+function getTodayDateString(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export default function SlotBookingWidget({
+  space,
+}: {
+  space: SpaceDetailDto;
+}) {
   const router = useRouter();
-  const { data: session } = useSession();
-  const [date, setDate] = useState("2026-12-05");
-  const [selectedSlots, setSelectedSlots] = useState<string[]>([
-    "10:00 - 11:00",
-  ]);
-  const [selectedAddons, setSelectedAddons] = useState<Record<string, number>>(
-    {},
-  );
+  const { user, isAuthenticated } = useAuth();
+  const {
+    draft,
+    activeBooking,
+    setDraft,
+    toggleSlot,
+    setAddOnQty,
+    clearDraft,
+    setActiveBooking,
+    clearActiveBooking,
+  } = useBookingStore();
+
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
-  const [customReviews] = useState<SpaceReview[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const saved = localStorage.getItem("aurora_custom_reviews");
-      if (saved) {
-        const parsed = JSON.parse(saved) as SpaceReview[];
-        return parsed.filter((r) => r.spaceSlug === space.slug);
-      }
-    } catch {
-      // Abaikan jika storage tidak tersedia
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isDraftForThisSpace = draft?.spaceSlug === space.slug;
+  const date =
+    (isDraftForThisSpace && draft.date) || getTodayDateString();
+  const selectedSlots = isDraftForThisSpace ? draft.selectedSlots : [];
+  const selectedAddons = isDraftForThisSpace ? draft.selectedAddOns : {};
+
+  useEffect(() => {
+    if (!isDraftForThisSpace) {
+      setDraft({
+        spaceSlug: space.slug,
+        spaceName: space.name,
+        date: getTodayDateString(),
+        selectedSlots: [],
+        selectedAddOns: {},
+        notes: "",
+      });
     }
-    return [];
+  }, [isDraftForThisSpace, setDraft, space.slug, space.name]);
+
+  const {
+    slots,
+    loading: slotsLoading,
+    error: slotsError,
+    refetch: refetchAvailability,
+  } = useSpaceAvailability(space.slug, date);
+
+  usePaymentWatcher(activeBooking?.bookingCode, {
+    enabled: Boolean(
+      activeBooking &&
+        (activeBooking.status === "LOCKED" ||
+          activeBooking.status === "PENDING_PAYMENT"),
+    ),
+    onConfirmed: () => {
+      clearActiveBooking();
+      void refetchAvailability();
+      router.push("/dashboard");
+    },
   });
 
-  const spaceReviews = [
-    ...customReviews,
-    ...MOCK_REVIEWS.filter((r) => r.spaceSlug === space.slug),
-  ];
-
-  const averageRating =
-    spaceReviews.length > 0
-      ? (
-          spaceReviews.reduce((sum, r) => sum + r.rating, 0) /
-          spaceReviews.length
-        ).toFixed(1)
-      : "5.0";
-
-  const availableAddons: AdditionalItem[] =
-    ADDITIONAL_ITEMS_BY_CATEGORY[space.category] ?? [];
-
-  const toggleSlot = (slot: string) => {
+  const handleDateChange = (nextDate: string) => {
     setInfoMessage(null);
-    setSelectedSlots((prev) =>
-      prev.includes(slot) ? prev.filter((s) => s !== slot) : [...prev, slot],
-    );
+    setDraft({
+      spaceSlug: space.slug,
+      spaceName: space.name,
+      date: nextDate,
+      selectedSlots: [],
+    });
   };
 
-  const updateAddonQty = (item: AdditionalItem, delta: number) => {
-    setSelectedAddons((prev) => {
-      const current = prev[item.id] ?? 0;
-      const next = Math.min(item.maxQty, Math.max(0, current + delta));
-      if (next === 0) {
-        const nextMap = { ...prev };
-        delete nextMap[item.id];
-        return nextMap;
-      }
-      return { ...prev, [item.id]: next };
-    });
+  const handleToggleSlot = (slot: SpaceSlotDto) => {
+    setInfoMessage(null);
+    if (!isDraftForThisSpace) {
+      setDraft({
+        spaceSlug: space.slug,
+        spaceName: space.name,
+        date,
+      });
+    }
+    toggleSlot({ startTime: slot.startTime, endTime: slot.endTime });
+  };
+
+  const handleUpdateAddonQty = (item: SpaceAdditionalItemDto, delta: number) => {
+    const current = selectedAddons[item.id] ?? 0;
+    const next = Math.min(item.maxQty, Math.max(0, current + delta));
+    setAddOnQty(item.id, next);
   };
 
   const durationHours = selectedSlots.length;
   const roomSubtotal = durationHours * space.pricePerHour;
 
+  const availableAddons = space.additionalItems.filter((i) => i.isActive);
   const selectedAddonDetails = availableAddons
     .filter((item) => (selectedAddons[item.id] ?? 0) > 0)
     .map((item) => {
       const qty = selectedAddons[item.id] ?? 0;
       const multiplier =
-        item.billingType === "PER_HOUR" ? Math.max(1, durationHours) : 1;
+        item.pricingUnit === "PER_HOUR" ? Math.max(1, durationHours) : 1;
       const subtotal = item.price * qty * multiplier;
       return { ...item, qty, subtotal };
     });
@@ -100,38 +154,94 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
   );
   const totalPrice = roomSubtotal + addonsSubtotal;
 
-  const handleBookAttempt = () => {
+  const averageRating =
+    space.avgRating > 0
+      ? space.avgRating.toFixed(1)
+      : space.reviews.length > 0
+        ? (
+            space.reviews.reduce((sum, r) => sum + r.rating, 0) /
+            space.reviews.length
+          ).toFixed(1)
+        : "5.0";
+
+  const handleBookAttempt = async () => {
     if (selectedSlots.length === 0) return;
 
-    const draftBooking = {
+    setDraft({
       spaceSlug: space.slug,
       spaceName: space.name,
       date,
-      slots: selectedSlots,
-      additionalItems: selectedAddonDetails.map((item) => ({
-        id: item.id,
-        name: item.name,
-        qty: item.qty,
-        billingType: item.billingType,
-        subtotal: item.subtotal,
-      })),
-      roomSubtotal,
-      addonsSubtotal,
-      totalPrice,
-    };
-    sessionStorage.setItem(
-      "aurora_pending_booking_draft",
-      JSON.stringify(draftBooking),
-    );
+      selectedSlots,
+      selectedAddOns: selectedAddons,
+    });
 
-    if (session?.user) {
-      setInfoMessage(
-        `[DATA SIMULASI] Draft kunci slot (${selectedSlots.length} jam) tersimpan untuk ${session.user.name}. Integrasi API penguncian jadwal 15 menit & pembayaran sedang disiapkan.`,
-      );
+    if (!isAuthenticated) {
+      router.push(`/login?redirect=/spaces/${space.slug}`);
       return;
     }
 
-    router.push(`/login?redirect=/spaces/${space.slug}`);
+    setIsSubmitting(true);
+    setInfoMessage(null);
+    try {
+      const booking = await bookingsService.createBooking({
+        spaceId: space.id,
+        bookingDate: date,
+        slots: selectedSlots,
+        additionalItems: selectedAddonDetails.map((item) => ({
+          additionalItemId: item.id,
+          quantity: item.qty,
+        })),
+      });
+
+      setActiveBooking({
+        bookingId: booking.id,
+        bookingCode: booking.bookingCode,
+        lockedUntil: booking.lockedUntil,
+        paymentUrl: booking.paymentUrl,
+        snapToken: booking.snapToken,
+        status: booking.status,
+      });
+      clearDraft();
+      void refetchAvailability();
+
+      if (booking.snapToken && typeof window !== "undefined" && window.snap) {
+        window.snap.pay(booking.snapToken, {
+          onSuccess: () => {
+            toast.success("Pembayaran berhasil! Memverifikasi E-Ticket...");
+          },
+          onPending: () => {
+            toast.info("Menunggu penyelesaian pembayaran Midtrans.");
+          },
+          onError: () => {
+            toast.error("Pembayaran gagal atau dibatalkan.");
+          },
+          onClose: () => {
+            toast.info(
+              `Booking ${booking.bookingCode} dikunci 15 menit. Anda dapat melanjutkan pembayaran di Dashboard.`,
+            );
+          },
+        });
+      } else if (booking.paymentUrl) {
+        window.open(booking.paymentUrl, "_blank", "noopener,noreferrer");
+        toast.info(
+          `Booking ${booking.bookingCode} dikunci 15 menit. Selesaikan pembayaran di tab Midtrans.`,
+        );
+      } else {
+        toast.success(
+          `Booking ${booking.bookingCode} dibuat. Lanjutkan pembayaran di Dashboard.`,
+        );
+        router.push("/dashboard");
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Gagal membuat booking. Silakan coba lagi.";
+      setInfoMessage(msg);
+      toast.error(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -141,11 +251,12 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
 
         <SlotCalendarSection
           date={date}
-          onDateChange={setDate}
-          bookedSlots={space.bookedSlots}
-          lockedSlots={space.lockedSlots}
-          selectedSlots={selectedSlots}
-          onToggleSlot={toggleSlot}
+          onDateChange={handleDateChange}
+          slots={slots}
+          loading={slotsLoading}
+          error={slotsError}
+          selectedSlots={selectedSlots.map(formatSlotLabel)}
+          onToggleSlot={handleToggleSlot}
           infoMessage={infoMessage}
           onInfoMessage={setInfoMessage}
         />
@@ -154,11 +265,11 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
           availableAddons={availableAddons}
           selectedAddons={selectedAddons}
           selectedCount={selectedAddonCount}
-          onUpdateAddonQty={updateAddonQty}
+          onUpdateAddonQty={handleUpdateAddonQty}
         />
 
         <VerifiedReviewsSection
-          reviews={spaceReviews}
+          reviews={space.reviews}
           averageRating={averageRating}
         />
       </div>
@@ -167,12 +278,13 @@ export default function SlotBookingWidget({ space }: { space: SpaceItem }) {
         spaceName={space.name}
         date={date}
         durationHours={durationHours}
-        selectedSlots={selectedSlots}
+        selectedSlots={selectedSlots.map(formatSlotLabel)}
         selectedAddonDetails={selectedAddonDetails}
         roomSubtotal={roomSubtotal}
         addonsSubtotal={addonsSubtotal}
         totalPrice={totalPrice}
-        userName={session?.user?.name}
+        userName={user?.name}
+        isSubmitting={isSubmitting}
         onBookAttempt={handleBookAttempt}
       />
     </div>

@@ -6,6 +6,7 @@ import type {
   AiConfigDto,
   AiConversationDto,
   AiGuardrailLogDto,
+  AiReasoningEffort,
   ModerateSpaceRequest,
   Pagination,
   UpdateAiConfigRequest,
@@ -134,6 +135,7 @@ export const adminService = {
 
     return {
       ...config,
+      reasoningEffort: (config.reasoningEffort as AiReasoningEffort) ?? "low",
       updatedAt: config.updatedAt.toISOString(),
     };
   },
@@ -142,6 +144,7 @@ export const adminService = {
     const updated = await adminRepository.upsertAiConfig(input);
     return {
       ...updated,
+      reasoningEffort: (updated.reasoningEffort as AiReasoningEffort) ?? "low",
       updatedAt: updated.updatedAt.toISOString(),
     };
   },

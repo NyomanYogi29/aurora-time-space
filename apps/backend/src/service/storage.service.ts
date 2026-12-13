@@ -113,4 +113,38 @@ export const storageService = {
       maxFileSizeBytes,
     };
   },
+
+  async presignProfileAvatarUpload(
+    userId: string,
+    input: Omit<PresignSpaceImageRequest, "spaceId">,
+  ): Promise<PresignSpaceImageResponse> {
+    const maxFileSizeBytes = env.MAX_SPACE_IMAGE_SIZE_MB * 1024 * 1024;
+
+    if (input.fileSize > maxFileSizeBytes) {
+      throw new ApiError(
+        400,
+        `Ukuran file maksimal ${env.MAX_SPACE_IMAGE_SIZE_MB} MB`,
+        "FILE_TOO_LARGE",
+      );
+    }
+
+    const ext = MIME_TO_EXT[input.contentType];
+    const key = `avatars/${userId}/${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
+
+    const files = getStorageClient();
+    const signed = await files.signedUploadUrl(key, {
+      contentType: input.contentType,
+      expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
+    });
+
+    return {
+      uploadUrl: signed.url,
+      publicUrl: buildPublicObjectUrl(key),
+      key,
+      method: signed.method,
+      headers: signed.method === "PUT" ? (signed.headers ?? {}) : {},
+      expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
+      maxFileSizeBytes,
+    };
+  },
 };

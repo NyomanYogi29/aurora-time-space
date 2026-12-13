@@ -60,6 +60,14 @@ export interface AiConversationDto {
   messages?: AiMessageDto[];
 }
 
+export type AiReasoningEffort =
+  | "none"
+  | "minimal"
+  | "low"
+  | "medium"
+  | "high"
+  | "xhigh";
+
 export interface AiConfigDto {
   id: string;
   name: string;
@@ -68,6 +76,7 @@ export interface AiConfigDto {
   systemPrompt: string;
   welcomeMessage: string;
   modelName: string;
+  reasoningEffort: AiReasoningEffort;
   isActive: boolean;
   updatedAt: string;
 }

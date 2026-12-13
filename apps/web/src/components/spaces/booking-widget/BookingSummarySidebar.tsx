@@ -1,8 +1,8 @@
 'use client';
 
-import type { AdditionalItem } from '@/data/mockData';
+import type { SpaceAdditionalItemDto } from '@aurora/types';
 
-export interface SelectedAddonDetail extends AdditionalItem {
+export interface SelectedAddonDetail extends SpaceAdditionalItemDto {
   qty: number;
   subtotal: number;
 }
@@ -17,6 +17,7 @@ interface BookingSummarySidebarProps {
   addonsSubtotal: number;
   totalPrice: number;
   userName?: string | null;
+  isSubmitting?: boolean;
   onBookAttempt: () => void;
 }
 
@@ -30,6 +31,7 @@ export function BookingSummarySidebar({
   addonsSubtotal,
   totalPrice,
   userName,
+  isSubmitting = false,
   onBookAttempt,
 }: BookingSummarySidebarProps) {
   return (
@@ -66,7 +68,7 @@ export function BookingSummarySidebar({
               <div key={item.id} className="flex justify-between gap-2 text-xs">
                 <span className="text-(--text-secondary) line-clamp-1">
                   {item.name} ×{item.qty}
-                  {item.billingType === 'PER_HOUR' && durationHours > 0
+                  {item.pricingUnit === 'PER_HOUR' && durationHours > 0
                     ? ` (${durationHours}j)`
                     : ''}
                 </span>
@@ -100,16 +102,20 @@ export function BookingSummarySidebar({
 
       <button
         type="button"
-        disabled={selectedSlots.length === 0}
+        disabled={selectedSlots.length === 0 || isSubmitting}
         onClick={onBookAttempt}
-        className="min-h-11 w-full py-2.5 px-4 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) disabled:opacity-40 text-(--text-primary) text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
+        className="min-h-11 w-full py-2.5 px-4 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) disabled:opacity-40 text-(--accent-contrast) text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
       >
-        {userName ? 'Kunci Slot (Simulasi)' : 'Masuk untuk Kunci Slot'}
+        {isSubmitting
+          ? 'Memproses Booking...'
+          : userName
+            ? 'Kunci Slot & Bayar'
+            : 'Masuk untuk Kunci Slot'}
       </button>
 
       <p className="text-xs text-(--text-muted) leading-relaxed">
         {userName
-          ? `Masuk sebagai ${userName}. Klik tombol di atas untuk menyimpan draft jadwal (data simulasi).`
+          ? `Masuk sebagai ${userName}. Slot akan dikunci selama 15 menit untuk menyelesaikan pembayaran Midtrans.`
           : 'Anda sedang menjelajah sebagai Guest. Masuk atau daftar akun terlebih dahulu untuk mengunci jadwal selama 15 menit.'}
       </p>
     </aside>

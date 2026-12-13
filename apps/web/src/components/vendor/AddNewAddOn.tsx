@@ -1,40 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import type { AddOnPricingUnit, CreateAddOnRequest } from "@aurora/types";
 import { Plus } from "lucide-react";
 import { Button } from "@aurora/ui/components/ui/button";
 import { Input } from "@aurora/ui/components/ui/input";
 import { Select } from "@aurora/ui/components/ui/select";
-import { type AdditionalItem } from "@/data/mockData";
 
 interface AddNewAddOnFormProps {
-  onAddAddon: (item: AdditionalItem) => void;
+  isSubmitting?: boolean;
+  onAddAddon: (item: CreateAddOnRequest) => Promise<void> | void;
 }
 
-export function AddNewAddOn({ onAddAddon }: AddNewAddOnFormProps) {
+export function AddNewAddOn({
+  isSubmitting = false,
+  onAddAddon,
+}: AddNewAddOnFormProps) {
   const [addonName, setAddonName] = useState("");
   const [addonPrice, setAddonPrice] = useState("25000");
-  const [addonBilling, setAddonBilling] = useState<"PER_SESSION" | "PER_HOUR">(
-    "PER_SESSION",
-  );
+  const [addonBilling, setAddonBilling] =
+    useState<AddOnPricingUnit>("PER_BOOKING");
   const [addonMaxQty, setAddonMaxQty] = useState("3");
   const [addonNotes, setAddonNotes] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!addonName.trim()) return;
+    if (!addonName.trim() || isSubmitting) return;
 
-    const newItem: AdditionalItem = {
-      id: `addon-${Date.now()}`,
+    await onAddAddon({
       name: addonName.trim(),
-      unitLabel: addonBilling === "PER_HOUR" ? "per jam" : "per sesi",
       price: Number(addonPrice) || 20000,
-      billingType: addonBilling,
+      pricingUnit: addonBilling,
       maxQty: Math.max(1, Number(addonMaxQty) || 1),
-      notes: addonNotes.trim() || undefined,
-    };
+      description: addonNotes.trim() || undefined,
+      isActive: true,
+    });
 
-    onAddAddon(newItem);
     setAddonName("");
     setAddonNotes("");
   };
@@ -77,11 +78,12 @@ export function AddNewAddOn({ onAddAddon }: AddNewAddOnFormProps) {
           <Input
             id="addon-price"
             type="number"
-            min={5000}
-            step={5000}
+            min={1000}
+            step={1000}
             required
             value={addonPrice}
             onChange={(e) => setAddonPrice(e.target.value)}
+            className="font-mono-tabular"
           />
         </div>
 
@@ -90,17 +92,17 @@ export function AddNewAddOn({ onAddAddon }: AddNewAddOnFormProps) {
             htmlFor="addon-billing"
             className="block text-[11px] font-medium text-(--text-secondary)"
           >
-            Skema Hitungan Tarif
+            Skema Hitung
           </label>
           <Select
             id="addon-billing"
             value={addonBilling}
             onChange={(e) =>
-              setAddonBilling(e.target.value as "PER_SESSION" | "PER_HOUR")
+              setAddonBilling(e.target.value as AddOnPricingUnit)
             }
           >
-            <option value="PER_SESSION">Flat per Sesi Booking</option>
-            <option value="PER_HOUR">Dikalikan Durasi Jam Sewa</option>
+            <option value="PER_BOOKING">Flat per Sesi</option>
+            <option value="PER_HOUR">Per Jam</option>
           </Select>
         </div>
 
@@ -109,15 +111,17 @@ export function AddNewAddOn({ onAddAddon }: AddNewAddOnFormProps) {
             htmlFor="addon-max-qty"
             className="block text-[11px] font-medium text-(--text-secondary)"
           >
-            Stok / Maksimal Qty
+            Maksimal Unit per Booking
           </label>
           <Input
             id="addon-max-qty"
             type="number"
             min={1}
             max={50}
+            required
             value={addonMaxQty}
             onChange={(e) => setAddonMaxQty(e.target.value)}
+            className="font-mono-tabular"
           />
         </div>
       </div>
@@ -134,15 +138,17 @@ export function AddNewAddOn({ onAddAddon }: AddNewAddOnFormProps) {
           type="text"
           value={addonNotes}
           onChange={(e) => setAddonNotes(e.target.value)}
-          placeholder="Contoh: Sudah termasuk baterai cadangan & receiver USB-C"
+          placeholder="Contoh: Sudah termasuk 2 baterai cadangan"
         />
       </div>
 
       <Button
         type="submit"
-        className="min-h-10 px-4 bg-(--text-primary) text-(--bg-surface) hover:bg-(--text-primary)/90 text-xs font-semibold"
+        disabled={isSubmitting}
+        className="min-h-10 px-4 text-xs font-semibold"
       >
-        Simpan Alat Tambahan
+        <Plus className="size-3.5" aria-hidden="true" />
+        {isSubmitting ? "Menyimpan..." : "Simpan Alat Tambahan"}
       </Button>
     </form>
   );

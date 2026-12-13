@@ -1,6 +1,7 @@
 'use client';
 
-import { CATEGORY_LABELS, type SpaceCategory } from '@/data/mockData';
+import type { SpaceCategory } from '@aurora/types';
+import { CATEGORY_LABELS } from '@/lib/constants';
 
 interface SpacesFilterSidebarProps {
   search: string;
