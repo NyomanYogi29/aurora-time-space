@@ -152,7 +152,12 @@ export const whatsappService = {
         expiresAt,
       });
 
-      const baseUrl = env.CORS_ORIGIN.replace(/\/$/, "");
+      const primaryCorsOrigin = env.CORS_ORIGIN.split(",")[0]?.trim() || "";
+      const baseUrl = (
+        env.NEXT_PUBLIC_SITE_URL !== "http://localhost:3000"
+          ? env.NEXT_PUBLIC_SITE_URL
+          : primaryCorsOrigin || env.NEXT_PUBLIC_SITE_URL
+      ).replace(/\/+$/, "");
       const registrationUrl = `${baseUrl}/register?wa_token=${token}`;
 
       const welcomeMessage = [

@@ -14,7 +14,7 @@ const corsOrigins = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000")
 const betterAuthUrl = getEnvOrDefault(
   "BETTER_AUTH_URL",
   "http://localhost:3001",
-);
+).replace(/\/+$/, "");
 const isHttps = betterAuthUrl.startsWith("https://");
 
 export const auth = betterAuth({

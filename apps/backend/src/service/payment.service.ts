@@ -253,7 +253,7 @@ export const paymentService = {
           duration: 15,
         },
         callbacks: {
-          finish: `${env.CORS_ORIGIN}/dashboard?payment=success&code=${input.bookingCode}`,
+          finish: `${(env.NEXT_PUBLIC_SITE_URL !== "http://localhost:3000" ? env.NEXT_PUBLIC_SITE_URL : env.CORS_ORIGIN.split(",")[0]?.trim() || env.NEXT_PUBLIC_SITE_URL).replace(/\/+$/, "")}/dashboard?payment=success&code=${input.bookingCode}`,
         },
       };
 

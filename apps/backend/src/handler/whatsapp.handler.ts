@@ -10,9 +10,25 @@ import type { AuthContext } from "../middleware/authMiddleware";
 import { whatsappService } from "../service/whatsapp";
 
 export const handleWhatsAppWebhook = async (c: Context) => {
-  const payload = await c.req.json().catch(() => {
-    throw new ApiError(400, "Invalid JSON payload", "INVALID_JSON");
-  });
+  const contentType = c.req.header("content-type")?.toLowerCase() ?? "";
+  let payload: unknown;
+
+  if (
+    contentType.includes("application/x-www-form-urlencoded") ||
+    contentType.includes("multipart/form-data")
+  ) {
+    payload = await c.req.parseBody().catch(() => {
+      throw new ApiError(400, "Invalid form payload", "INVALID_PAYLOAD");
+    });
+  } else {
+    payload = await c.req.json().catch(async () => {
+      const body = await c.req.parseBody().catch(() => null);
+      if (body && Object.keys(body).length > 0) {
+        return body;
+      }
+      throw new ApiError(400, "Invalid JSON payload", "INVALID_JSON");
+    });
+  }
 
   const result = await whatsappService.handleIncomingWebhook(
     c.req.raw,

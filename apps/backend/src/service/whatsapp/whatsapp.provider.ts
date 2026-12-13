@@ -25,16 +25,10 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 /**
- * Shared webhook secret verification against `WHATSAPP_WEBHOOK_SECRET`.
- * Checks `x-webhook-secret`, `x-api-key`, `x-fonnte-signature`, and `Authorization: Bearer <token>`.
+ * Extract webhook secret candidates from standard headers and query parameters.
  */
-export function verifyWebhookSecret(req: Request): boolean {
-  const secret = env.WHATSAPP_WEBHOOK_SECRET;
-  if (!secret) {
-    return env.NODE_ENV !== "production";
-  }
-
-  const headerCandidates = [
+export function extractWebhookSecretCandidates(req: Request): string[] {
+  const candidates: Array<string | null> = [
     req.headers.get("x-webhook-secret"),
     req.headers.get("x-api-key"),
     req.headers.get("x-fonnte-signature"),
@@ -43,15 +37,38 @@ export function verifyWebhookSecret(req: Request): boolean {
 
   const authHeader = req.headers.get("authorization");
   if (authHeader?.toLowerCase().startsWith("bearer ")) {
-    headerCandidates.push(authHeader.slice(7).trim());
+    candidates.push(authHeader.slice(7).trim());
   }
 
-  return headerCandidates.some(
-    (candidate) =>
-      typeof candidate === "string" &&
-      candidate.trim().length > 0 &&
-      safeEqual(candidate.trim(), secret),
-  );
+  try {
+    const url = new URL(req.url);
+    candidates.push(
+      url.searchParams.get("secret"),
+      url.searchParams.get("token"),
+      url.searchParams.get("webhook_secret"),
+    );
+  } catch {
+    // Ignore malformed URL
+  }
+
+  return candidates
+    .filter((c): c is string => typeof c === "string" && c.trim().length > 0)
+    .map((c) => c.trim());
+}
+
+/**
+ * Shared webhook secret verification against `WHATSAPP_WEBHOOK_SECRET`.
+ * Checks `x-webhook-secret`, `x-api-key`, `x-fonnte-signature`, `Authorization: Bearer <token>`,
+ * and `?secret=` / `?token=` / `?webhook_secret=` query parameters.
+ */
+export function verifyWebhookSecret(req: Request): boolean {
+  const secret = env.WHATSAPP_WEBHOOK_SECRET;
+  if (!secret) {
+    return env.NODE_ENV !== "production";
+  }
+
+  const candidates = extractWebhookSecretCandidates(req);
+  return candidates.some((candidate) => safeEqual(candidate, secret));
 }
 
 export function asRecord(value: unknown): Record<string, unknown> | null {
