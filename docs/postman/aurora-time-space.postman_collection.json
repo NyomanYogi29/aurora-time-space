@@ -1,0 +1,690 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+    "name": "Aurora Time Space API",
+    "description": "Dokumentasi lengkap REST API Aurora Time Space (Better Auth, Spaces, Bookings, Midtrans Webhook, Aura AI, WhatsApp Gateway, Vendor Portal, dan Admin Panel).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health & Auth (Better Auth)",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/"
+          }
+        },
+        {
+          "name": "Sign Up (Email)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"testuser@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/sign-up/email"
+          }
+        },
+        {
+          "name": "Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"testuser@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/email-otp/verify-email"
+          }
+        },
+        {
+          "name": "Sign In (Customer Seed)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@auroratimespace.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/sign-in/email"
+          }
+        },
+        {
+          "name": "Sign In (Vendor Seed)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendor@auroratimespace.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/sign-in/email"
+          }
+        },
+        {
+          "name": "Sign In (Admin Seed)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@auroratimespace.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/sign-in/email"
+          }
+        },
+        {
+          "name": "Get Current Session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/auth/get-session"
+          }
+        },
+        {
+          "name": "Sign Out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/auth/sign-out"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Public Spaces",
+      "item": [
+        {
+          "name": "List Spaces (Filter & Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/spaces?sort=rating&page=1&per_page=9",
+              "host": ["{{base_url}}"],
+              "path": ["api", "spaces"],
+              "query": [
+                { "key": "sort", "value": "rating" },
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "9" },
+                { "key": "category", "value": "MEETING_ROOM", "disabled": true },
+                { "key": "city", "value": "Denpasar", "disabled": true },
+                { "key": "search", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Approved Slugs (Sitemap)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/spaces/slugs"
+          }
+        },
+        {
+          "name": "Get Space Detail by Slug",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.id) {",
+                  "  pm.environment.set('space_id', res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/spaces/{{space_slug}}"
+          }
+        },
+        {
+          "name": "Get Space Availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/spaces/{{space_slug}}/availability?date=2026-12-20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "spaces", "{{space_slug}}", "availability"],
+              "query": [{ "key": "date", "value": "2026-12-20" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Customer Bookings & Reviews (USER)",
+      "item": [
+        {
+          "name": "Create Booking (Lock 15m + Midtrans)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data) {",
+                  "  if (res.data.id) pm.environment.set('booking_id', res.data.id);",
+                  "  if (res.data.bookingCode) pm.environment.set('booking_code', res.data.bookingCode);",
+                  "  if (res.data.grandTotal !== undefined) pm.environment.set('grand_total', String(res.data.grandTotal));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": \"{{space_id}}\",\n  \"bookingDate\": \"2026-12-20\",\n  \"slots\": [\n    { \"startTime\": \"10:00\", \"endTime\": \"11:00\" }\n  ],\n  \"additionalItems\": [],\n  \"notes\": \"Booking via Postman\"\n}"
+            },
+            "url": "{{base_url}}/api/bookings"
+          }
+        },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/bookings/me?page=1&per_page=20"
+          }
+        },
+        {
+          "name": "Get Booking Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/bookings/{{booking_id}}"
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{base_url}}/api/bookings/{{booking_id}}/cancel"
+          }
+        },
+        {
+          "name": "Create Review (Completed Booking)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{booking_id}}\",\n  \"rating\": 5,\n  \"comment\": \"Ruangan bersih, AC dingin, dan fasilitas sesuai deskripsi.\"\n}"
+            },
+            "url": "{{base_url}}/api/reviews"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Payments & Midtrans Webhook",
+      "item": [
+        {
+          "name": "Get Payment Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/payments/{{booking_code}}/status"
+          }
+        },
+        {
+          "name": "Sync Payment Status (Midtrans API)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/payments/{{booking_code}}/sync"
+          }
+        },
+        {
+          "name": "Midtrans Webhook (Auto SHA-512 Signature)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const orderId = pm.environment.get('booking_code');",
+                  "const statusCode = '200';",
+                  "const grossAmount = pm.environment.get('grand_total') || '150000';",
+                  "const serverKey = pm.environment.get('midtrans_server_key') || '';",
+                  "const raw = `${orderId}${statusCode}${grossAmount}${serverKey}`;",
+                  "const signature = CryptoJS.SHA512(raw).toString();",
+                  "pm.environment.set('midtrans_signature_key', signature);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_time\": \"2026-12-13 22:00:00\",\n  \"transaction_status\": \"settlement\",\n  \"transaction_id\": \"midtrans-sim-001\",\n  \"status_message\": \"midtrans payment notification\",\n  \"status_code\": \"200\",\n  \"signature_key\": \"{{midtrans_signature_key}}\",\n  \"payment_type\": \"bank_transfer\",\n  \"order_id\": \"{{booking_code}}\",\n  \"gross_amount\": \"{{grand_total}}\",\n  \"fraud_status\": \"accept\"\n}"
+            },
+            "url": "{{base_url}}/api/webhooks/midtrans"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. AI Chatbot (Aura AI)",
+      "item": [
+        {
+          "name": "Chat - Tanya Ruangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.conversationId) {",
+                  "  pm.environment.set('conversation_id', res.data.conversationId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Carikan meeting room di Denpasar dengan budget di bawah 200 ribu per jam\"\n}"
+            },
+            "url": "{{base_url}}/api/ai/chat"
+          }
+        },
+        {
+          "name": "Chat - Cek Slot & Booking",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"{{conversation_id}}\",\n  \"message\": \"Cek slot kosong Bima Executive Boardroom untuk tanggal 2026-12-20\"\n}"
+            },
+            "url": "{{base_url}}/api/ai/chat"
+          }
+        },
+        {
+          "name": "Chat - Uji Guardrail Off-Topic",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tolong buatkan script Python untuk menghitung integral\"\n}"
+            },
+            "url": "{{base_url}}/api/ai/chat"
+          }
+        },
+        {
+          "name": "List AI Conversations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/ai/conversations"
+          }
+        },
+        {
+          "name": "Get Conversation Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/ai/conversations/{{conversation_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. WhatsApp Gateway",
+      "item": [
+        {
+          "name": "Inbound Webhook - Nomor Belum Terdaftar (No-LLM Gate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-webhook-secret", "value": "{{whatsapp_webhook_secret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"{{wa_phone}}\",\n  \"message\": \"Halo Aura\"\n}"
+            },
+            "url": "{{base_url}}/api/webhooks/whatsapp"
+          }
+        },
+        {
+          "name": "Inbound Webhook - User Terdaftar (AI Reply)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-webhook-secret", "value": "{{whatsapp_webhook_secret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": \"628111000003\",\n  \"message\": \"Carikan studio musik di Denpasar\"\n}"
+            },
+            "url": "{{base_url}}/api/webhooks/whatsapp"
+          }
+        },
+        {
+          "name": "Validate WA Registration Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/whatsapp/token/{{wa_token}}"
+          }
+        },
+        {
+          "name": "Link WhatsApp Account (Auth Required)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{wa_token}}\"\n}"
+            },
+            "url": "{{base_url}}/api/whatsapp/link-account"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Vendor Portal (VENDOR)",
+      "item": [
+        {
+          "name": "Vendor Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/vendor/dashboard"
+          }
+        },
+        {
+          "name": "List Venues",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && Array.isArray(res.data) && res.data[0]) {",
+                  "  pm.environment.set('venue_id', res.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/vendor/venues"
+          }
+        },
+        {
+          "name": "Create Venue",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aurora Hub Sanur\",\n  \"city\": \"Denpasar\",\n  \"address\": \"Jl. Danau Tamblingan No. 45, Sanur\",\n  \"description\": \"Hub ruang kerja dan studio di kawasan Sanur.\"\n}"
+            },
+            "url": "{{base_url}}/api/vendor/venues"
+          }
+        },
+        {
+          "name": "List Vendor Spaces",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/vendor/spaces"
+          }
+        },
+        {
+          "name": "Create Space",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"venueId\": \"{{venue_id}}\",\n  \"name\": \"Saraswati Focus Pod\",\n  \"description\": \"Pod kerja tenang dengan AC dan Wi-Fi fiber.\",\n  \"category\": \"COWORKING_SPACE\",\n  \"pricePerHour\": 75000,\n  \"capacity\": 2,\n  \"primaryImage\": \"https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80\"\n}"
+            },
+            "url": "{{base_url}}/api/vendor/spaces"
+          }
+        },
+        {
+          "name": "Update Space",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePerHour\": 85000\n}"
+            },
+            "url": "{{base_url}}/api/vendor/spaces/{{space_id}}"
+          }
+        },
+        {
+          "name": "Create Add-On for Space",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.id) {",
+                  "  pm.environment.set('addon_id', res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Wireless Presenter\",\n  \"price\": 25000,\n  \"pricingUnit\": \"PER_BOOKING\",\n  \"maxQty\": 2\n}"
+            },
+            "url": "{{base_url}}/api/vendor/spaces/{{space_id}}/add-ons"
+          }
+        },
+        {
+          "name": "Delete Add-On",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/vendor/add-ons/{{addon_id}}"
+          }
+        },
+        {
+          "name": "Create Maintenance Slot",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.id) {",
+                  "  pm.environment.set('maintenance_id', res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": \"{{space_id}}\",\n  \"date\": \"2026-12-25\",\n  \"startTime\": \"16:00\",\n  \"endTime\": \"17:00\",\n  \"reason\": \"Perawatan AC berkala\"\n}"
+            },
+            "url": "{{base_url}}/api/vendor/maintenance"
+          }
+        },
+        {
+          "name": "Delete Maintenance Slot",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/vendor/maintenance/{{maintenance_id}}"
+          }
+        },
+        {
+          "name": "List Vendor Bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/vendor/bookings"
+          }
+        },
+        {
+          "name": "Verify E-Ticket",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingCode\": \"{{booking_code}}\"\n}"
+            },
+            "url": "{{base_url}}/api/vendor/bookings/verify-ticket"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Admin Panel (ADMIN)",
+      "item": [
+        {
+          "name": "Admin Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/dashboard"
+          }
+        },
+        {
+          "name": "List All Spaces",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/spaces?page=1&per_page=20"
+          }
+        },
+        {
+          "name": "Moderate Space (Approve)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/spaces/{{space_id}}/moderate"
+          }
+        },
+        {
+          "name": "List Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && Array.isArray(res.data) && res.data[0]) {",
+                  "  pm.environment.set('target_user_id', res.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/users?page=1&per_page=20"
+          }
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"VENDOR\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/users/{{target_user_id}}/role"
+          }
+        },
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/transactions?page=1&per_page=20"
+          }
+        },
+        {
+          "name": "Get AI Config",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/ai/config"
+          }
+        },
+        {
+          "name": "Update AI Config",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aura\",\n  \"modelName\": \"deepseek/deepseek-v4.1-flash-1017\",\n  \"reasoningEffort\": \"low\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/ai/config"
+          }
+        },
+        {
+          "name": "List AI Conversations (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/ai/conversations?page=1&per_page=20"
+          }
+        },
+        {
+          "name": "List AI Guardrail Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/admin/ai/guardrail-logs?page=1&per_page=20"
+          }
+        }
+      ]
+    }
+  ]
+}

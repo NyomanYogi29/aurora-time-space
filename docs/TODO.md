@@ -401,53 +401,53 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 ## Fase 9 — Dokumentasi API dengan Postman (`docs/postman/`)
 
-- [ ] **9.1 Buat Postman Environment (`docs/postman/aurora-local.postman_environment.json`)**
-  - [ ] Variabel: `base_url` (`http://localhost:3001`), `space_slug`, `booking_id`, `booking_code`, `grand_total`, `midtrans_server_key`, `whatsapp_webhook_secret`, `wa_phone`, `conversation_id`.
-- [ ] **9.2 Buat Postman Collection (`docs/postman/aurora-time-space.postman_collection.json`)**
-  - [ ] **Folder 1 — Health & Auth (Better Auth)**
+- [x] **9.1 Buat Postman Environment (`docs/postman/aurora-local.postman_environment.json`)**
+  - [x] Variabel: `base_url` (`http://localhost:3001`), `space_slug`, `booking_id`, `booking_code`, `grand_total`, `midtrans_server_key`, `whatsapp_webhook_secret`, `wa_phone`, `conversation_id`.
+- [x] **9.2 Buat Postman Collection (`docs/postman/aurora-time-space.postman_collection.json`)**
+  - [x] **Folder 1 — Health & Auth (Better Auth)**
     - `GET /` (Health check)
     - `POST /api/auth/sign-up/email`
     - `POST /api/auth/email-otp/verify-email`
     - `POST /api/auth/sign-in/email` *(Cookie session otomatis tersimpan di Postman Cookie Jar)*
     - `GET /api/auth/get-session`
     - `POST /api/auth/sign-out`
-  - [ ] **Folder 2 — Public Spaces**
+  - [x] **Folder 2 — Public Spaces**
     - `GET /api/spaces` (dengan query params filter & pagination)
     - `GET /api/spaces/{{space_slug}}`
     - `GET /api/spaces/{{space_slug}}/availability?date=2026-12-20`
-  - [ ] **Folder 3 — Customer Bookings & Reviews (`USER`)**
+  - [x] **Folder 3 — Customer Bookings & Reviews (`USER`)**
     - `POST /api/bookings` *(Tests script: simpan `booking_id`, `booking_code`, `grand_total` ke environment)*
     - `GET /api/bookings/me`
     - `GET /api/bookings/{{booking_id}}`
     - `PATCH /api/bookings/{{booking_id}}/cancel`
     - `POST /api/reviews`
-  - [ ] **Folder 4 — Payments & Midtrans Webhook**
+  - [x] **Folder 4 — Payments & Midtrans Webhook**
     - `GET /api/payments/{{booking_code}}/status`
     - `POST /api/payments/{{booking_code}}/sync`
     - `POST /api/webhooks/midtrans` *(dilengkapi **Pre-request Script** CryptoJS untuk menghitung `signature_key = SHA512(order_id + status_code + gross_amount + midtrans_server_key)` secara otomatis agar bisa langsung dites dari Postman!)*
-  - [ ] **Folder 5 — AI Chatbot (OpenRouter)**
+  - [x] **Folder 5 — AI Chatbot (OpenRouter)**
     - `POST /api/ai/chat` (skenario: tanya ruangan, cek slot, booking & bayar via chat, dan uji guardrail off-topic)
     - `GET /api/ai/conversations`
     - `GET /api/ai/conversations/{{conversation_id}}`
-  - [ ] **Folder 6 — WhatsApp Gateway**
+  - [x] **Folder 6 — WhatsApp Gateway**
     - `POST /api/webhooks/whatsapp` (skenario user belum terdaftar → No-LLM Gate, dan skenario user terdaftar → AI + bayar)
     - `GET /api/whatsapp/token/{{wa_token}}`
     - `POST /api/whatsapp/link-account`
-  - [ ] **Folder 7 — Vendor Portal (`VENDOR`)**
+  - [x] **Folder 7 — Vendor Portal (`VENDOR`)**
     - CRUD Venues, CRUD Spaces, CRUD Add-ons, CRUD Maintenance Slots, List Bookings, Verify E-Ticket.
-  - [ ] **Folder 8 — Admin Panel (`ADMIN`)**
+  - [x] **Folder 8 — Admin Panel (`ADMIN`)**
     - Dashboard Stats, Moderate Space (`APPROVE`/`REJECT`), Update User Role, List Transactions, Get/Update AI Config, List Guardrail Logs.
-- [ ] **9.3 Tambah panduan import & penggunaan di `docs/postman/README.md`**
-  - [ ] Sertakan contoh kasus uji Authorization (`401 Unauthorized` tanpa login, `403 Forbidden` user biasa akses `/api/admin/*` atau `/api/vendor/*`).
+- [x] **9.3 Tambah panduan import & penggunaan di `docs/postman/README.md`**
+  - [x] Sertakan contoh kasus uji Authorization (`401 Unauthorized` tanpa login, `403 Forbidden` user biasa akses `/api/admin/*` atau `/api/vendor/*`).
 
 ---
 
 ## Fase 10 — Verifikasi, Quality Gate & Skenario Demo Akhir
 
-- [ ] **10.1 Verifikasi Teknis Wajib (Zero Error)**
-  - [ ] `bun run typecheck`
-  - [ ] `bun --filter @aurora/frontend lint`
-  - [ ] `bun --filter @aurora/frontend build`
+- [x] **10.1 Verifikasi Teknis Wajib (Zero Error)**
+  - [x] `bun run typecheck`
+  - [x] `bun --filter @aurora/frontend lint`
+  - [x] `bun --filter @aurora/frontend build`
 - [ ] **10.2 Uji End-to-End Skenario Presentasi Tugas Akhir**
   - [ ] **Skenario 1 (SEO & Dynamic SEO):** Buka view-source `/`, `/spaces?category=MUSIC_STUDIO`, `/spaces/[slug]`, `/sitemap.xml`, dan `/robots.txt` → verifikasi title dinamis, OG tags, canonical, dan JSON-LD dari DB real.
   - [ ] **Skenario 2 (Zustand + Context + Slot Locking):** Guest pilih slot & add-on → draft tersimpan di Zustand → redirect `/login` → kembali otomatis ke detail ruang → lock slot 15 menit → coba pesan slot sama dari browser lain → ditolak `409 Conflict`.
