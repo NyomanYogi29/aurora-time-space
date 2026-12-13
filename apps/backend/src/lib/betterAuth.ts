@@ -7,7 +7,10 @@ import { emailService } from "../service/email.service";
 
 const googleClientId = getEnv("GOOGLE_CLIENT_ID");
 const googleClientSecret = getEnv("GOOGLE_CLIENT_SECRET");
-const corsOrigin = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000");
+const corsOrigins = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 const betterAuthUrl = getEnvOrDefault(
   "BETTER_AUTH_URL",
   "http://localhost:3001",
@@ -17,7 +20,7 @@ const isHttps = betterAuthUrl.startsWith("https://");
 export const auth = betterAuth({
   secret: requireEnv("BETTER_AUTH_SECRET"),
   baseURL: betterAuthUrl,
-  trustedOrigins: [corsOrigin],
+  trustedOrigins: corsOrigins,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),

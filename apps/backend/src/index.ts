@@ -6,7 +6,10 @@ import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware";
 import { registerRoutes } from "./routes";
 
 const port = Number(getEnvOrDefault("PORT", "3001"));
-const corsOrigin = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000");
+const corsOrigins = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
 const app = new Hono();
 
@@ -14,7 +17,7 @@ app.use("*", logger());
 app.use(
   "*",
   cors({
-    origin: corsOrigin,
+    origin: corsOrigins,
     allowHeaders: ["Content-Type", "Authorization"],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
