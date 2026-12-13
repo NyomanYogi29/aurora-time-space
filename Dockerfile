@@ -14,6 +14,7 @@ COPY packages/ui/package.json packages/ui/package.json
 RUN bun install --frozen-lockfile
 
 # Copy workspace packages & backend source
+COPY tsconfig.base.json ./
 COPY packages/ ./packages/
 COPY apps/backend/ ./apps/backend/
 
