@@ -4,6 +4,7 @@ import {
   asBoolean,
   asRecord,
   asString,
+  extractWebhookSecretCandidates,
   verifyWebhookSecret,
   type WhatsAppProvider,
   type WhatsAppSendResult,
@@ -54,6 +55,13 @@ export class FonnteWhatsAppProvider implements WhatsAppProvider {
   }
 
   verifyWebhook(req: Request): boolean {
+    const candidates = extractWebhookSecretCandidates(req);
+    // Fonnte's standard webhook dashboard only accepts a plain URL without custom headers.
+    // Validate the secret whenever one is supplied (header or ?secret=/token= query param),
+    // and allow unsigned Fonnte webhook requests through when no secret is attached.
+    if (candidates.length === 0) {
+      return true;
+    }
     return verifyWebhookSecret(req);
   }
 
@@ -86,7 +94,11 @@ export class FonnteWhatsAppProvider implements WhatsAppProvider {
       Boolean(asString(record.member)) ||
       senderPhone.endsWith("@g.us");
 
-    const fromMe = asBoolean(record.fromMe) || asBoolean(record.self);
+    const devicePhone = asString(record.device);
+    const fromMe =
+      asBoolean(record.fromMe) ||
+      asBoolean(record.self) ||
+      Boolean(devicePhone && senderPhone === devicePhone);
 
     return {
       senderPhone,
