@@ -30,11 +30,39 @@ async function fetchSpaceBySlug(slug: string): Promise<SpaceDetailDto | null> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const space = await fetchSpaceBySlug(slug);
-  if (!space) return { title: "Ruangan Tidak Ditemukan - Aurora Time Space" };
+  if (!space) return { title: "Ruangan Tidak Ditemukan" };
+
+  const categoryLabel = CATEGORY_LABELS[space.category];
+  const ratingText =
+    space.avgRating > 0 ? ` • Rating ${space.avgRating.toFixed(1)}/5` : "";
+  const title = `${space.name} (${categoryLabel})`;
+  const description = `${space.description} ${categoryLabel} di ${space.venue.city}, kapasitas ${space.capacity} orang, tarif Rp ${space.pricePerHour.toLocaleString("id-ID")}/jam${ratingText}.`;
 
   return {
-    title: `${space.name} (${CATEGORY_LABELS[space.category]}) - Aurora Time Space`,
-    description: `${space.description} Tarif Rp ${space.pricePerHour.toLocaleString("id-ID")}/jam di ${space.venue.city}.`,
+    title,
+    description,
+    alternates: {
+      canonical: `/spaces/${space.slug}`,
+    },
+    openGraph: {
+      title: `${title} | Aurora Time Space`,
+      description,
+      url: `/spaces/${space.slug}`,
+      images: [
+        {
+          url: space.primaryImage,
+          width: 1200,
+          height: 630,
+          alt: space.name,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Aurora Time Space`,
+      description,
+      images: [space.primaryImage],
+    },
   };
 }
 
@@ -43,6 +71,7 @@ async function SpaceDetailContent({ params }: Props) {
   const space = await fetchSpaceBySlug(slug);
   if (!space) notFound();
 
+  const reviewCount = space.reviewCount || space.reviews.length;
   const avgRating =
     space.avgRating > 0
       ? space.avgRating.toFixed(1)
@@ -53,11 +82,19 @@ async function SpaceDetailContent({ params }: Props) {
           ).toFixed(1)
         : "5.0";
 
+  const siteUrl = clientEnv.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  const allImages = [
+    space.primaryImage,
+    ...space.images.map((img) => img.url).filter((u) => u !== space.primaryImage),
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: `${space.name} - ${space.venue.name}`,
     description: space.description,
+    image: allImages,
+    url: `${siteUrl}/spaces/${space.slug}`,
     address: {
       "@type": "PostalAddress",
       streetAddress: space.venue.address,
@@ -65,6 +102,22 @@ async function SpaceDetailContent({ params }: Props) {
       addressCountry: "ID",
     },
     priceRange: `Rp ${space.pricePerHour.toLocaleString("id-ID")} / jam`,
+    offers: {
+      "@type": "Offer",
+      price: space.pricePerHour,
+      priceCurrency: "IDR",
+      availability: "https://schema.org/InStock",
+      url: `${siteUrl}/spaces/${space.slug}`,
+    },
+    ...(reviewCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(avgRating),
+            reviewCount,
+          },
+        }
+      : {}),
   };
 
   return (
@@ -77,7 +130,7 @@ async function SpaceDetailContent({ params }: Props) {
       <SpaceDetailHeader
         space={space}
         avgRating={avgRating}
-        reviewCount={space.reviewCount || space.reviews.length}
+        reviewCount={reviewCount}
       />
 
       <SpaceGallery space={space} />

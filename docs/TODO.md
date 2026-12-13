@@ -378,76 +378,76 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 > Perhatikan bahwa `apps/web/next.config.ts` mengaktifkan `cacheComponents: true` (Next.js 16) — pastikan pembacaan `params`/`searchParams` dibungkus `<Suspense>` dengan benar.
 
-- [ ] **8.1 Static SEO & Metadata Dasar (`apps/web/src/app/layout.tsx`)**
-  - [ ] Set `metadataBase: new URL(clientEnv.NEXT_PUBLIC_SITE_URL)`.
-  - [ ] Set `title: { default: "Aurora Time Space — ...", template: "%s | Aurora Time Space" }`.
-  - [ ] Tambahkan `keywords`, `authors`, `openGraph` (`type: "website"`, `locale: "id_ID"`, `siteName`), `twitter` (`card: "summary_large_image"`), dan `robots: { index: true, follow: true }`.
-  - [ ] Tambahkan `noindex, nofollow` pada layout backpage (`/admin/layout.tsx`, `/vendor/layout.tsx`, `/dashboard`).
-- [ ] **8.2 Dynamic Sitemap & Robots**
-  - [ ] Buat `apps/web/src/app/robots.ts`: izinkan `/`, `/spaces`, `/spaces/*`; disallow `/admin`, `/vendor`, `/dashboard`, `/api`.
-  - [ ] Buat `apps/web/src/app/sitemap.ts`: fetch seluruh slug ruang `APPROVED` dari `GET /api/spaces/slugs` secara dinamis dan gabungkan dengan rute statis (`/`, `/spaces`).
-- [ ] **8.3 Dynamic SEO Halaman Katalog (`apps/web/src/app/spaces/page.tsx`)**
-  - [ ] Tambahkan `generateMetadata({ searchParams })` yang menghasilkan `title` & `description` dinamis berdasarkan filter aktif (contoh: *"Sewa Studio Musik di Jakarta — Aurora Time Space"*).
-- [ ] **8.4 Dynamic SEO Halaman Detail Ruang (`apps/web/src/app/spaces/[slug]/page.tsx`)**
-  - [ ] Ubah `generateMetadata({ params })` dan `SpaceDetailContent` agar mengambil data **real dari backend API** (`GET /api/spaces/:slug`).
-  - [ ] Lengkapi metadata dinamis:
+- [x] **8.1 Static SEO & Metadata Dasar (`apps/web/src/app/layout.tsx`)**
+  - [x] Set `metadataBase: new URL(clientEnv.NEXT_PUBLIC_SITE_URL)`.
+  - [x] Set `title: { default: "Aurora Time Space — ...", template: "%s | Aurora Time Space" }`.
+  - [x] Tambahkan `keywords`, `authors`, `openGraph` (`type: "website"`, `locale: "id_ID"`, `siteName`), `twitter` (`card: "summary_large_image"`), dan `robots: { index: true, follow: true }`.
+  - [x] Tambahkan `noindex, nofollow` pada layout backpage (`/admin/layout.tsx`, `/vendor/layout.tsx`, `/dashboard`).
+- [x] **8.2 Dynamic Sitemap & Robots**
+  - [x] Buat `apps/web/src/app/robots.ts`: izinkan `/`, `/spaces`, `/spaces/*`; disallow `/admin`, `/vendor`, `/dashboard`, `/api`.
+  - [x] Buat `apps/web/src/app/sitemap.ts`: fetch seluruh slug ruang `APPROVED` dari `GET /api/spaces/slugs` secara dinamis dan gabungkan dengan rute statis (`/`, `/spaces`).
+- [x] **8.3 Dynamic SEO Halaman Katalog (`apps/web/src/app/spaces/page.tsx`)**
+  - [x] Tambahkan `generateMetadata({ searchParams })` yang menghasilkan `title` & `description` dinamis berdasarkan filter aktif (contoh: *"Sewa Studio Musik di Jakarta — Aurora Time Space"*).
+- [x] **8.4 Dynamic SEO Halaman Detail Ruang (`apps/web/src/app/spaces/[slug]/page.tsx`)**
+  - [x] Ubah `generateMetadata({ params })` dan `SpaceDetailContent` agar mengambil data **real dari backend API** (`GET /api/spaces/:slug`).
+  - [x] Lengkapi metadata dinamis:
     - `title`, `description` (berisi kategori, kota, kapasitas, harga per jam, rating).
     - `alternates: { canonical: "/spaces/${space.slug}" }`.
     - `openGraph`: `title`, `description`, `url`, `images: [{ url: space.primaryImage, width: 1200, height: 630, alt: space.name }]`.
     - `twitter`: `card: "summary_large_image"`, `images: [space.primaryImage]`.
-  - [ ] Perbarui JSON-LD (`application/ld+json`) dari data real menjadi schema `LocalBusiness` lengkap dengan `image`, `address`, `priceRange`, `offers` (`Offer` dengan `priceCurrency: "IDR"`), dan `aggregateRating` (`ratingValue`, `reviewCount`).
+  - [x] Perbarui JSON-LD (`application/ld+json`) dari data real menjadi schema `LocalBusiness` lengkap dengan `image`, `address`, `priceRange`, `offers` (`Offer` dengan `priceCurrency: "IDR"`), dan `aggregateRating` (`ratingValue`, `reviewCount`).
 
 ---
 
 ## Fase 9 — Dokumentasi API dengan Postman (`docs/postman/`)
 
-- [ ] **9.1 Buat Postman Environment (`docs/postman/aurora-local.postman_environment.json`)**
-  - [ ] Variabel: `base_url` (`http://localhost:3001`), `space_slug`, `booking_id`, `booking_code`, `grand_total`, `midtrans_server_key`, `whatsapp_webhook_secret`, `wa_phone`, `conversation_id`.
-- [ ] **9.2 Buat Postman Collection (`docs/postman/aurora-time-space.postman_collection.json`)**
-  - [ ] **Folder 1 — Health & Auth (Better Auth)**
+- [x] **9.1 Buat Postman Environment (`docs/postman/aurora-local.postman_environment.json`)**
+  - [x] Variabel: `base_url` (`http://localhost:3001`), `space_slug`, `booking_id`, `booking_code`, `grand_total`, `midtrans_server_key`, `whatsapp_webhook_secret`, `wa_phone`, `conversation_id`.
+- [x] **9.2 Buat Postman Collection (`docs/postman/aurora-time-space.postman_collection.json`)**
+  - [x] **Folder 1 — Health & Auth (Better Auth)**
     - `GET /` (Health check)
     - `POST /api/auth/sign-up/email`
     - `POST /api/auth/email-otp/verify-email`
     - `POST /api/auth/sign-in/email` *(Cookie session otomatis tersimpan di Postman Cookie Jar)*
     - `GET /api/auth/get-session`
     - `POST /api/auth/sign-out`
-  - [ ] **Folder 2 — Public Spaces**
+  - [x] **Folder 2 — Public Spaces**
     - `GET /api/spaces` (dengan query params filter & pagination)
     - `GET /api/spaces/{{space_slug}}`
     - `GET /api/spaces/{{space_slug}}/availability?date=2026-12-20`
-  - [ ] **Folder 3 — Customer Bookings & Reviews (`USER`)**
+  - [x] **Folder 3 — Customer Bookings & Reviews (`USER`)**
     - `POST /api/bookings` *(Tests script: simpan `booking_id`, `booking_code`, `grand_total` ke environment)*
     - `GET /api/bookings/me`
     - `GET /api/bookings/{{booking_id}}`
     - `PATCH /api/bookings/{{booking_id}}/cancel`
     - `POST /api/reviews`
-  - [ ] **Folder 4 — Payments & Midtrans Webhook**
+  - [x] **Folder 4 — Payments & Midtrans Webhook**
     - `GET /api/payments/{{booking_code}}/status`
     - `POST /api/payments/{{booking_code}}/sync`
     - `POST /api/webhooks/midtrans` *(dilengkapi **Pre-request Script** CryptoJS untuk menghitung `signature_key = SHA512(order_id + status_code + gross_amount + midtrans_server_key)` secara otomatis agar bisa langsung dites dari Postman!)*
-  - [ ] **Folder 5 — AI Chatbot (OpenRouter)**
+  - [x] **Folder 5 — AI Chatbot (OpenRouter)**
     - `POST /api/ai/chat` (skenario: tanya ruangan, cek slot, booking & bayar via chat, dan uji guardrail off-topic)
     - `GET /api/ai/conversations`
     - `GET /api/ai/conversations/{{conversation_id}}`
-  - [ ] **Folder 6 — WhatsApp Gateway**
+  - [x] **Folder 6 — WhatsApp Gateway**
     - `POST /api/webhooks/whatsapp` (skenario user belum terdaftar → No-LLM Gate, dan skenario user terdaftar → AI + bayar)
     - `GET /api/whatsapp/token/{{wa_token}}`
     - `POST /api/whatsapp/link-account`
-  - [ ] **Folder 7 — Vendor Portal (`VENDOR`)**
+  - [x] **Folder 7 — Vendor Portal (`VENDOR`)**
     - CRUD Venues, CRUD Spaces, CRUD Add-ons, CRUD Maintenance Slots, List Bookings, Verify E-Ticket.
-  - [ ] **Folder 8 — Admin Panel (`ADMIN`)**
+  - [x] **Folder 8 — Admin Panel (`ADMIN`)**
     - Dashboard Stats, Moderate Space (`APPROVE`/`REJECT`), Update User Role, List Transactions, Get/Update AI Config, List Guardrail Logs.
-- [ ] **9.3 Tambah panduan import & penggunaan di `docs/postman/README.md`**
-  - [ ] Sertakan contoh kasus uji Authorization (`401 Unauthorized` tanpa login, `403 Forbidden` user biasa akses `/api/admin/*` atau `/api/vendor/*`).
+- [x] **9.3 Tambah panduan import & penggunaan di `docs/postman/README.md`**
+  - [x] Sertakan contoh kasus uji Authorization (`401 Unauthorized` tanpa login, `403 Forbidden` user biasa akses `/api/admin/*` atau `/api/vendor/*`).
 
 ---
 
 ## Fase 10 — Verifikasi, Quality Gate & Skenario Demo Akhir
 
-- [ ] **10.1 Verifikasi Teknis Wajib (Zero Error)**
-  - [ ] `bun run typecheck`
-  - [ ] `bun --filter @aurora/frontend lint`
-  - [ ] `bun --filter @aurora/frontend build`
+- [x] **10.1 Verifikasi Teknis Wajib (Zero Error)**
+  - [x] `bun run typecheck`
+  - [x] `bun --filter @aurora/frontend lint`
+  - [x] `bun --filter @aurora/frontend build`
 - [ ] **10.2 Uji End-to-End Skenario Presentasi Tugas Akhir**
   - [ ] **Skenario 1 (SEO & Dynamic SEO):** Buka view-source `/`, `/spaces?category=MUSIC_STUDIO`, `/spaces/[slug]`, `/sitemap.xml`, dan `/robots.txt` → verifikasi title dinamis, OG tags, canonical, dan JSON-LD dari DB real.
   - [ ] **Skenario 2 (Zustand + Context + Slot Locking):** Guest pilih slot & add-on → draft tersimpan di Zustand → redirect `/login` → kembali otomatis ke detail ruang → lock slot 15 menit → coba pesan slot sama dari browser lain → ditolak `409 Conflict`.

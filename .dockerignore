@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+apps/web/.next
+apps/ui-prototype/.next
+dist
+*.log
