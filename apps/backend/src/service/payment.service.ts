@@ -21,6 +21,8 @@ import type {
   MidtransStatusApiResponse,
 } from "../types";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
+import { normalizeIndonesianPhone } from "../utils/phone";
+import { whatsappAdapter } from "./whatsapp";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -155,11 +157,49 @@ async function triggerPostPaymentNotifications(
     console.error("[postPayment] Gagal menyisipkan pesan AI conversation:", err);
   }
 
-  // 2. Outbound WhatsApp confirmation (hooked for Fase 6 WhatsApp adapter)
-  if (booking.user.phoneNumber && booking.user.whatsappVerified) {
-    console.info(
-      `[postPayment:whatsapp] Siap mengirim E-Ticket ${booking.bookingCode} ke ${booking.user.phoneNumber}`,
-    );
+  // 2. Outbound WhatsApp confirmation
+  if (booking.user.phoneNumber) {
+    const targetPhone =
+      normalizeIndonesianPhone(booking.user.phoneNumber) ||
+      booking.user.phoneNumber;
+    const slotsText =
+      booking.slots.length > 0
+        ? booking.slots
+            .map((slot) => `${slot.startTime}-${slot.endTime}`)
+            .join(", ")
+        : "-";
+    const formattedDate = new Intl.DateTimeFormat("id-ID", {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(booking.bookingDate);
+    const formattedTotal = new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(booking.grandTotal);
+
+    const whatsappMessage = [
+      "*Pembayaran Lunas - Aurora Time Space*",
+      `Halo ${booking.user.name}, pembayaran Anda telah berhasil dikonfirmasi!`,
+      "",
+      `• Kode E-Ticket: *${booking.bookingCode}*`,
+      `• Ruang: ${booking.space.name}`,
+      `• Venue: ${booking.space.venue.name}`,
+      `• Tanggal: ${formattedDate}`,
+      `• Slot Jam: ${slotsText}`,
+      `• Total Bayar: ${formattedTotal}`,
+      "",
+      "Tunjukkan Kode E-Ticket di atas saat tiba di lokasi. Terima kasih!",
+    ].join("\n");
+
+    try {
+      await whatsappAdapter.sendText(targetPhone, whatsappMessage);
+    } catch (err) {
+      console.error(
+        `[postPayment:whatsapp] Gagal mengirim E-Ticket ${booking.bookingCode} ke ${targetPhone}:`,
+        err,
+      );
+    }
   }
 }
 

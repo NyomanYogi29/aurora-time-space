@@ -269,14 +269,14 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
 
 ## Fase 6 — WhatsApp Gateway & Webhook Integration (`apps/backend` + `apps/web`)
 
-- [ ] **6.1 Provider-Agnostic WhatsApp Adapter (`apps/backend/src/service/whatsapp/`)**
-  - [ ] Buat interface `WhatsAppProvider` (`sendText(phone, message)`, `verifyWebhook(req)`, `parseIncoming(payload)`).
-  - [ ] Implementasikan adapter untuk **Fonnte** (atau **WAHA** / **Meta Cloud API** via switch `WHATSAPP_PROVIDER`), plus mode `console` fallback jika token belum diisi saat testing lokal.
-  - [ ] Buat utility normalisasi nomor HP Indonesia (`08xx` / `+628xx` → `628xx`).
-- [ ] **6.2 Inbound WhatsApp Webhook (`POST /api/webhooks/whatsapp`)**
-  - [ ] Validasi webhook secret / token header (`WHATSAPP_WEBHOOK_SECRET`).
-  - [ ] Abaikan pesan dari grup / pesan kosong / pesan yang dikirim oleh bot sendiri.
-  - [ ] **No-LLM Registration Gate**:
+- [x] **6.1 Provider-Agnostic WhatsApp Adapter (`apps/backend/src/service/whatsapp/`)**
+  - [x] Buat interface `WhatsAppProvider` (`sendText(phone, message)`, `verifyWebhook(req)`, `parseIncoming(payload)`).
+  - [x] Implementasikan adapter untuk **Fonnte** (atau **WAHA** / **Meta Cloud API** via switch `WHATSAPP_PROVIDER`), plus mode `console` fallback jika token belum diisi saat testing lokal.
+  - [x] Buat utility normalisasi nomor HP Indonesia (`08xx` / `+628xx` → `628xx`).
+- [x] **6.2 Inbound WhatsApp Webhook (`POST /api/webhooks/whatsapp`)**
+  - [x] Validasi webhook secret / token header (`WHATSAPP_WEBHOOK_SECRET`).
+  - [x] Abaikan pesan dari grup / pesan kosong / pesan yang dikirim oleh bot sendiri.
+  - [x] **No-LLM Registration Gate**:
     1. Cari `User` berdasarkan `phoneNumber` yang sudah dinormalisasi.
     2. Jika **belum terdaftar**:
        - *Jangan panggil OpenRouter API.*
@@ -286,12 +286,12 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
        - Teruskan pesan ke `aiService.processMessage({ userId, channel: "WHATSAPP", externalChatId: phoneNumber, message })`.
        - Format respons AI (teks ringkas ramah WhatsApp: daftar ruangan, jam kosong, atau **link pembayaran Midtrans Sandbox langsung di chat WA**).
        - Kirim balasan via `whatsappAdapter.sendText(phoneNumber, replyText)`.
-- [ ] **6.3 Alur Registrasi & Linking Akun WhatsApp (`apps/backend` + `apps/web`)**
-  - [ ] `GET /api/whatsapp/token/:token` (public) — validasi token belum expired/terpakai & kembalikan masked phone number untuk UI registrasi.
-  - [ ] `POST /api/whatsapp/link-account` (`requireAuth`) — konsumsi `wa_token`, simpan `phoneNumber` & `whatsappVerified = true` ke akun `User`, kirim pesan sambutan ke WhatsApp user bahwa akun sudah terhubung dengan Rora AI.
-  - [ ] Update `apps/web/src/app/register/page.tsx` & `RegisterForm.tsx` untuk membaca `?wa_token=...`, menampilkan banner *"Menghubungkan akun dengan WhatsApp Anda"*, memanggil `/api/whatsapp/link-account` setelah verifikasi/login, dan menampilkan tombol redirect kembali ke `https://wa.me/${WHATSAPP_BOT_NUMBER}`.
-- [ ] **6.4 Outbound Notifikasi Webhook Midtrans → WhatsApp**
-  - [ ] Saat `POST /api/webhooks/midtrans` mengubah status booking ke `CONFIRMED`, jika `booking.user.phoneNumber` ada → kirim pesan WhatsApp berisi:
+- [x] **6.3 Alur Registrasi & Linking Akun WhatsApp (`apps/backend` + `apps/web`)**
+  - [x] `GET /api/whatsapp/token/:token` (public) — validasi token belum expired/terpakai & kembalikan masked phone number untuk UI registrasi.
+  - [x] `POST /api/whatsapp/link-account` (`requireAuth`) — konsumsi `wa_token`, simpan `phoneNumber` & `whatsappVerified = true` ke akun `User`, kirim pesan sambutan ke WhatsApp user bahwa akun sudah terhubung dengan Rora AI.
+  - [x] Update `apps/web/src/app/register/page.tsx` & `RegisterForm.tsx` untuk membaca `?wa_token=...`, menampilkan banner *"Menghubungkan akun dengan WhatsApp Anda"*, memanggil `/api/whatsapp/link-account` setelah verifikasi/login, dan menampilkan tombol redirect kembali ke `https://wa.me/${WHATSAPP_BOT_NUMBER}`.
+- [x] **6.4 Outbound Notifikasi Webhook Midtrans → WhatsApp**
+  - [x] Saat `POST /api/webhooks/midtrans` mengubah status booking ke `CONFIRMED`, jika `booking.user.phoneNumber` ada → kirim pesan WhatsApp berisi:
     - Konfirmasi pembayaran lunas,
     - Kode E-Ticket (`bookingCode`),
     - Nama ruang, venue, tanggal, slot jam, dan total bayar.

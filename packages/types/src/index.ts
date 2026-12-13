@@ -13,3 +13,4 @@ export * from "./validators/vendor";
 export * from "./validators/admin";
 export * from "./validators/payments";
 export * from "./validators/ai";
+export * from "./validators/whatsapp";

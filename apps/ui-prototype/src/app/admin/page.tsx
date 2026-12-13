@@ -35,7 +35,7 @@ export default function AdminControlPage() {
 
   // 3. AI Module & Guardrails
   const [systemPrompt, setSystemPrompt] = useState(
-    "Kamu adalah Rora, asisten virtual resmi Aurora Time Space. Jawab hanya pertanyaan seputar ketersediaan jadwal, fasilitas, dan tarif sewa Meeting Room, Coworking Space, atau Music Studio. Tolak secara sopan permintaan di luar topik penyewaan ruang.",
+    "Kamu adalah Aura, asisten virtual resmi Aurora Time Space. Jawab hanya pertanyaan seputar ketersediaan jadwal, fasilitas, dan tarif sewa Meeting Room, Coworking Space, atau Music Studio. Tolak secara sopan permintaan di luar topik penyewaan ruang.",
   );
   const [promptSaved, setPromptSaved] = useState(false);
 
@@ -247,7 +247,7 @@ export default function AdminControlPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-6 p-6 rounded-lg border border-(--border-subtle) bg-(--bg-surface) space-y-4">
             <h2 className="text-base font-semibold text-(--text-primary)">
-              Persona &amp; System Prompt Rora AI
+              Persona &amp; System Prompt Aura AI
             </h2>
             <p className="text-xs text-(--text-muted)">
               Instruksi inti yang mengikat perilaku chatbot di Web Drawer dan

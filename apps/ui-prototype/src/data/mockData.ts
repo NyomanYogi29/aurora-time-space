@@ -158,9 +158,9 @@ export const MOCK_SPACES: SpaceItem[] = [
 ];
 
 export const AI_AGENT_CONFIG = {
-  name: "Rora",
+  name: "Aura",
   roleTitle: "Aurora Space Concierge",
   avatarInitial: "R",
   welcomeMessage:
-    "Halo! Saya Rora, asisten AI Aurora Time Space. Sebutkan kategori ruang (Meeting Room, Coworking, atau Music Studio), budget per jam, dan jadwal yang Anda cari!",
+    "Halo! Saya Aura, asisten AI Aurora Time Space. Sebutkan kategori ruang (Meeting Room, Coworking, atau Music Studio), budget per jam, dan jadwal yang Anda cari!",
 };

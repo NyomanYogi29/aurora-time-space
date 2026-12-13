@@ -11,6 +11,7 @@ import { reviewRoute } from "./review.route";
 import { spaceRoute } from "./space.route";
 import { vendorRoute } from "./vendor.route";
 import { webhookRoute } from "./webhook.route";
+import { whatsappRoute } from "./whatsapp.route";
 
 type RouteEntry = {
   path: string;
@@ -24,6 +25,7 @@ const featureRoutes: RouteEntry[] = [
   { path: "/", router: healthRoute },
   { path: "/api/spaces", router: spaceRoute },
   { path: "/api/webhooks", router: webhookRoute },
+  { path: "/api/whatsapp", router: whatsappRoute },
 
   // 2. Protected Route
   { path: "/api/bookings", router: bookingRoute, middlewares: [requireAuth] },

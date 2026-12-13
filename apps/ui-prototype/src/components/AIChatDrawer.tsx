@@ -21,7 +21,7 @@ export default function AIChatDrawer() {
     {
       id: "m1",
       sender: "ai",
-      text: "Halo, saya Rora. Sebutkan kategori ruangan (Meeting Room, Coworking, atau Studio Musik), kapasitas orang, dan budget per jam yang Anda cari.",
+      text: "Halo, saya Aura. Sebutkan kategori ruangan (Meeting Room, Coworking, atau Studio Musik), kapasitas orang, dan budget per jam yang Anda cari.",
     },
   ]);
 
@@ -107,7 +107,7 @@ export default function AIChatDrawer() {
         className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md bg-(--text-primary) hover:bg-zinc-800 text-white text-xs font-semibold shadow-md flex items-center gap-2 cursor-pointer"
       >
         <span className="w-2 h-2 rounded-xs bg-(--accent-primary)" />
-        <span>{isOpen ? "Tutup Rora AI" : "Tanya Rora AI"}</span>
+        <span>{isOpen ? "Tutup Aura AI" : "Tanya Aura AI"}</span>
       </button>
 
       {/* Drawer Panel */}
@@ -117,7 +117,7 @@ export default function AIChatDrawer() {
           <div className="p-4 border-b border-(--border-subtle) bg-(--bg-subtle) flex items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold text-(--text-primary)">
-                Rora • Asisten Ruang
+                Aura • Asisten Ruang
               </div>
               <div className="text-[11px] text-(--text-muted)">
                 Database Grounded + Guardrails

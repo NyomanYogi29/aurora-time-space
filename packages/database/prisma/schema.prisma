@@ -348,7 +348,7 @@ model WaRegistrationToken {
 
 model AiAgentConfig {
   id             String   @id @default(cuid())
-  name           String   @default("Rora")
+  name           String   @default("Aura")
   avatarUrl      String?
   persona        String
   systemPrompt   String
