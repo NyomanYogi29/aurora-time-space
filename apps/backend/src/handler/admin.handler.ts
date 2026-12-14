@@ -3,8 +3,12 @@ import {
   adminSpacesQuerySchema,
   adminTransactionsQuerySchema,
   adminUsersQuerySchema,
+  adminVendorApplicationsQuerySchema,
+  adminVenuesQuerySchema,
   idParamSchema,
   moderateSpaceSchema,
+  reviewVendorApplicationSchema,
+  updateAdminVenueSchema,
   updateAiConfigSchema,
   updateUserRoleSchema,
 } from "@aurora/types";
@@ -95,4 +99,54 @@ export const getAdminAiGuardrailLogs = async (c: AuthContext) => {
     200,
     result.pagination,
   );
+};
+
+export const getAdminVenues = async (c: AuthContext) => {
+  const query = adminVenuesQuerySchema.parse(c.req.query());
+  const result = await adminService.listVenues({
+    page: query.page,
+    per_page: query.per_page,
+    search: query.search,
+    ...(query.isVerified !== undefined
+      ? { isVerified: query.isVerified === "true" }
+      : {}),
+  });
+  return ok(c, result.items, "Admin venues fetched", 200, result.pagination);
+};
+
+export const updateAdminVenue = async (c: AuthContext) => {
+  const { id } = idParamSchema.parse(c.req.param());
+  const body = updateAdminVenueSchema.parse(await c.req.json());
+  const updated = await adminService.updateVenue(id, body);
+  return ok(c, updated, "Venue updated");
+};
+
+export const deleteAdminVenue = async (c: AuthContext) => {
+  const { id } = idParamSchema.parse(c.req.param());
+  const deleted = await adminService.deleteVenue(id);
+  return ok(c, deleted, "Venue deleted");
+};
+
+export const getAdminVendorApplications = async (c: AuthContext) => {
+  const query = adminVendorApplicationsQuerySchema.parse(c.req.query());
+  const result = await adminService.listVendorApplications(query);
+  return ok(
+    c,
+    result.items,
+    "Vendor applications fetched",
+    200,
+    result.pagination,
+  );
+};
+
+export const reviewAdminVendorApplication = async (c: AuthContext) => {
+  const actor = c.get("user");
+  const { id } = idParamSchema.parse(c.req.param());
+  const body = reviewVendorApplicationSchema.parse(await c.req.json());
+  const updated = await adminService.reviewVendorApplication(
+    id,
+    actor.id,
+    body,
+  );
+  return ok(c, updated, "Vendor application reviewed");
 };

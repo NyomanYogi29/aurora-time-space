@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { CreateSpaceRequest, SpaceStatus } from "@aurora/types";
+import type {
+  CreateSpaceRequest,
+  CreateVenueRequest,
+  SpaceStatus,
+} from "@aurora/types";
 import { DataState, EmptyState } from "@aurora/ui/components/data-state";
 import { Badge } from "@aurora/ui/components/ui/badge";
 import { Button } from "@aurora/ui/components/ui/button";
@@ -9,8 +13,9 @@ import { Card } from "@aurora/ui/components/ui/card";
 import { Skeleton } from "@aurora/ui/components/ui/skeleton";
 import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Building2, Plus } from "lucide-react";
 import { AddNewSpace } from "@/components/vendor/AddNewSpace";
+import { AddNewVenue } from "@/components/vendor/AddNewVenue";
 import { ETicketSubmissionForm } from "@/components/vendor/eTicketSubmissionForm";
 import { formatDateId, formatRupiah } from "@/lib/constants";
 import { vendorService } from "@/service/vendor.service";
@@ -33,6 +38,7 @@ const SUBMISSION_STATUS_VARIANT: Record<
 export default function VendorDashboardPage() {
   const queryClient = useQueryClient();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isAddVenueOpen, setIsAddVenueOpen] = useState(false);
 
   const dashboardQuery = useQuery({
     queryKey: ["vendor", "dashboard"],
@@ -53,6 +59,20 @@ export default function VendorDashboardPage() {
     queryKey: ["vendor", "bookings", { status: "CONFIRMED", per_page: 20 }],
     queryFn: () =>
       vendorService.getBookings({ status: "CONFIRMED", per_page: 20 }),
+  });
+
+  const createVenueMutation = useMutation({
+    mutationFn: (payload: CreateVenueRequest) =>
+      vendorService.createVenue(payload),
+    onSuccess: (created) => {
+      toast.success(`Venue "${created.name}" berhasil ditambahkan.`);
+      void queryClient.invalidateQueries({ queryKey: ["vendor"] });
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal menambahkan venue.",
+      );
+    },
   });
 
   const createSpaceMutation = useMutation({
@@ -115,14 +135,26 @@ export default function VendorDashboardPage() {
               : "Kelola verifikasi E-Ticket penyewa dan unit ruangan Anda."}
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={() => setIsAddModalOpen(true)}
-          className="min-h-10 px-4 text-xs font-semibold self-start md:self-auto"
-        >
-          <Plus className="size-3.5" aria-hidden="true" />
-          Tambah Unit Ruang
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setIsAddVenueOpen(true)}
+            className="min-h-10 px-4 text-xs font-semibold"
+          >
+            <Building2 className="size-3.5" aria-hidden="true" />
+            Tambah Venue
+          </Button>
+          <Button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
+            disabled={venues.length === 0}
+            className="min-h-10 px-4 text-xs font-semibold"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            Tambah Unit Ruang
+          </Button>
+        </div>
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -262,6 +294,14 @@ export default function VendorDashboardPage() {
           </div>
         </section>
       )}
+
+      <AddNewVenue
+        open={isAddVenueOpen}
+        onOpenChange={setIsAddVenueOpen}
+        onCreateVenue={async (payload) => {
+          await createVenueMutation.mutateAsync(payload);
+        }}
+      />
 
       <AddNewSpace
         open={isAddModalOpen}

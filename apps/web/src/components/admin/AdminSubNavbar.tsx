@@ -3,15 +3,19 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  BadgeCheck,
   Bot,
   Building2,
   LayoutDashboard,
   ReceiptText,
+  Store,
   Users,
 } from "lucide-react";
 
 const ADMIN_NAV_ITEMS = [
   { href: "/admin", label: "Ringkasan & Moderasi", icon: LayoutDashboard },
+  { href: "/admin/vendor-applications", label: "Pengajuan Vendor", icon: Store },
+  { href: "/admin/venues", label: "Verifikasi Mitra", icon: BadgeCheck },
   { href: "/admin/spaces", label: "Audit Katalog Ruang", icon: Building2 },
   { href: "/admin/transactions", label: "Transaksi Midtrans", icon: ReceiptText },
   { href: "/admin/users", label: "Mitra & Pengguna", icon: Users },

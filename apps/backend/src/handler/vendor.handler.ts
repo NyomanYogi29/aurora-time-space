@@ -49,6 +49,12 @@ export const updateVendorVenue = async (c: AuthContext) => {
   return ok(c, venue, "Venue updated");
 };
 
+export const deleteVendorVenue = async (c: AuthContext) => {
+  const { id } = idParamSchema.parse(c.req.param());
+  const deleted = await vendorService.deleteVenue(id, toActor(c));
+  return ok(c, deleted, "Venue deleted");
+};
+
 export const getVendorSpaces = async (c: AuthContext) => {
   const user = c.get("user");
   const spaces = await vendorService.listSpaces(user.id);

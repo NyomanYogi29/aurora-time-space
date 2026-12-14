@@ -46,6 +46,13 @@ export const vendorService = {
     return res.data;
   },
 
+  async deleteVenue(id: string): Promise<{ deleted: boolean }> {
+    const res = await api.delete<{ deleted: boolean }>(
+      `/api/vendor/venues/${encodeURIComponent(id)}`,
+    );
+    return res.data;
+  },
+
   async getSpaces(): Promise<SpaceSummaryDto[]> {
     const res = await api.get<SpaceSummaryDto[]>("/api/vendor/spaces");
     return res.data;

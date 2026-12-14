@@ -22,3 +22,7 @@ export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "EXPIRED";
 export type ChatChannel = "WEB" | "WHATSAPP";
 
 export type ChatMessageRole = "USER" | "ASSISTANT" | "TOOL";
+
+export type VendorApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export type VendorOwnershipType = "OWNER" | "MANAGER";

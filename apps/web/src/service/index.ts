@@ -5,4 +5,5 @@ export * from "./payments.service";
 export * from "./profile.service";
 export * from "./spaces.service";
 export * from "./vendor.service";
+export * from "./vendorApplication.service";
 export * from "./whatsapp.service";

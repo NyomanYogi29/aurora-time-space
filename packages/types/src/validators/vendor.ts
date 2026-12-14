@@ -100,3 +100,82 @@ export const presignSpaceImageSchema = z.object({
   fileSize: z.number().int().min(1, "Ukuran file harus lebih dari 0 byte"),
   spaceId: z.string().trim().min(1).optional(),
 });
+
+export const MAX_VENDOR_DOCUMENT_BYTES = 10 * 1024 * 1024; // 10 MB
+
+export const presignVendorDocumentSchema = z
+  .object({
+    documentType: z.enum(["PROPOSAL_PDF", "OWNERSHIP_PROOF"]),
+    fileName: z.string().trim().min(1, "Nama file wajib diisi").max(255),
+    contentType: z.enum(
+      ["application/pdf", "image/jpeg", "image/png", "image/webp"],
+      {
+        message: "Format file harus PDF, JPEG, PNG, atau WebP",
+      },
+    ),
+    fileSize: z
+      .number()
+      .int()
+      .min(1, "Ukuran file harus lebih dari 0 byte")
+      .max(MAX_VENDOR_DOCUMENT_BYTES, "Ukuran dokumen maksimal 10 MB"),
+  })
+  .refine(
+    (data) =>
+      data.documentType !== "PROPOSAL_PDF" ||
+      data.contentType === "application/pdf",
+    {
+      message: "Proposal venue wajib berformat PDF",
+      path: ["contentType"],
+    },
+  );
+
+export const submitVendorApplicationSchema = z.object({
+  businessName: z
+    .string()
+    .trim()
+    .min(2, "Nama bisnis/usaha minimal 2 karakter")
+    .max(120, "Nama bisnis/usaha maksimal 120 karakter"),
+  venueName: z
+    .string()
+    .trim()
+    .min(2, "Nama venue minimal 2 karakter")
+    .max(120, "Nama venue maksimal 120 karakter"),
+  ownershipType: z.enum(["OWNER", "MANAGER"], {
+    message: "Pilih status kepemilikan/pengelolaan",
+  }),
+  city: z
+    .string()
+    .trim()
+    .min(2, "Kota minimal 2 karakter")
+    .max(80, "Kota maksimal 80 karakter"),
+  address: z
+    .string()
+    .trim()
+    .min(5, "Alamat lengkap minimal 5 karakter")
+    .max(300, "Alamat lengkap maksimal 300 karakter"),
+  googleMapsUrl: z
+    .string()
+    .trim()
+    .url("Link Google Maps harus berupa URL yang valid"),
+  phoneNumber: z
+    .string()
+    .trim()
+    .min(8, "Nomor telepon/WhatsApp minimal 8 digit")
+    .max(20, "Nomor telepon/WhatsApp maksimal 20 digit"),
+  description: z
+    .string()
+    .trim()
+    .max(1000, "Deskripsi maksimal 1000 karakter")
+    .optional(),
+  proposalPdfUrl: z
+    .string()
+    .trim()
+    .url("Proposal PDF wajib diunggah"),
+  ownershipProofUrl: z
+    .string()
+    .trim()
+    .url("Bukti kepemilikan/hak kelola wajib diunggah"),
+  agreedToTerms: z.boolean().refine((val) => val === true, {
+    message: "Anda harus menyetujui pernyataan keaslian dokumen dan syarat mitra",
+  }),
+});

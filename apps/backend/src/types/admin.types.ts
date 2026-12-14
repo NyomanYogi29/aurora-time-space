@@ -3,6 +3,7 @@ import type {
   PaymentStatus,
   Role,
   SpaceStatus,
+  VendorApplicationStatus,
 } from "@aurora/database";
 
 export interface AdminPaginationFilter {
@@ -23,5 +24,16 @@ export interface AdminListUsersFilter extends AdminPaginationFilter {
 export interface AdminListTransactionsFilter extends AdminPaginationFilter {
   bookingStatus?: BookingStatus;
   paymentStatus?: PaymentStatus;
+  search?: string;
+}
+
+export interface AdminListVenuesFilter extends AdminPaginationFilter {
+  isVerified?: boolean;
+  search?: string;
+}
+
+export interface AdminListVendorApplicationsFilter
+  extends AdminPaginationFilter {
+  status?: VendorApplicationStatus;
   search?: string;
 }

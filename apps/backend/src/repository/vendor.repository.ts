@@ -106,6 +106,12 @@ export const vendorRepository = {
     });
   },
 
+  async deleteVenue(id: string) {
+    return prisma.venue.delete({
+      where: { id },
+    });
+  },
+
   async findSpacesByVendor(vendorId: string) {
     return prisma.space.findMany({
       where: { venue: { vendorId } },
