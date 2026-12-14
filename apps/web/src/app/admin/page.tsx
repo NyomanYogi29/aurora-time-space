@@ -116,6 +116,25 @@ export default function AdminDashboardPage() {
         </Card>
       </section>
 
+      <Card className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-(--accent-primary)/30 bg-(--accent-primary)/5">
+        <div className="space-y-1">
+          <div className="text-xs font-semibold uppercase tracking-wide text-(--accent-primary)">
+            Pengajuan Vendor Baru
+          </div>
+          <p className="text-sm text-(--text-primary) font-medium">
+            {stats?.pendingVendorApplications
+              ? `Ada ${stats.pendingVendorApplications} pengajuan vendor yang menunggu peninjauan dokumen & persetujuan.`
+              : "Tidak ada pengajuan vendor baru yang menunggu persetujuan saat ini."}
+          </p>
+        </div>
+        <Link
+          href="/admin/vendor-applications"
+          className="min-h-10 shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-xs font-semibold text-(--accent-contrast) transition"
+        >
+          Tinjau Pengajuan Vendor →
+        </Link>
+      </Card>
+
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-(--text-primary)">

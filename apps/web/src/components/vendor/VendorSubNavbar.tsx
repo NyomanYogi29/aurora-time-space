@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarClock, ClipboardCheck, DoorOpen, Wallet } from 'lucide-react';
+import { Building2, CalendarClock, ClipboardCheck, DoorOpen, Wallet } from 'lucide-react';
 
 const VENDOR_NAV_ITEMS = [
   { href: '/vendor', label: 'Check-in & Ringkasan', icon: ClipboardCheck },
+  { href: '/vendor/venues', label: 'Lokasi & Venue', icon: Building2 },
   { href: '/vendor/spaces', label: 'Unit Ruang & Alat Tambahan', icon: DoorOpen },
   { href: '/vendor/schedule', label: 'Kalender & Maintenance', icon: CalendarClock },
   { href: '/vendor/bookings', label: 'Pesanan & Pendapatan', icon: Wallet },
@@ -37,10 +38,6 @@ export function VendorSubNavbar() {
             );
           })}
         </nav>
-
-        <span className="hidden md:inline-block text-[11px] font-medium text-(--text-muted) shrink-0">
-          Mitra Venue: <strong className="text-(--text-primary)">Aurora Hub Renon</strong>
-        </span>
       </div>
     </div>
   );

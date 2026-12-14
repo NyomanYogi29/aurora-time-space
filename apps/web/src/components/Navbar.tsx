@@ -33,14 +33,18 @@ function VendorNavButton() {
 
   if (!canAccessVendor) {
     return (
-      <span
-        aria-disabled="true"
-        title="Khusus akun Vendor atau Admin"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-(--text-muted)/60 cursor-not-allowed select-none"
+      <Link
+        href="/become-vendor"
+        title="Jadi Vendor & Buka Venue"
+        aria-label="Jadi Vendor & Buka Venue"
+        className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-(--text-muted)/70 hover:text-(--accent-primary) transition"
       >
-        <Store className="size-4" aria-hidden="true" />
-        <span>Vendor</span>
-      </span>
+        <Store className="size-4 shrink-0" aria-hidden="true" />
+        <span className="group-hover:hidden">Vendor</span>
+        <span className="hidden group-hover:inline font-semibold">
+          Jadi Vendor &amp; Buka Venue
+        </span>
+      </Link>
     );
   }
 

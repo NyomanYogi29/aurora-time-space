@@ -51,3 +51,26 @@ export const updateAiConfigSchema = z.object({
     .optional(),
   isActive: z.boolean().optional(),
 });
+
+export const adminVenuesQuerySchema = adminPaginationQuerySchema.extend({
+  isVerified: z.enum(["true", "false"]).optional(),
+  search: z.string().trim().optional(),
+});
+
+export const updateAdminVenueSchema = z.object({
+  name: z.string().trim().min(2, "Nama venue minimal 2 karakter").optional(),
+  city: z.string().trim().min(2, "Kota minimal 2 karakter").optional(),
+  address: z.string().trim().min(5, "Alamat minimal 5 karakter").optional(),
+  description: z.string().trim().nullable().optional(),
+  isVerified: z.boolean().optional(),
+});
+
+export const adminVendorApplicationsQuerySchema = adminPaginationQuerySchema.extend({
+  status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
+  search: z.string().trim().optional(),
+});
+
+export const reviewVendorApplicationSchema = z.object({
+  status: z.enum(["APPROVED", "REJECTED"]),
+  rejectionReason: z.string().trim().max(500).optional(),
+});

@@ -132,6 +132,17 @@ export const vendorService = {
     };
   },
 
+  async deleteVenue(id: string, actor: Actor) {
+    const existing = await vendorRepository.findVenueById(id);
+    if (!existing) {
+      throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
+    }
+    assertOwnership(existing.vendorId, actor);
+
+    await vendorRepository.deleteVenue(id);
+    return { deleted: true };
+  },
+
   async listSpaces(vendorId: string) {
     return vendorRepository.findSpacesByVendor(vendorId);
   },

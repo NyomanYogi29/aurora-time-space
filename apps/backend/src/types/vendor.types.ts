@@ -4,6 +4,7 @@ import type {
   CreateMaintenanceSlotRequest,
   CreateSpaceRequest,
   CreateVenueRequest,
+  SubmitVendorApplicationRequest,
   UpdateAddOnRequest,
   UpdateSpaceRequest,
   UpdateVenueRequest,
@@ -49,4 +50,9 @@ export interface UpdateAddOnData
 export interface CreateMaintenanceSlotData
   extends Omit<CreateMaintenanceSlotRequest, "date"> {
   date: Date;
+}
+
+export interface CreateVendorApplicationData
+  extends SubmitVendorApplicationRequest {
+  userId: string;
 }

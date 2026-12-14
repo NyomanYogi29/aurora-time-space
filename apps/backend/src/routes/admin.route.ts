@@ -3,13 +3,18 @@ import {
   adminSpacesQuerySchema,
   adminTransactionsQuerySchema,
   adminUsersQuerySchema,
+  adminVendorApplicationsQuerySchema,
+  adminVenuesQuerySchema,
   idParamSchema,
   moderateSpaceSchema,
+  reviewVendorApplicationSchema,
+  updateAdminVenueSchema,
   updateAiConfigSchema,
   updateUserRoleSchema,
 } from "@aurora/types";
 import { Hono } from "hono";
 import {
+  deleteAdminVenue,
   getAdminAiConfig,
   getAdminAiConversations,
   getAdminAiGuardrailLogs,
@@ -17,9 +22,13 @@ import {
   getAdminSpaces,
   getAdminTransactions,
   getAdminUsers,
+  getAdminVendorApplications,
+  getAdminVenues,
   moderateAdminSpace,
+  reviewAdminVendorApplication,
   updateAdminAiConfig,
   updateAdminUserRole,
+  updateAdminVenue,
 } from "../handler/admin.handler";
 import type { AuthVariables } from "../middleware/authMiddleware";
 import { validate } from "../middleware/validateMiddleware";
@@ -60,4 +69,23 @@ export const adminRoute = new Hono<{ Variables: AuthVariables }>()
     "/ai/guardrail-logs",
     validate("query", adminPaginationQuerySchema),
     getAdminAiGuardrailLogs,
+  )
+  .get("/venues", validate("query", adminVenuesQuerySchema), getAdminVenues)
+  .patch(
+    "/venues/:id",
+    validate("param", idParamSchema),
+    validate("json", updateAdminVenueSchema),
+    updateAdminVenue,
+  )
+  .delete("/venues/:id", validate("param", idParamSchema), deleteAdminVenue)
+  .get(
+    "/vendor-applications",
+    validate("query", adminVendorApplicationsQuerySchema),
+    getAdminVendorApplications,
+  )
+  .patch(
+    "/vendor-applications/:id/review",
+    validate("param", idParamSchema),
+    validate("json", reviewVendorApplicationSchema),
+    reviewAdminVendorApplication,
   );

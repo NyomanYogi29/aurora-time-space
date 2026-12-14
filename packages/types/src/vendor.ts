@@ -1,4 +1,9 @@
-import type { AddOnPricingUnit, SpaceCategory } from "./common";
+import type {
+  AddOnPricingUnit,
+  SpaceCategory,
+  VendorApplicationStatus,
+  VendorOwnershipType,
+} from "./common";
 
 export interface CreateVenueRequest {
   name: string;
@@ -103,4 +108,54 @@ export interface PresignSpaceImageResponse {
   headers: Record<string, string>;
   expiresIn: number;
   maxFileSizeBytes: number;
+}
+
+export interface VendorApplicationDto {
+  id: string;
+  userId: string;
+  businessName: string;
+  venueName: string;
+  ownershipType: VendorOwnershipType;
+  city: string;
+  address: string;
+  googleMapsUrl: string | null;
+  phoneNumber: string;
+  description: string | null;
+  proposalPdfUrl: string | null;
+  ownershipProofUrl: string | null;
+  agreedToTerms: boolean;
+  status: VendorApplicationStatus;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubmitVendorApplicationRequest {
+  businessName: string;
+  venueName: string;
+  ownershipType: VendorOwnershipType;
+  city: string;
+  address: string;
+  googleMapsUrl: string;
+  phoneNumber: string;
+  description?: string;
+  proposalPdfUrl: string;
+  ownershipProofUrl: string;
+  agreedToTerms: boolean;
+}
+
+export type AllowedVendorDocumentMime =
+  | "application/pdf"
+  | "image/jpeg"
+  | "image/png"
+  | "image/webp";
+
+export type VendorDocumentType = "PROPOSAL_PDF" | "OWNERSHIP_PROOF";
+
+export interface PresignVendorDocumentRequest {
+  documentType: VendorDocumentType;
+  fileName: string;
+  contentType: AllowedVendorDocumentMime;
+  fileSize: number;
 }

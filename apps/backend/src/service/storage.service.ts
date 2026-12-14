@@ -3,17 +3,27 @@ import { prisma, Role } from "@aurora/database";
 import { env } from "@aurora/env";
 import type {
   AllowedSpaceImageMime,
+  AllowedVendorDocumentMime,
   PresignSpaceImageRequest,
   PresignSpaceImageResponse,
+  PresignVendorDocumentRequest,
 } from "@aurora/types";
 import { Files } from "files-sdk";
 import { neon } from "files-sdk/neon";
 import { ApiError } from "../lib/errors";
 
 const MAX_SPACE_IMAGES = 3;
+const MAX_VENDOR_DOCUMENT_BYTES = 10 * 1024 * 1024;
 const PRESIGN_EXPIRES_IN_SECONDS = 600;
 
 const MIME_TO_EXT: Record<AllowedSpaceImageMime, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+const DOC_MIME_TO_EXT: Record<AllowedVendorDocumentMime, string> = {
+  "application/pdf": "pdf",
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
@@ -145,6 +155,51 @@ export const storageService = {
       headers: signed.method === "PUT" ? (signed.headers ?? {}) : {},
       expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
       maxFileSizeBytes,
+    };
+  },
+
+  async presignVendorDocumentUpload(
+    userId: string,
+    input: PresignVendorDocumentRequest,
+  ): Promise<PresignSpaceImageResponse> {
+    if (input.fileSize > MAX_VENDOR_DOCUMENT_BYTES) {
+      throw new ApiError(
+        400,
+        "Ukuran dokumen maksimal 10 MB",
+        "FILE_TOO_LARGE",
+      );
+    }
+
+    if (
+      input.documentType === "PROPOSAL_PDF" &&
+      input.contentType !== "application/pdf"
+    ) {
+      throw new ApiError(
+        400,
+        "Proposal venue wajib berformat PDF",
+        "INVALID_DOCUMENT_TYPE",
+      );
+    }
+
+    const ext = DOC_MIME_TO_EXT[input.contentType];
+    const folder =
+      input.documentType === "PROPOSAL_PDF" ? "proposals" : "ownership-proofs";
+    const key = `vendor-applications/${userId}/${folder}/${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
+
+    const files = getStorageClient();
+    const signed = await files.signedUploadUrl(key, {
+      contentType: input.contentType,
+      expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
+    });
+
+    return {
+      uploadUrl: signed.url,
+      publicUrl: buildPublicObjectUrl(key),
+      key,
+      method: signed.method,
+      headers: signed.method === "PUT" ? (signed.headers ?? {}) : {},
+      expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
+      maxFileSizeBytes: MAX_VENDOR_DOCUMENT_BYTES,
     };
   },
 };

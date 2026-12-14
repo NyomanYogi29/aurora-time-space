@@ -22,6 +22,7 @@ import {
   deleteVendorAddOn,
   deleteVendorMaintenance,
   deleteVendorSpace,
+  deleteVendorVenue,
   getVendorBookings,
   getVendorDashboard,
   getVendorMaintenance,
@@ -46,6 +47,7 @@ export const vendorRoute = new Hono<{ Variables: AuthVariables }>()
     validate("json", updateVenueSchema),
     updateVendorVenue,
   )
+  .delete("/venues/:id", validate("param", idParamSchema), deleteVendorVenue)
   .get("/spaces", getVendorSpaces)
   .post("/spaces", validate("json", createSpaceSchema), createVendorSpace)
   .patch(

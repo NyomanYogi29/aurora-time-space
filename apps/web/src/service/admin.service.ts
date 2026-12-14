@@ -2,6 +2,8 @@ import type {
   AdminDashboardStatsDto,
   AdminTransactionDto,
   AdminUserDto,
+  AdminVendorApplicationDto,
+  AdminVenueDto,
   AiConfigDto,
   AiConversationDto,
   AiGuardrailLogDto,
@@ -9,11 +11,14 @@ import type {
   ModerateSpaceRequest,
   Pagination,
   PaymentStatus,
+  ReviewVendorApplicationRequest,
   SpaceStatus,
   SpaceSummaryDto,
+  UpdateAdminVenueRequest,
   UpdateAiConfigRequest,
   UpdateUserRoleRequest,
   UserRole,
+  VendorApplicationStatus,
 } from "@aurora/types";
 import { api } from "@/lib/axios";
 
@@ -126,5 +131,63 @@ export const adminService = {
       items: res.data,
       pagination: res.pagination,
     };
+  },
+
+  async getVenues(params?: {
+    isVerified?: "true" | "false";
+    search?: string;
+    page?: number;
+    per_page?: number;
+  }): Promise<{ items: AdminVenueDto[]; pagination?: Pagination }> {
+    const res = await api.get<AdminVenueDto[]>("/api/admin/venues", { params });
+    return {
+      items: res.data,
+      pagination: res.pagination,
+    };
+  },
+
+  async updateVenue(
+    id: string,
+    payload: UpdateAdminVenueRequest,
+  ): Promise<AdminVenueDto> {
+    const res = await api.patch<AdminVenueDto>(
+      `/api/admin/venues/${encodeURIComponent(id)}`,
+      payload,
+    );
+    return res.data;
+  },
+
+  async deleteVenue(id: string): Promise<{ deleted: boolean }> {
+    const res = await api.delete<{ deleted: boolean }>(
+      `/api/admin/venues/${encodeURIComponent(id)}`,
+    );
+    return res.data;
+  },
+
+  async getVendorApplications(params?: {
+    status?: VendorApplicationStatus;
+    search?: string;
+    page?: number;
+    per_page?: number;
+  }): Promise<{ items: AdminVendorApplicationDto[]; pagination?: Pagination }> {
+    const res = await api.get<AdminVendorApplicationDto[]>(
+      "/api/admin/vendor-applications",
+      { params },
+    );
+    return {
+      items: res.data,
+      pagination: res.pagination,
+    };
+  },
+
+  async reviewVendorApplication(
+    id: string,
+    payload: ReviewVendorApplicationRequest,
+  ): Promise<AdminVendorApplicationDto> {
+    const res = await api.patch<AdminVendorApplicationDto>(
+      `/api/admin/vendor-applications/${encodeURIComponent(id)}/review`,
+      payload,
+    );
+    return res.data;
   },
 };

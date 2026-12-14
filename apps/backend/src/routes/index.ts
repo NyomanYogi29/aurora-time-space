@@ -11,6 +11,7 @@ import { profileRoute } from "./profile.route";
 import { reviewRoute } from "./review.route";
 import { spaceRoute } from "./space.route";
 import { vendorRoute } from "./vendor.route";
+import { vendorApplicationRoute } from "./vendorApplication.route";
 import { webhookRoute } from "./webhook.route";
 import { whatsappRoute } from "./whatsapp.route";
 
@@ -33,6 +34,11 @@ const featureRoutes: RouteEntry[] = [
   { path: "/api/reviews", router: reviewRoute, middlewares: [requireAuth] },
   { path: "/api/payments", router: paymentRoute, middlewares: [requireAuth] },
   { path: "/api/profile", router: profileRoute, middlewares: [requireAuth] },
+  {
+    path: "/api/vendor-applications",
+    router: vendorApplicationRoute,
+    middlewares: [requireAuth],
+  },
   { path: "/api/ai", router: aiRoute, middlewares: [requireAuth] },
 
   // 3. Role-protected Route

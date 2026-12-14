@@ -3,12 +3,16 @@ import type {
   AdminDashboardStatsDto,
   AdminTransactionDto,
   AdminUserDto,
+  AdminVendorApplicationDto,
+  AdminVenueDto,
   AiConfigDto,
   AiConversationDto,
   AiGuardrailLogDto,
   AiReasoningEffort,
   ModerateSpaceRequest,
   Pagination,
+  ReviewVendorApplicationRequest,
+  UpdateAdminVenueRequest,
   UpdateAiConfigRequest,
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
@@ -17,6 +21,8 @@ import type {
   AdminListSpacesFilter,
   AdminListTransactionsFilter,
   AdminListUsersFilter,
+  AdminListVendorApplicationsFilter,
+  AdminListVenuesFilter,
   AdminPaginationFilter,
 } from "../types";
 
@@ -196,6 +202,153 @@ export const adminService = {
         createdAt: log.createdAt.toISOString(),
       })),
       pagination: buildPagination(total, page, perPage),
+    };
+  },
+
+  async listVenues(filter: AdminListVenuesFilter): Promise<{
+    items: AdminVenueDto[];
+    pagination: Pagination;
+  }> {
+    const { items, total, page, perPage } =
+      await adminRepository.findVenues(filter);
+
+    return {
+      items: items.map((v) => ({
+        id: v.id,
+        vendorId: v.vendorId,
+        vendorName: v.vendor.name,
+        vendorEmail: v.vendor.email,
+        name: v.name,
+        city: v.city,
+        address: v.address,
+        description: v.description,
+        isVerified: v.isVerified,
+        spacesCount: v._count.spaces,
+        createdAt: v.createdAt.toISOString(),
+      })),
+      pagination: buildPagination(total, page, perPage),
+    };
+  },
+
+  async updateVenue(
+    id: string,
+    input: UpdateAdminVenueRequest,
+  ): Promise<AdminVenueDto> {
+    const existing = await adminRepository.findVenueById(id);
+    if (!existing) {
+      throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
+    }
+
+    const updated = await adminRepository.updateVenue(id, input);
+    return {
+      id: updated.id,
+      vendorId: updated.vendorId,
+      vendorName: updated.vendor.name,
+      vendorEmail: updated.vendor.email,
+      name: updated.name,
+      city: updated.city,
+      address: updated.address,
+      description: updated.description,
+      isVerified: updated.isVerified,
+      spacesCount: updated._count.spaces,
+      createdAt: updated.createdAt.toISOString(),
+    };
+  },
+
+  async deleteVenue(id: string): Promise<{ deleted: boolean }> {
+    const existing = await adminRepository.findVenueById(id);
+    if (!existing) {
+      throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
+    }
+
+    await adminRepository.deleteVenue(id);
+    return { deleted: true };
+  },
+
+  async listVendorApplications(filter: AdminListVendorApplicationsFilter): Promise<{
+    items: AdminVendorApplicationDto[];
+    pagination: Pagination;
+  }> {
+    const { items, total, page, perPage } =
+      await adminRepository.findVendorApplications(filter);
+
+    return {
+      items: items.map((app) => ({
+        id: app.id,
+        userId: app.userId,
+        userName: app.user.name,
+        userEmail: app.user.email,
+        userRole: app.user.role,
+        businessName: app.businessName,
+        venueName: app.venueName,
+        ownershipType: app.ownershipType,
+        city: app.city,
+        address: app.address,
+        googleMapsUrl: app.googleMapsUrl,
+        phoneNumber: app.phoneNumber,
+        description: app.description,
+        proposalPdfUrl: app.proposalPdfUrl,
+        ownershipProofUrl: app.ownershipProofUrl,
+        agreedToTerms: app.agreedToTerms,
+        status: app.status,
+        rejectionReason: app.rejectionReason,
+        reviewedAt: app.reviewedAt ? app.reviewedAt.toISOString() : null,
+        createdAt: app.createdAt.toISOString(),
+      })),
+      pagination: buildPagination(total, page, perPage),
+    };
+  },
+
+  async reviewVendorApplication(
+    id: string,
+    adminId: string,
+    input: ReviewVendorApplicationRequest,
+  ): Promise<AdminVendorApplicationDto> {
+    const existing = await adminRepository.findVendorApplicationById(id);
+    if (!existing) {
+      throw new ApiError(
+        404,
+        "Pengajuan vendor tidak ditemukan",
+        "VENDOR_APPLICATION_NOT_FOUND",
+      );
+    }
+
+    if (existing.status !== "PENDING") {
+      throw new ApiError(
+        400,
+        "Pengajuan vendor sudah diproses sebelumnya",
+        "VENDOR_APPLICATION_ALREADY_REVIEWED",
+      );
+    }
+
+    const updated = await adminRepository.reviewVendorApplication({
+      id,
+      adminId,
+      status: input.status,
+      rejectionReason: input.rejectionReason,
+    });
+
+    return {
+      id: updated.id,
+      userId: updated.userId,
+      userName: updated.user.name,
+      userEmail: updated.user.email,
+      userRole: updated.user.role,
+      businessName: updated.businessName,
+      venueName: updated.venueName,
+      ownershipType: updated.ownershipType,
+      city: updated.city,
+      address: updated.address,
+      googleMapsUrl: updated.googleMapsUrl,
+      phoneNumber: updated.phoneNumber,
+      description: updated.description,
+      proposalPdfUrl: updated.proposalPdfUrl,
+      ownershipProofUrl: updated.ownershipProofUrl,
+      agreedToTerms: updated.agreedToTerms,
+      status: updated.status,
+      rejectionReason: updated.rejectionReason,
+      reviewedAt: updated.reviewedAt ? updated.reviewedAt.toISOString() : null,
+      createdAt: updated.createdAt.toISOString(),
     };
   },
 };

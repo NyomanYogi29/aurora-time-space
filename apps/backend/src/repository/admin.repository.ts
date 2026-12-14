@@ -5,11 +5,13 @@ import {
   SpaceStatus,
   type Prisma,
 } from "@aurora/database";
-import type { UpdateAiConfigRequest } from "@aurora/types";
+import type { UpdateAdminVenueRequest, UpdateAiConfigRequest } from "@aurora/types";
 import type {
   AdminListSpacesFilter,
   AdminListTransactionsFilter,
   AdminListUsersFilter,
+  AdminListVendorApplicationsFilter,
+  AdminListVenuesFilter,
   AdminPaginationFilter,
 } from "../types";
 
@@ -18,6 +20,7 @@ export const adminRepository = {
     const [
       totalUsers,
       totalVendors,
+      pendingVendorApplications,
       pendingSpaces,
       approvedSpaces,
       totalBookings,
@@ -27,6 +30,7 @@ export const adminRepository = {
     ] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { role: Role.VENDOR } }),
+      prisma.vendorApplication.count({ where: { status: "PENDING" } }),
       prisma.space.count({ where: { status: SpaceStatus.PENDING_REVIEW } }),
       prisma.space.count({ where: { status: SpaceStatus.APPROVED } }),
       prisma.booking.count(),
@@ -43,6 +47,7 @@ export const adminRepository = {
     return {
       totalUsers,
       totalVendors,
+      pendingVendorApplications,
       pendingSpaces,
       approvedSpaces,
       totalBookings,
@@ -328,5 +333,209 @@ export const adminRepository = {
     ]);
 
     return { items, total, page, perPage };
+  },
+
+  async findVenues(filter: AdminListVenuesFilter) {
+    const page = Math.max(1, filter.page ?? 1);
+    const perPage = Math.min(100, Math.max(1, filter.per_page ?? 20));
+    const skip = (page - 1) * perPage;
+
+    const where: Prisma.VenueWhereInput = {
+      ...(typeof filter.isVerified === "boolean"
+        ? { isVerified: filter.isVerified }
+        : {}),
+      ...(filter.search?.trim()
+        ? {
+            OR: [
+              { name: { contains: filter.search.trim(), mode: "insensitive" } },
+              { city: { contains: filter.search.trim(), mode: "insensitive" } },
+              {
+                address: {
+                  contains: filter.search.trim(),
+                  mode: "insensitive",
+                },
+              },
+              {
+                vendor: {
+                  name: { contains: filter.search.trim(), mode: "insensitive" },
+                },
+              },
+              {
+                vendor: {
+                  email: {
+                    contains: filter.search.trim(),
+                    mode: "insensitive",
+                  },
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      prisma.venue.findMany({
+        where,
+        orderBy: [{ isVerified: "asc" }, { createdAt: "desc" }],
+        skip,
+        take: perPage,
+        include: {
+          vendor: { select: { id: true, name: true, email: true } },
+          _count: { select: { spaces: true } },
+        },
+      }),
+      prisma.venue.count({ where }),
+    ]);
+
+    return { items, total, page, perPage };
+  },
+
+  async findVenueById(id: string) {
+    return prisma.venue.findUnique({ where: { id } });
+  },
+
+  async updateVenue(id: string, data: UpdateAdminVenueRequest) {
+    return prisma.venue.update({
+      where: { id },
+      data,
+      include: {
+        vendor: { select: { id: true, name: true, email: true } },
+        _count: { select: { spaces: true } },
+      },
+    });
+  },
+
+  async deleteVenue(id: string) {
+    return prisma.venue.delete({ where: { id } });
+  },
+
+  async findVendorApplications(filter: AdminListVendorApplicationsFilter) {
+    const page = Math.max(1, filter.page ?? 1);
+    const perPage = Math.min(100, Math.max(1, filter.per_page ?? 20));
+    const skip = (page - 1) * perPage;
+
+    const where: Prisma.VendorApplicationWhereInput = {
+      ...(filter.status ? { status: filter.status } : {}),
+      ...(filter.search?.trim()
+        ? {
+            OR: [
+              {
+                businessName: {
+                  contains: filter.search.trim(),
+                  mode: "insensitive",
+                },
+              },
+              {
+                venueName: {
+                  contains: filter.search.trim(),
+                  mode: "insensitive",
+                },
+              },
+              { city: { contains: filter.search.trim(), mode: "insensitive" } },
+              {
+                user: {
+                  name: { contains: filter.search.trim(), mode: "insensitive" },
+                },
+              },
+              {
+                user: {
+                  email: {
+                    contains: filter.search.trim(),
+                    mode: "insensitive",
+                  },
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      prisma.vendorApplication.findMany({
+        where,
+        orderBy: [{ status: "asc" }, { createdAt: "desc" }],
+        skip,
+        take: perPage,
+        include: {
+          user: {
+            select: { id: true, name: true, email: true, role: true },
+          },
+        },
+      }),
+      prisma.vendorApplication.count({ where }),
+    ]);
+
+    return { items, total, page, perPage };
+  },
+
+  async findVendorApplicationById(id: string) {
+    return prisma.vendorApplication.findUnique({
+      where: { id },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true, role: true },
+        },
+      },
+    });
+  },
+
+  async reviewVendorApplication(params: {
+    id: string;
+    adminId: string;
+    status: "APPROVED" | "REJECTED";
+    rejectionReason?: string;
+  }) {
+    return prisma.$transaction(async (tx) => {
+      const updated = await tx.vendorApplication.update({
+        where: { id: params.id },
+        data: {
+          status: params.status,
+          rejectionReason:
+            params.status === "REJECTED"
+              ? (params.rejectionReason ?? null)
+              : null,
+          reviewedById: params.adminId,
+          reviewedAt: new Date(),
+        },
+        include: {
+          user: {
+            select: { id: true, name: true, email: true, role: true },
+          },
+        },
+      });
+
+      if (params.status === "APPROVED") {
+        if (updated.user.role === Role.USER) {
+          await tx.user.update({
+            where: { id: updated.userId },
+            data: { role: Role.VENDOR },
+          });
+          updated.user.role = Role.VENDOR;
+        }
+
+        const existingVenue = await tx.venue.findFirst({
+          where: {
+            vendorId: updated.userId,
+            name: updated.venueName,
+          },
+          select: { id: true },
+        });
+
+        if (!existingVenue) {
+          await tx.venue.create({
+            data: {
+              vendorId: updated.userId,
+              name: updated.venueName,
+              city: updated.city,
+              address: updated.address,
+              description: updated.description,
+              isVerified: true,
+            },
+          });
+        }
+      }
+
+      return updated;
+    });
   },
 };

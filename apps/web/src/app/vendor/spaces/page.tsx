@@ -4,9 +4,12 @@ import { useState } from "react";
 import type {
   CreateAddOnRequest,
   CreateSpaceRequest,
+  CreateVenueRequest,
   SpaceStatus,
   SpaceSummaryDto,
   UpdateSpaceRequest,
+  UpdateVenueRequest,
+  VenueDto,
 } from "@aurora/types";
 import { DataState, EmptyState } from "@aurora/ui/components/data-state";
 import { Badge } from "@aurora/ui/components/ui/badge";
@@ -15,9 +18,10 @@ import { Card } from "@aurora/ui/components/ui/card";
 import { Skeleton } from "@aurora/ui/components/ui/skeleton";
 import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
 import { AddNewAddOn } from "@/components/vendor/AddNewAddOn";
 import { AddNewSpace } from "@/components/vendor/AddNewSpace";
+import { AddNewVenue } from "@/components/vendor/AddNewVenue";
 import { CATEGORY_LABELS, formatRupiah } from "@/lib/constants";
 import { spacesService } from "@/service/spaces.service";
 import { vendorService } from "@/service/vendor.service";
@@ -41,6 +45,8 @@ export default function VendorSpacesPage() {
   const queryClient = useQueryClient();
   const [selectedSpaceId, setSelectedSpaceId] = useState<string>("");
   const [isAddSpaceOpen, setIsAddSpaceOpen] = useState(false);
+  const [isAddVenueOpen, setIsAddVenueOpen] = useState(false);
+  const [editingVenue, setEditingVenue] = useState<VenueDto | null>(null);
   const [editingSpace, setEditingSpace] = useState<SpaceSummaryDto | null>(
     null,
   );
@@ -66,6 +72,39 @@ export default function VendorSpacesPage() {
   });
 
   const currentAddons = spaceDetailQuery.data?.additionalItems ?? [];
+
+  const createVenueMutation = useMutation({
+    mutationFn: (payload: CreateVenueRequest) =>
+      vendorService.createVenue(payload),
+    onSuccess: (created) => {
+      toast.success(`Venue "${created.name}" berhasil ditambahkan.`);
+      void queryClient.invalidateQueries({ queryKey: ["vendor"] });
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal menambahkan venue.",
+      );
+    },
+  });
+
+  const updateVenueMutation = useMutation({
+    mutationFn: ({
+      venueId,
+      payload,
+    }: {
+      venueId: string;
+      payload: UpdateVenueRequest;
+    }) => vendorService.updateVenue(venueId, payload),
+    onSuccess: (updated) => {
+      toast.success(`Venue "${updated.name}" berhasil diperbarui.`);
+      void queryClient.invalidateQueries({ queryKey: ["vendor"] });
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal memperbarui venue.",
+      );
+    },
+  });
 
   const createSpaceMutation = useMutation({
     mutationFn: (payload: CreateSpaceRequest) =>
@@ -146,15 +185,84 @@ export default function VendorSpacesPage() {
             tambahan (Additional Items).
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={() => setIsAddSpaceOpen(true)}
-          className="min-h-10 px-4 text-xs font-semibold self-start md:self-auto"
-        >
-          <Plus className="size-3.5" aria-hidden="true" />
-          Tambah Unit Ruang
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setIsAddVenueOpen(true)}
+            className="min-h-10 px-4 text-xs font-semibold"
+          >
+            <Building2 className="size-3.5" aria-hidden="true" />
+            Tambah Venue
+          </Button>
+          <Button
+            type="button"
+            onClick={() => setIsAddSpaceOpen(true)}
+            disabled={(venuesQuery.data?.length ?? 0) === 0}
+            className="min-h-10 px-4 text-xs font-semibold"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            Tambah Unit Ruang
+          </Button>
+        </div>
       </div>
+
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-(--text-primary)">
+              Venue Terdaftar
+            </h2>
+            <p className="text-xs text-(--text-muted)">
+              Buat minimal satu venue sebelum menambahkan unit ruangan.
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setIsAddVenueOpen(true)}
+            className="text-xs font-semibold"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            Tambah Venue
+          </Button>
+        </div>
+
+        {(venuesQuery.data?.length ?? 0) === 0 ? (
+          <p className="text-xs text-(--text-muted) py-2">
+            Belum ada venue. Klik &quot;Tambah Venue&quot; untuk membuat lokasi
+            pertama Anda.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {(venuesQuery.data ?? []).map((venue) => (
+              <div
+                key={venue.id}
+                className="flex items-start justify-between gap-3 rounded-lg border border-(--border-subtle) bg-(--bg-subtle)/40 p-3"
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-(--text-primary) truncate">
+                    {venue.name}
+                  </div>
+                  <div className="text-[11px] text-(--text-muted) mt-0.5 truncate">
+                    {venue.city} • {venue.address}
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Edit ${venue.name}`}
+                  onClick={() => setEditingVenue(venue)}
+                >
+                  <Pencil className="size-3.5" aria-hidden="true" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
 
       <DataState
         isLoading={spacesQuery.isLoading}
@@ -291,6 +399,25 @@ export default function VendorSpacesPage() {
           </div>
         )}
       </DataState>
+
+      <AddNewVenue
+        open={isAddVenueOpen}
+        onOpenChange={setIsAddVenueOpen}
+        onCreateVenue={async (payload) => {
+          await createVenueMutation.mutateAsync(payload);
+        }}
+      />
+
+      <AddNewVenue
+        open={editingVenue !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditingVenue(null);
+        }}
+        initialVenue={editingVenue}
+        onUpdateVenue={async (venueId, payload) => {
+          await updateVenueMutation.mutateAsync({ venueId, payload });
+        }}
+      />
 
       <AddNewSpace
         open={isAddSpaceOpen}

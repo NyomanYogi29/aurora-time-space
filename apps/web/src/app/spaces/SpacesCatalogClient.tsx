@@ -59,7 +59,7 @@ export default function SpacesCatalogClient() {
     ...(maxPrice !== null ? { maxPrice } : {}),
     sort,
     page,
-    per_page: 9,
+    per_page: 6,
   };
 
   const { data: spaces, pagination, loading, error, refetch } =
