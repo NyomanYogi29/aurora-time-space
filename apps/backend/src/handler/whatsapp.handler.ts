@@ -30,10 +30,17 @@ export const handleWhatsAppWebhook = async (c: Context) => {
     });
   }
 
+  console.info("[WhatsApp Webhook] Incoming request", {
+    provider: env.WHATSAPP_PROVIDER,
+    contentType,
+    hasBody: Boolean(payload && typeof payload === "object"),
+  });
+
   const result = await whatsappService.handleIncomingWebhook(
     c.req.raw,
     payload,
   );
+  console.info("[WhatsApp Webhook] Processed", result);
   return ok(c, result, "WhatsApp webhook processed");
 };
 
@@ -48,6 +55,11 @@ export const verifyWhatsAppWebhookChallenge = (c: Context) => {
     (!env.WHATSAPP_WEBHOOK_SECRET || token === env.WHATSAPP_WEBHOOK_SECRET)
   ) {
     return c.text(challenge, 200);
+  }
+
+  // Providers like Fonnte require the webhook URL to respond 200 to plain GET checks
+  if (!mode && env.WHATSAPP_PROVIDER.toLowerCase() !== "meta") {
+    return ok(c, { status: "ready" }, "WhatsApp webhook active");
   }
 
   throw new ApiError(403, "Webhook verification failed", "FORBIDDEN");
