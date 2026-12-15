@@ -8,6 +8,7 @@ import type {
   ReviewDto,
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
+import { invalidatePublicSpacesCache } from "../lib/redis";
 import { bookingRepository } from "../repository/booking.repository";
 import type { PreparedBookingAddOn } from "../types";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
@@ -368,6 +369,8 @@ export const bookingService = {
       rating: input.rating,
       comment: input.comment,
     });
+
+    await invalidatePublicSpacesCache(booking.space?.slug);
 
     return {
       id: review.id,

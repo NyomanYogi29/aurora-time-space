@@ -14,6 +14,12 @@ import type {
   VenueDto,
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
+import {
+  cache,
+  DEFAULT_CACHE_TTL_SECONDS,
+  invalidatePublicSpacesCache,
+  invalidateVendorCache,
+} from "../lib/redis";
 import { vendorRepository } from "../repository/vendor.repository";
 import { parseDateOnlyUtc } from "../utils/date";
 import { parseTimeToMinutes } from "../utils/timeSlots";
@@ -71,21 +77,31 @@ function normalizeSpaceImages(
 
 export const vendorService = {
   async getDashboard(vendorId: string): Promise<VendorDashboardStatsDto> {
-    return vendorRepository.getDashboardAggregates(vendorId);
+    return cache.remember(
+      cache.key("vendor", vendorId, "dashboard"),
+      DEFAULT_CACHE_TTL_SECONDS,
+      () => vendorRepository.getDashboardAggregates(vendorId),
+    );
   },
 
   async listVenues(vendorId: string): Promise<VenueDto[]> {
-    const venues = await vendorRepository.findVenuesByVendor(vendorId);
-    return venues.map((v) => ({
-      id: v.id,
-      vendorId: v.vendorId,
-      name: v.name,
-      city: v.city,
-      address: v.address,
-      description: v.description,
-      isVerified: v.isVerified,
-      createdAt: v.createdAt.toISOString(),
-    }));
+    return cache.remember(
+      cache.key("vendor", vendorId, "venues"),
+      DEFAULT_CACHE_TTL_SECONDS,
+      async () => {
+        const venues = await vendorRepository.findVenuesByVendor(vendorId);
+        return venues.map((v) => ({
+          id: v.id,
+          vendorId: v.vendorId,
+          name: v.name,
+          city: v.city,
+          address: v.address,
+          description: v.description,
+          isVerified: v.isVerified,
+          createdAt: v.createdAt.toISOString(),
+        }));
+      },
+    );
   },
 
   async createVenue(
@@ -96,6 +112,7 @@ export const vendorService = {
       vendorId,
       ...input,
     });
+    await invalidateVendorCache(vendorId);
     return {
       id: venue.id,
       vendorId: venue.vendorId,
@@ -120,6 +137,10 @@ export const vendorService = {
     assertOwnership(existing.vendorId, actor);
 
     const updated = await vendorRepository.updateVenue(id, input);
+    await Promise.all([
+      invalidateVendorCache(existing.vendorId),
+      invalidatePublicSpacesCache(),
+    ]);
     return {
       id: updated.id,
       vendorId: updated.vendorId,
@@ -140,11 +161,19 @@ export const vendorService = {
     assertOwnership(existing.vendorId, actor);
 
     await vendorRepository.deleteVenue(id);
+    await Promise.all([
+      invalidateVendorCache(existing.vendorId),
+      invalidatePublicSpacesCache(),
+    ]);
     return { deleted: true };
   },
 
   async listSpaces(vendorId: string) {
-    return vendorRepository.findSpacesByVendor(vendorId);
+    return cache.remember(
+      cache.key("vendor", vendorId, "spaces"),
+      DEFAULT_CACHE_TTL_SECONDS,
+      () => vendorRepository.findSpacesByVendor(vendorId),
+    );
   },
 
   async createSpace(actor: Actor, input: CreateSpaceRequest) {
@@ -158,7 +187,7 @@ export const vendorService = {
     const primaryImage = images[0] ?? input.primaryImage;
     const slug = await generateUniqueSpaceSlug(input.name);
 
-    return vendorRepository.createSpace({
+    const created = await vendorRepository.createSpace({
       venueId: input.venueId,
       slug,
       name: input.name,
@@ -172,6 +201,8 @@ export const vendorService = {
       images,
       facilities: input.facilities ?? [],
     });
+    await invalidateVendorCache(venue.vendorId);
+    return created;
   },
 
   async updateSpace(id: string, actor: Actor, input: UpdateSpaceRequest) {
@@ -191,7 +222,7 @@ export const vendorService = {
       }
     }
 
-    return vendorRepository.updateSpace(id, {
+    const updated = await vendorRepository.updateSpace(id, {
       name: input.name,
       description: input.description,
       category: input.category,
@@ -203,6 +234,11 @@ export const vendorService = {
       images: normalizedImages,
       facilities: input.facilities,
     });
+    await Promise.all([
+      invalidateVendorCache(existing.venue.vendorId),
+      invalidatePublicSpacesCache(existing.slug),
+    ]);
+    return updated;
   },
 
   async deleteSpace(id: string, actor: Actor) {
@@ -213,6 +249,10 @@ export const vendorService = {
     assertOwnership(existing.venue.vendorId, actor);
 
     await vendorRepository.deleteSpace(id);
+    await Promise.all([
+      invalidateVendorCache(existing.venue.vendorId),
+      invalidatePublicSpacesCache(existing.slug),
+    ]);
     return { id };
   },
 
@@ -227,7 +267,7 @@ export const vendorService = {
     }
     assertOwnership(space.venue.vendorId, actor);
 
-    return vendorRepository.createAddOn(spaceId, {
+    const created = await vendorRepository.createAddOn(spaceId, {
       name: input.name,
       description: input.description,
       price: input.price,
@@ -235,6 +275,11 @@ export const vendorService = {
       maxQty: input.maxQty ?? 1,
       isActive: input.isActive ?? true,
     });
+    await Promise.all([
+      invalidateVendorCache(space.venue.vendorId),
+      invalidatePublicSpacesCache(space.slug),
+    ]);
+    return created;
   },
 
   async updateAddOn(id: string, actor: Actor, input: UpdateAddOnRequest) {
@@ -244,7 +289,12 @@ export const vendorService = {
     }
     assertOwnership(existing.space.venue.vendorId, actor);
 
-    return vendorRepository.updateAddOn(id, input);
+    const updated = await vendorRepository.updateAddOn(id, input);
+    await Promise.all([
+      invalidateVendorCache(existing.space.venue.vendorId),
+      invalidatePublicSpacesCache(),
+    ]);
+    return updated;
   },
 
   async deleteAddOn(id: string, actor: Actor) {
@@ -255,6 +305,10 @@ export const vendorService = {
     assertOwnership(existing.space.venue.vendorId, actor);
 
     await vendorRepository.deleteAddOn(id);
+    await Promise.all([
+      invalidateVendorCache(existing.space.venue.vendorId),
+      invalidatePublicSpacesCache(),
+    ]);
     return { id };
   },
 

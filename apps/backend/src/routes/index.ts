@@ -2,9 +2,11 @@ import { Role } from "@aurora/database";
 import { Hono, type MiddlewareHandler } from "hono";
 import { auth } from "../lib/betterAuth";
 import { requireAuth, requireRole } from "../middleware/authMiddleware";
+import { rateLimit } from "../middleware/rateLimitMiddleware";
 import { adminRoute } from "./admin.route";
 import { aiRoute } from "./ai.route";
 import { bookingRoute } from "./booking.route";
+import { docsRoute } from "./docs.route";
 import { healthRoute } from "./health.route";
 import { paymentRoute } from "./payment.route";
 import { profileRoute } from "./profile.route";
@@ -25,36 +27,62 @@ type RouteEntry = {
 const featureRoutes: RouteEntry[] = [
   // 1. Public Route
   { path: "/", router: healthRoute },
-  { path: "/api/spaces", router: spaceRoute },
+  { path: "/api/docs", router: docsRoute },
+  { path: "/api/spaces", router: spaceRoute, middlewares: [rateLimit("api")] },
   { path: "/api/webhooks", router: webhookRoute },
   { path: "/api/whatsapp", router: whatsappRoute },
 
   // 2. Protected Route
-  { path: "/api/bookings", router: bookingRoute, middlewares: [requireAuth] },
-  { path: "/api/reviews", router: reviewRoute, middlewares: [requireAuth] },
-  { path: "/api/payments", router: paymentRoute, middlewares: [requireAuth] },
-  { path: "/api/profile", router: profileRoute, middlewares: [requireAuth] },
+  {
+    path: "/api/bookings",
+    router: bookingRoute,
+    middlewares: [requireAuth, rateLimit("api")],
+  },
+  {
+    path: "/api/reviews",
+    router: reviewRoute,
+    middlewares: [requireAuth, rateLimit("api")],
+  },
+  {
+    path: "/api/payments",
+    router: paymentRoute,
+    middlewares: [requireAuth, rateLimit("api")],
+  },
+  {
+    path: "/api/profile",
+    router: profileRoute,
+    middlewares: [requireAuth, rateLimit("api")],
+  },
   {
     path: "/api/vendor-applications",
     router: vendorApplicationRoute,
-    middlewares: [requireAuth],
+    middlewares: [requireAuth, rateLimit("api")],
   },
-  { path: "/api/ai", router: aiRoute, middlewares: [requireAuth] },
+  {
+    path: "/api/ai",
+    router: aiRoute,
+    middlewares: [requireAuth, rateLimit("ai")],
+  },
 
   // 3. Role-protected Route
   {
     path: "/api/vendor",
     router: vendorRoute,
-    middlewares: [requireAuth, requireRole(Role.VENDOR, Role.ADMIN)],
+    middlewares: [
+      requireAuth,
+      requireRole(Role.VENDOR, Role.ADMIN),
+      rateLimit("api"),
+    ],
   },
   {
     path: "/api/admin",
     router: adminRoute,
-    middlewares: [requireAuth, requireRole(Role.ADMIN)],
+    middlewares: [requireAuth, requireRole(Role.ADMIN), rateLimit("api")],
   },
 ];
 
 export function registerRoutes(app: Hono) {
+  app.use("/api/auth/*", rateLimit("auth"));
   app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
   for (const { path, router, middlewares } of featureRoutes) {

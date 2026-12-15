@@ -8,7 +8,6 @@ Monorepo managed with **Bun workspaces** (`apps/*`, `packages/*`). Use `bun` for
 | :--- | :--- | :--- |
 | `apps/web` | `@aurora/frontend` | Next.js 16 (App Router, Turbopack) + React 19 + Tailwind CSS v4 |
 | `apps/backend` | `@aurora/backend` | Hono API server + Better Auth (`/api/auth/*`) |
-| `apps/ui-prototype` | `@aurora/ui-prototype` | Standalone UI prototype |
 | `packages/ui` | `@aurora/ui` | Shared UI components (`@base-ui/react`, Tailwind v4, `data-state`) |
 | `packages/database` | `@aurora/database` | Prisma 7 + NeonDB (`@prisma/adapter-neon`) |
 | `packages/types` | `@aurora/types` | Shared HTTP DTO contracts & Zod validators (`ApiSuccessResponse`, `ApiErrorResponse`, `Pagination`) |

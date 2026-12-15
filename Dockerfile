@@ -5,7 +5,6 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/backend/package.json apps/backend/package.json
 COPY apps/web/package.json apps/web/package.json
-COPY apps/ui-prototype/package.json apps/ui-prototype/package.json
 COPY packages/database/package.json packages/database/package.json
 COPY packages/env/package.json packages/env/package.json
 COPY packages/types/package.json packages/types/package.json

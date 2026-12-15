@@ -16,6 +16,11 @@ import type {
   UpdateAiConfigRequest,
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
+import {
+  invalidateAllVendorCaches,
+  invalidatePublicSpacesCache,
+  invalidateVendorCache,
+} from "../lib/redis";
 import { adminRepository } from "../repository/admin.repository";
 import type {
   AdminListSpacesFilter,
@@ -60,10 +65,15 @@ export const adminService = {
       throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
     }
 
-    return adminRepository.moderateSpace(
+    const moderated = await adminRepository.moderateSpace(
       id,
       input.status as Extract<SpaceStatus, "APPROVED" | "REJECTED">,
     );
+    await Promise.all([
+      invalidatePublicSpacesCache(moderated.slug),
+      invalidateAllVendorCaches(),
+    ]);
+    return moderated;
   },
 
   async listUsers(filter: AdminListUsersFilter): Promise<{
@@ -240,6 +250,10 @@ export const adminService = {
     }
 
     const updated = await adminRepository.updateVenue(id, input);
+    await Promise.all([
+      invalidateVendorCache(existing.vendorId),
+      invalidatePublicSpacesCache(),
+    ]);
     return {
       id: updated.id,
       vendorId: updated.vendorId,
@@ -262,6 +276,10 @@ export const adminService = {
     }
 
     await adminRepository.deleteVenue(id);
+    await Promise.all([
+      invalidateVendorCache(existing.vendorId),
+      invalidatePublicSpacesCache(),
+    ]);
     return { deleted: true };
   },
 

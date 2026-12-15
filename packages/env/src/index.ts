@@ -60,6 +60,8 @@ export const env = Object.freeze({
   NODE_ENV: getEnvOrDefault("NODE_ENV", "development"),
   DATABASE_URL: getEnvOrDefault("DATABASE_URL", ""),
   DIRECT_URL: getEnvOrDefault("DIRECT_URL", ""),
+  UPSTASH_REDIS_REST_URL: getEnvOrDefault("UPSTASH_REDIS_REST_URL", ""),
+  UPSTASH_REDIS_REST_TOKEN: getEnvOrDefault("UPSTASH_REDIS_REST_TOKEN", ""),
   CORS_ORIGIN: getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000"),
   NEXT_PUBLIC_API_URL: getEnvOrDefault(
     "NEXT_PUBLIC_API_URL",
