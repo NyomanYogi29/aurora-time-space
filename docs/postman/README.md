@@ -1,6 +1,6 @@
 # Dokumentasi Postman — Aurora Time Space API
 
-Direktori ini berisi **Postman Collection** dan **Environment** untuk menguji seluruh endpoint REST API `@aurora/backend` secara lokal maupun saat presentasi.
+Direktori ini berisi **Postman Collection** dan **Environment** untuk menguji seluruh endpoint REST API `@aurora/backend` secara lokal maupun saat demo.
 
 ## 1. Cara Import ke Postman
 

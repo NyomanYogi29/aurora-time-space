@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { signIn } from "@/lib/auth-client";
+import type { DemoAccount } from "@/lib/demo-accounts";
 
 function LoginContent() {
   const router = useRouter();
@@ -53,6 +54,30 @@ function LoginContent() {
     router.refresh();
   }
 
+  async function handleDemoLogin(account: DemoAccount) {
+    setErrorMessage(null);
+    setShowVerifiedBanner(false);
+    const { error } = await signIn.email({
+      email: account.email,
+      password: account.password,
+    });
+
+    if (error) {
+      setErrorMessage(
+        error.message ||
+          `Gagal masuk sebagai Demo ${account.label}. Pastikan seed database sudah dijalankan.`,
+      );
+      return;
+    }
+
+    router.push(
+      waToken
+        ? `/register?wa_token=${encodeURIComponent(waToken)}`
+        : (safeRedirect ?? account.defaultRedirect),
+    );
+    router.refresh();
+  }
+
   async function handleGoogleLogin() {
     setErrorMessage(null);
     setShowVerifiedBanner(false);
@@ -71,6 +96,7 @@ function LoginContent() {
   return (
     <LoginForm
       onSubmit={handleLogin}
+      onDemoLogin={handleDemoLogin}
       onGoogleLogin={handleGoogleLogin}
       onClearFeedback={() => setErrorMessage(null)}
       errorMessage={errorMessage}
