@@ -8,6 +8,7 @@ import type {
   SpaceSummaryDto,
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
+import { cache, DEFAULT_CACHE_TTL_SECONDS } from "../lib/redis";
 import { spaceRepository } from "../repository/space.repository";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
 import { parseDateOnlyUtc } from "../utils/date";
@@ -16,86 +17,107 @@ import {
   parseTimeToMinutes,
 } from "../utils/timeSlots";
 
+function buildSpaceListCacheKey(query: SpaceListQuery): string {
+  const normalized = Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== "")
+    .sort(([a], [b]) => a.localeCompare(b));
+  return cache.key("spaces", "list", JSON.stringify(normalized));
+}
+
 export const spaceService = {
   async listSpaces(query: SpaceListQuery): Promise<{
     items: SpaceSummaryDto[];
     pagination: Pagination;
   }> {
-    const { items, total, page, perPage } =
-      await spaceRepository.findApprovedSpaces(query);
+    return cache.remember(
+      buildSpaceListCacheKey(query),
+      DEFAULT_CACHE_TTL_SECONDS,
+      async () => {
+        const { items, total, page, perPage } =
+          await spaceRepository.findApprovedSpaces(query);
 
-    const mapped: SpaceSummaryDto[] = items.map((space) => ({
-      id: space.id,
-      slug: space.slug,
-      name: space.name,
-      description: space.description,
-      category: space.category,
-      pricePerHour: space.pricePerHour,
-      capacity: space.capacity,
-      primaryImage: space.primaryImage,
-      openTime: space.openTime,
-      closeTime: space.closeTime,
-      status: space.status,
-      avgRating: space.avgRating,
-      reviewCount: space.reviewCount,
-      venue: space.venue,
-    }));
+        const mapped: SpaceSummaryDto[] = items.map((space) => ({
+          id: space.id,
+          slug: space.slug,
+          name: space.name,
+          description: space.description,
+          category: space.category,
+          pricePerHour: space.pricePerHour,
+          capacity: space.capacity,
+          primaryImage: space.primaryImage,
+          openTime: space.openTime,
+          closeTime: space.closeTime,
+          status: space.status,
+          avgRating: space.avgRating,
+          reviewCount: space.reviewCount,
+          venue: space.venue,
+        }));
 
-    const totalPages = Math.max(1, Math.ceil(total / perPage));
+        const totalPages = Math.max(1, Math.ceil(total / perPage));
 
-    return {
-      items: mapped,
-      pagination: {
-        total,
-        per_page: perPage,
-        current_page: page,
-        total_pages: totalPages,
+        return {
+          items: mapped,
+          pagination: {
+            total,
+            per_page: perPage,
+            current_page: page,
+            total_pages: totalPages,
+          },
+        };
       },
-    };
+    );
   },
 
   async listApprovedSlugs(): Promise<
     Array<{ slug: string; updatedAt: string }>
   > {
-    const slugs = await spaceRepository.findApprovedSlugs();
-    return slugs.map((item) => ({
-      slug: item.slug,
-      updatedAt: item.updatedAt.toISOString(),
-    }));
+    return cache.remember("spaces:slugs", DEFAULT_CACHE_TTL_SECONDS, async () => {
+      const slugs = await spaceRepository.findApprovedSlugs();
+      return slugs.map((item) => ({
+        slug: item.slug,
+        updatedAt: item.updatedAt.toISOString(),
+      }));
+    });
   },
 
   async getSpaceDetailBySlug(slug: string): Promise<SpaceDetailDto> {
-    const space = await spaceRepository.findApprovedSpaceBySlug(slug);
-    if (!space) {
-      throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
-    }
+    return cache.remember(
+      cache.key("spaces", "detail", slug),
+      DEFAULT_CACHE_TTL_SECONDS,
+      async () => {
+        const space = await spaceRepository.findApprovedSpaceBySlug(slug);
+        if (!space) {
+          throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
+        }
 
-    return {
-      id: space.id,
-      slug: space.slug,
-      name: space.name,
-      description: space.description,
-      category: space.category,
-      pricePerHour: space.pricePerHour,
-      capacity: space.capacity,
-      primaryImage: space.primaryImage,
-      openTime: space.openTime,
-      closeTime: space.closeTime,
-      status: space.status,
-      avgRating: space.avgRating,
-      reviewCount: space.reviewCount,
-      venue: space.venue,
-      images: space.images,
-      facilities: space.facilities,
-      additionalItems: space.additionalItems,
-      reviews: space.reviews.map((review) => ({
-        id: review.id,
-        rating: review.rating,
-        comment: review.comment,
-        createdAt: review.createdAt.toISOString(),
-        author: review.user,
-      })),
-    };
+        return {
+          id: space.id,
+          slug: space.slug,
+          name: space.name,
+          description: space.description,
+          category: space.category,
+          pricePerHour: space.pricePerHour,
+          capacity: space.capacity,
+          primaryImage: space.primaryImage,
+          openTime: space.openTime,
+          closeTime: space.closeTime,
+          status: space.status,
+          avgRating: space.avgRating,
+          reviewCount: space.reviewCount,
+          venue: space.venue,
+          images: space.images,
+          facilities: space.facilities,
+          additionalItems: space.additionalItems,
+          reviews: space.reviews.map((review) => ({
+            id: review.id,
+            rating: review.rating,
+            comment: review.comment,
+            createdAt: review.createdAt.toISOString(),
+            author: review.user,
+          })),
+        };
+      },
+    );
   },
 
   async getSpaceAvailability(
