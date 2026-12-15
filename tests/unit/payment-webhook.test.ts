@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { BookingStatus, PaymentStatus, prisma } from "../../packages/database/src";
+import { BookingStatus, PaymentStatus } from "../../packages/database/src";
 import { env } from "../../packages/env/src";
 import { afterEach, describe, expect, it, spyOn } from "bun:test";
+import { dbTransaction } from "../../apps/backend/src/lib/dbTransaction";
 import { ApiError } from "../../apps/backend/src/lib/errors";
 import { paymentRepository } from "../../apps/backend/src/repository/payment.repository";
 import { paymentService } from "../../apps/backend/src/service/payment.service";
@@ -65,7 +66,7 @@ describe("paymentService — Midtrans signature & webhook", () => {
       spyOn(paymentService, "verifyMidtransSignature").mockReturnValue(true),
     );
     spies.push(
-      spyOn(prisma, "$transaction").mockImplementation(
+      spyOn(dbTransaction, "run").mockImplementation(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         async (fn: any) => fn({} as never),
       ),
@@ -134,7 +135,7 @@ describe("paymentService — Midtrans signature & webhook", () => {
 
   it("applyMidtransNotification is idempotent when already PAID & CONFIRMED", async () => {
     spies.push(
-      spyOn(prisma, "$transaction").mockImplementation(
+      spyOn(dbTransaction, "run").mockImplementation(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         async (fn: any) => fn({} as never),
       ),
