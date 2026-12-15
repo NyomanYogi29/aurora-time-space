@@ -2,16 +2,30 @@
 
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
+import { clientEnv } from "@aurora/env/client";
 import { Button } from "@aurora/ui/components/ui/button";
 import { cn } from "@aurora/ui/lib/utils";
+import { ShieldCheck, Sparkles, Store, User } from "lucide-react";
+import {
+  DEMO_ACCOUNTS,
+  type DemoAccount,
+  type DemoRoleKey,
+} from "@/lib/demo-accounts";
 import { GoogleIcon } from "./google-icon";
 import { PasswordInput } from "./password-input";
+
+const DEMO_ROLE_ICONS: Record<DemoRoleKey, typeof User> = {
+  USER: User,
+  VENDOR: Store,
+  ADMIN: ShieldCheck,
+};
 
 export interface LoginFormProps {
   onSubmit?: (values: {
     email: string;
     password: string;
   }) => void | Promise<void>;
+  onDemoLogin?: (account: DemoAccount) => void | Promise<void>;
   onGoogleLogin?: () => void;
   onClearFeedback?: () => void;
   errorMessage?: string | null;
@@ -23,6 +37,7 @@ export interface LoginFormProps {
 
 export function LoginForm({
   onSubmit,
+  onDemoLogin,
   onGoogleLogin,
   onClearFeedback,
   errorMessage,
@@ -34,6 +49,21 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [demoLoadingRole, setDemoLoadingRole] = useState<DemoRoleKey | null>(
+    null,
+  );
+
+  async function handleDemoClick(account: DemoAccount) {
+    if (!onDemoLogin || isSubmitting || demoLoadingRole) return;
+    setEmail(account.email);
+    setPassword(account.password);
+    setDemoLoadingRole(account.role);
+    try {
+      await onDemoLogin(account);
+    } finally {
+      setDemoLoadingRole(null);
+    }
+  }
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -155,11 +185,50 @@ export function LoginForm({
           type="button"
           variant="outline"
           onClick={onGoogleLogin}
+          disabled={isSubmitting || Boolean(demoLoadingRole)}
           className="h-10 w-full rounded-full border-border bg-card text-sm font-medium text-foreground hover:bg-muted"
         >
           <GoogleIcon />
           Google
         </Button>
+
+        {clientEnv.NEXT_PUBLIC_DEMO_MODE && onDemoLogin ? (
+          <div className="mt-5 rounded-xl border border-border bg-muted/60 p-3.5">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                Quick Demo Login
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                1-click access
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {DEMO_ACCOUNTS.map((account) => {
+                const Icon = DEMO_ROLE_ICONS[account.role];
+                const isLoadingThis = demoLoadingRole === account.role;
+                return (
+                  <button
+                    key={account.role}
+                    type="button"
+                    onClick={() => handleDemoClick(account)}
+                    disabled={isSubmitting || Boolean(demoLoadingRole)}
+                    title={`${account.email} — ${account.subtitle}`}
+                    className="flex flex-col items-center gap-1 rounded-lg border border-border bg-card px-2 py-2 text-center transition hover:border-primary/50 hover:bg-card/80 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Icon className="size-4 text-primary" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-foreground">
+                      {isLoadingThis ? "..." : account.label}
+                    </span>
+                    <span className="line-clamp-1 text-[10px] text-muted-foreground">
+                      {account.subtitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Belum punya akun?{" "}

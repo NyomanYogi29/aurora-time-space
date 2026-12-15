@@ -11,4 +11,6 @@ export const clientEnv = Object.freeze({
     process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY?.trim() || "",
   NEXT_PUBLIC_WHATSAPP_BOT_NUMBER:
     process.env.NEXT_PUBLIC_WHATSAPP_BOT_NUMBER?.trim() || "",
+  NEXT_PUBLIC_DEMO_MODE:
+    process.env.NEXT_PUBLIC_DEMO_MODE?.trim().toLowerCase() === "true",
 });

@@ -1,6 +1,6 @@
 # Aurora Time Space — Ultimate Implementation TODO
 
-> **Tujuan:** Master checklist & blueprint eksekusi lengkap untuk memenuhi seluruh requirement Tugas Akhir Mata Kuliah Teknologi Web hingga siap demo & dinilai.  
+> **Tujuan:** Master checklist & blueprint arsitektur lengkap untuk pengembangan **Aurora Time Space** hingga siap produksi & demo.  
 > **Stack Terkunci:**
 > - **Frontend:** Next.js 16 (App Router, `cacheComponents: true`) + React 19 + Tailwind CSS v4 + **Zustand** + React Context & Custom Hooks + Dynamic SEO
 > - **Backend:** Hono.js + Bun + Zod Validation + Better Auth (Session + RBAC `USER` / `VENDOR` / `ADMIN`)
@@ -13,9 +13,9 @@
 
 ---
 
-## 0. Matriks Pemenuhan Requirement Tugas Akhir
+## 0. Matriks Pemenuhan Arsitektur & Fitur
 
-Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang terlewat saat demo/presentasi.
+Gunakan tabel ini sebagai ringkasan cakupan fitur inti sistem.
 
 | Kategori | Requirement Wajib | Target Implementasi Konkret | Status |
 | :--- | :--- | :--- | :---: |
@@ -448,7 +448,7 @@ Gunakan tabel ini untuk memastikan tidak ada satu pun komponen penilaian yang te
   - [x] `bun run typecheck`
   - [x] `bun --filter @aurora/frontend lint`
   - [x] `bun --filter @aurora/frontend build`
-- [ ] **10.2 Uji End-to-End Skenario Presentasi Tugas Akhir**
+- [ ] **10.2 Uji End-to-End Skenario Demo**
   - [ ] **Skenario 1 (SEO & Dynamic SEO):** Buka view-source `/`, `/spaces?category=MUSIC_STUDIO`, `/spaces/[slug]`, `/sitemap.xml`, dan `/robots.txt` → verifikasi title dinamis, OG tags, canonical, dan JSON-LD dari DB real.
   - [ ] **Skenario 2 (Zustand + Context + Slot Locking):** Guest pilih slot & add-on → draft tersimpan di Zustand → redirect `/login` → kembali otomatis ke detail ruang → lock slot 15 menit → coba pesan slot sama dari browser lain → ditolak `409 Conflict`.
   - [ ] **Skenario 3 (RBAC + Postman):** Demo Postman Collection (Public → `401` tanpa auth → login `USER` → `403` ke endpoint `ADMIN` → login `VENDOR` & `ADMIN` → sukses CRUD & moderasi).

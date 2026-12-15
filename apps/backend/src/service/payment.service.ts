@@ -12,6 +12,7 @@ import type {
   MidtransWebhookPayload,
   PaymentStatusDto,
 } from "@aurora/types";
+import { dbTransaction } from "../lib/dbTransaction";
 import { ApiError } from "../lib/errors";
 import { paymentRepository } from "../repository/payment.repository";
 import type {
@@ -329,7 +330,7 @@ export const paymentService = {
       payload.fraud_status,
     );
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await dbTransaction.run(async (tx) => {
       const booking = await paymentRepository.findBookingByCode(
         payload.order_id,
         tx,

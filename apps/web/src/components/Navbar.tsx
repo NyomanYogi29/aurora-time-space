@@ -4,7 +4,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Store } from "lucide-react";
+import { clientEnv } from "@aurora/env/client";
+import { Sparkles, Store } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 function NavLinks() {
@@ -128,6 +129,15 @@ function UserMenu() {
   if (!user) {
     return (
       <div className="flex items-center gap-2.5">
+        {clientEnv.NEXT_PUBLIC_DEMO_MODE ? (
+          <Link
+            href="/login"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-primary/30 bg-primary/10 hover:bg-primary/15 text-[12px] font-semibold text-primary transition"
+          >
+            <Sparkles className="size-3.5" aria-hidden="true" />
+            <span>Demo Login</span>
+          </Link>
+        ) : null}
         <Link
           href="/login"
           className="px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-[13px] font-medium text-(--text-primary) transition"

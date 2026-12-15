@@ -2,9 +2,9 @@ import {
   AddOnPricingUnit,
   BookingStatus,
   PaymentStatus,
-  prisma,
 } from "../../packages/database/src";
 import { afterEach, describe, expect, it, spyOn } from "bun:test";
+import { dbTransaction } from "../../apps/backend/src/lib/dbTransaction";
 import * as redisLib from "../../apps/backend/src/lib/redis";
 import { bookingRepository } from "../../apps/backend/src/repository/booking.repository";
 import { bookingService } from "../../apps/backend/src/service/booking.service";
@@ -29,7 +29,7 @@ describe("bookingService — slot lock, pricing & reviews", () => {
 
   function mockTransactionAndExpiry() {
     spies.push(
-      spyOn(prisma, "$transaction").mockImplementation(
+      spyOn(dbTransaction, "run").mockImplementation(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         async (fn: any) => fn({} as never),
       ),

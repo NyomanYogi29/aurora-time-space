@@ -7,6 +7,7 @@ import type {
   ETicketDto,
   ReviewDto,
 } from "@aurora/types";
+import { dbTransaction } from "../lib/dbTransaction";
 import { ApiError } from "../lib/errors";
 import { invalidatePublicSpacesCache } from "../lib/redis";
 import { bookingRepository } from "../repository/booking.repository";
@@ -110,7 +111,7 @@ export const bookingService = {
   ): Promise<BookingDetailDto> {
     const bookingDate = parseDateOnlyUtc(input.bookingDate);
 
-    const created = await prisma.$transaction(async (tx) => {
+    const created = await dbTransaction.run(async (tx) => {
       // 1. Expire stale locked bookings
       await expireStaleLockedBookings(input.spaceId, tx);
 

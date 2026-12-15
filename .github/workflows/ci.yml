@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main, yogi]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck, Lint & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        env:
+          DATABASE_URL: "postgresql://placeholder:placeholder@localhost:5432/placeholder"
+        run: bun --filter @aurora/database db:generate
+
+      - name: Typecheck workspaces
+        run: bun run typecheck
+
+      - name: Typecheck test suite
+        run: bunx tsc -p tests/tsconfig.json --noEmit
+
+      - name: Lint frontend
+        run: bun --filter @aurora/frontend lint
+
+      - name: Run unit & API E2E tests
+        env:
+          BETTER_AUTH_SECRET: "ci-placeholder-secret-at-least-32-chars"
+          DATABASE_URL: "postgresql://placeholder:placeholder@localhost:5432/placeholder"
+        run: bun run test

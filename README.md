@@ -1,10 +1,24 @@
 # Aurora Time Space
 
+[![CI](https://github.com/NyomanYogi29/aurora-time-space/actions/workflows/ci.yml/badge.svg)](https://github.com/NyomanYogi29/aurora-time-space/actions/workflows/ci.yml)
+
 **Multi-Vendor Hourly Space Booking Marketplace with Real-Time Slot Locking, Automated Payments, and Omnichannel AI Concierge.**
 
 Aurora Time Space is a production-oriented full-stack booking marketplace built for hourly rentals of meeting rooms, coworking spaces, and music studios. Designed with a modular monorepo architecture, it combines race-condition-safe slot reservations, Midtrans payment automation, role-based vendor/admin portals, and **Aura AI**—an integrated booking assistant available on both Web and WhatsApp.
 
 > **Adaptable Marketplace Engine:** While configured for meeting rooms, coworking spaces, and music studios, the underlying booking, add-on, slot-locking, and multi-vendor architecture can be adapted for sports courts (padel, futsal, badminton), photo studios, event venues, clinics, or equipment rentals.
+
+---
+
+## Live Demo & Preview
+
+| Surface | URL | Notes |
+| :--- | :--- | :--- |
+| **Web Application** | `https://your-web-demo.vercel.app` | Replace with your deployed Vercel URL |
+| **API & Swagger Docs** | `https://your-api-demo.example.com/api/docs` | Replace with your deployed backend URL |
+| **Video Walkthrough** | `https://loom.com/share/your-walkthrough` | Optional 60–90s product walkthrough |
+
+> **Preview Screenshots:** Add screenshots or GIFs of the Space Catalog, 15-Minute Slot Booking Widget, Aura AI Chat Drawer, and Vendor/Admin Dashboards in `docs/assets/` and embed them here before sharing on Upwork, Fiverr, or Sribulancer.
 
 ---
 
@@ -133,6 +147,20 @@ Or run them individually:
 bun run dev:backend
 bun run dev:web
 ```
+
+---
+
+## Demo Accounts (1-Click Quick Demo Login)
+
+When `NEXT_PUBLIC_DEMO_MODE="true"` (enabled by default in `.env.example`), the `/login` page displays a **Quick Demo Login** panel so reviewers and prospective clients can explore every portal in one click without registering or waiting for Email OTP:
+
+| Role | Email | Password | Default Landing |
+| :--- | :--- | :--- | :--- |
+| **Customer** | `user@auroratimespace.com` | `Password123!` | `/spaces` |
+| **Vendor** | `vendor@auroratimespace.com` | `Password123!` | `/vendor` |
+| **Admin** | `admin@auroratimespace.com` | `Password123!` | `/admin` |
+
+> Run `bun --filter @aurora/database db:seed` first to ensure these verified demo accounts exist in your database. Set `NEXT_PUBLIC_DEMO_MODE="false"` to hide the Quick Demo panel in production.
 
 ---
 
