@@ -4,14 +4,15 @@ import type {
   SpaceAvailabilityDto,
   SpaceDetailDto,
   SpaceSummaryDto,
-} from "@aurora/types";
-import type { Context } from "hono";
+} from "../../packages/types/src";
 import { SpaceHandler } from "../../apps/backend/src/handler/space.handler";
 import type { ISpaceService } from "../../apps/backend/src/service/ISpaceService";
 import type {
   SpaceListResult,
   SpaceSlugSummary,
 } from "../../apps/backend/src/types";
+
+type SpaceHandlerContext = Parameters<SpaceHandler["getSpaces"]>[0];
 
 function createFakeService(
   overrides: Partial<ISpaceService> = {},
@@ -40,7 +41,7 @@ function createFakeService(
 function createMockContext(options: {
   query?: Record<string, string>;
   param?: Record<string, string>;
-} = {}): Context {
+} = {}): SpaceHandlerContext {
   return {
     req: {
       query: () => options.query ?? {},
@@ -51,7 +52,7 @@ function createMockContext(options: {
         status,
         headers: { "Content-Type": "application/json" },
       }),
-  } as unknown as Context;
+  } as unknown as SpaceHandlerContext;
 }
 
 describe("SpaceHandler", () => {

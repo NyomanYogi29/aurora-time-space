@@ -86,6 +86,7 @@ describe("VendorService", () => {
         address: "Jl. Sudirman",
         city: "Jakarta",
         description: null,
+        isVerified: true,
         createdAt: new Date(),
         updatedAt: new Date(),
       }),
