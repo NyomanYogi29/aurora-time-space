@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { BookingStatus, Role } from "@aurora/database";
+import { BookingStatus } from "@aurora/database";
 import type {
   CreateAddOnRequest,
   CreateMaintenanceSlotRequest,
@@ -20,22 +20,20 @@ import {
   invalidatePublicSpacesCache,
   invalidateVendorCache,
 } from "../lib/redis";
+import type { IVendorRepository } from "../repository/IVendorRepository";
 import { vendorRepository } from "../repository/vendor.repository";
-import { parseDateOnlyUtc } from "../utils/date";
+import type { AuthActor } from "../types";
+import { assertOwnership } from "../utils/auth";
+import { formatDateOnly, parseDateOnlyUtc } from "../utils/date";
+import { buildETicketDto } from "../utils/ticket";
 import { parseTimeToMinutes } from "../utils/timeSlots";
+import type { IVendorService } from "./IVendorService";
+
+export type VendorCacheClient = Pick<typeof cache, "remember" | "key">;
 
 const MAX_SPACE_IMAGES = 3;
 
-interface Actor {
-  id: string;
-  role: string;
-}
-
-function assertOwnership(ownerId: string, actor: Actor) {
-  if (actor.role !== Role.ADMIN && ownerId !== actor.id) {
-    throw new ApiError(403, "Forbidden", "FORBIDDEN");
-  }
-}
+type Actor = AuthActor;
 
 function slugify(text: string): string {
   return (
@@ -46,15 +44,6 @@ function slugify(text: string): string {
       .replace(/\s+/g, "-")
       .replace(/-+/g, "-") || "space"
   );
-}
-
-async function generateUniqueSpaceSlug(name: string): Promise<string> {
-  const base = slugify(name);
-  const existing = await vendorRepository.findSpaceBySlug(base);
-  if (!existing) return base;
-
-  const suffix = randomBytes(2).toString("hex");
-  return `${base}-${suffix}`;
 }
 
 function normalizeSpaceImages(
@@ -75,21 +64,40 @@ function normalizeSpaceImages(
   return list;
 }
 
-export const vendorService = {
+export class VendorService implements IVendorService {
+  constructor(
+    private readonly vendorRepo: IVendorRepository = vendorRepository,
+    private readonly cacheClient: VendorCacheClient = cache,
+    private readonly invalidateVendor: (
+      vendorId: string,
+    ) => Promise<void> = invalidateVendorCache,
+    private readonly invalidatePublicSpaces: (
+      slug?: string,
+    ) => Promise<void> = invalidatePublicSpacesCache,
+  ) {}
+
+  private async generateUniqueSpaceSlug(name: string): Promise<string> {
+    const base = slugify(name);
+    const existing = await this.vendorRepo.findSpaceBySlug(base);
+    if (!existing) return base;
+
+    const suffix = randomBytes(2).toString("hex");
+    return `${base}-${suffix}`;
+  }
   async getDashboard(vendorId: string): Promise<VendorDashboardStatsDto> {
-    return cache.remember(
-      cache.key("vendor", vendorId, "dashboard"),
+    return this.cacheClient.remember(
+      this.cacheClient.key("vendor", vendorId, "dashboard"),
       DEFAULT_CACHE_TTL_SECONDS,
-      () => vendorRepository.getDashboardAggregates(vendorId),
+      () => this.vendorRepo.getDashboardAggregates(vendorId),
     );
-  },
+  }
 
   async listVenues(vendorId: string): Promise<VenueDto[]> {
-    return cache.remember(
-      cache.key("vendor", vendorId, "venues"),
+    return this.cacheClient.remember(
+      this.cacheClient.key("vendor", vendorId, "venues"),
       DEFAULT_CACHE_TTL_SECONDS,
       async () => {
-        const venues = await vendorRepository.findVenuesByVendor(vendorId);
+        const venues = await this.vendorRepo.findVenuesByVendor(vendorId);
         return venues.map((v) => ({
           id: v.id,
           vendorId: v.vendorId,
@@ -102,17 +110,17 @@ export const vendorService = {
         }));
       },
     );
-  },
+  }
 
   async createVenue(
     vendorId: string,
     input: CreateVenueRequest,
   ): Promise<VenueDto> {
-    const venue = await vendorRepository.createVenue({
+    const venue = await this.vendorRepo.createVenue({
       vendorId,
       ...input,
     });
-    await invalidateVendorCache(vendorId);
+    await this.invalidateVendor(vendorId);
     return {
       id: venue.id,
       vendorId: venue.vendorId,
@@ -123,23 +131,23 @@ export const vendorService = {
       isVerified: venue.isVerified,
       createdAt: venue.createdAt.toISOString(),
     };
-  },
+  }
 
   async updateVenue(
     id: string,
     actor: Actor,
     input: UpdateVenueRequest,
   ): Promise<VenueDto> {
-    const existing = await vendorRepository.findVenueById(id);
+    const existing = await this.vendorRepo.findVenueById(id);
     if (!existing) {
       throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
     }
     assertOwnership(existing.vendorId, actor);
 
-    const updated = await vendorRepository.updateVenue(id, input);
+    const updated = await this.vendorRepo.updateVenue(id, input);
     await Promise.all([
-      invalidateVendorCache(existing.vendorId),
-      invalidatePublicSpacesCache(),
+      this.invalidateVendor(existing.vendorId),
+      this.invalidatePublicSpaces(),
     ]);
     return {
       id: updated.id,
@@ -151,33 +159,33 @@ export const vendorService = {
       isVerified: updated.isVerified,
       createdAt: updated.createdAt.toISOString(),
     };
-  },
+  }
 
   async deleteVenue(id: string, actor: Actor) {
-    const existing = await vendorRepository.findVenueById(id);
+    const existing = await this.vendorRepo.findVenueById(id);
     if (!existing) {
       throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
     }
     assertOwnership(existing.vendorId, actor);
 
-    await vendorRepository.deleteVenue(id);
+    await this.vendorRepo.deleteVenue(id);
     await Promise.all([
-      invalidateVendorCache(existing.vendorId),
-      invalidatePublicSpacesCache(),
+      this.invalidateVendor(existing.vendorId),
+      this.invalidatePublicSpaces(),
     ]);
     return { deleted: true };
-  },
+  }
 
   async listSpaces(vendorId: string) {
-    return cache.remember(
-      cache.key("vendor", vendorId, "spaces"),
+    return this.cacheClient.remember(
+      this.cacheClient.key("vendor", vendorId, "spaces"),
       DEFAULT_CACHE_TTL_SECONDS,
-      () => vendorRepository.findSpacesByVendor(vendorId),
+      () => this.vendorRepo.findSpacesByVendor(vendorId),
     );
-  },
+  }
 
   async createSpace(actor: Actor, input: CreateSpaceRequest) {
-    const venue = await vendorRepository.findVenueById(input.venueId);
+    const venue = await this.vendorRepo.findVenueById(input.venueId);
     if (!venue) {
       throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
     }
@@ -185,9 +193,9 @@ export const vendorService = {
 
     const images = normalizeSpaceImages(input.primaryImage, input.images);
     const primaryImage = images[0] ?? input.primaryImage;
-    const slug = await generateUniqueSpaceSlug(input.name);
+    const slug = await this.generateUniqueSpaceSlug(input.name);
 
-    const created = await vendorRepository.createSpace({
+    const created = await this.vendorRepo.createSpace({
       venueId: input.venueId,
       slug,
       name: input.name,
@@ -201,12 +209,12 @@ export const vendorService = {
       images,
       facilities: input.facilities ?? [],
     });
-    await invalidateVendorCache(venue.vendorId);
+    await this.invalidateVendor(venue.vendorId);
     return created;
-  },
+  }
 
   async updateSpace(id: string, actor: Actor, input: UpdateSpaceRequest) {
-    const existing = await vendorRepository.findSpaceByIdWithVendor(id);
+    const existing = await this.vendorRepo.findSpaceByIdWithVendor(id);
     if (!existing) {
       throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
     }
@@ -222,7 +230,7 @@ export const vendorService = {
       }
     }
 
-    const updated = await vendorRepository.updateSpace(id, {
+    const updated = await this.vendorRepo.updateSpace(id, {
       name: input.name,
       description: input.description,
       category: input.category,
@@ -235,39 +243,39 @@ export const vendorService = {
       facilities: input.facilities,
     });
     await Promise.all([
-      invalidateVendorCache(existing.venue.vendorId),
-      invalidatePublicSpacesCache(existing.slug),
+      this.invalidateVendor(existing.venue.vendorId),
+      this.invalidatePublicSpaces(existing.slug),
     ]);
     return updated;
-  },
+  }
 
   async deleteSpace(id: string, actor: Actor) {
-    const existing = await vendorRepository.findSpaceByIdWithVendor(id);
+    const existing = await this.vendorRepo.findSpaceByIdWithVendor(id);
     if (!existing) {
       throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
     }
     assertOwnership(existing.venue.vendorId, actor);
 
-    await vendorRepository.deleteSpace(id);
+    await this.vendorRepo.deleteSpace(id);
     await Promise.all([
-      invalidateVendorCache(existing.venue.vendorId),
-      invalidatePublicSpacesCache(existing.slug),
+      this.invalidateVendor(existing.venue.vendorId),
+      this.invalidatePublicSpaces(existing.slug),
     ]);
     return { id };
-  },
+  }
 
   async createAddOn(
     spaceId: string,
     actor: Actor,
     input: CreateAddOnRequest,
   ) {
-    const space = await vendorRepository.findSpaceByIdWithVendor(spaceId);
+    const space = await this.vendorRepo.findSpaceByIdWithVendor(spaceId);
     if (!space) {
       throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
     }
     assertOwnership(space.venue.vendorId, actor);
 
-    const created = await vendorRepository.createAddOn(spaceId, {
+    const created = await this.vendorRepo.createAddOn(spaceId, {
       name: input.name,
       description: input.description,
       price: input.price,
@@ -276,47 +284,47 @@ export const vendorService = {
       isActive: input.isActive ?? true,
     });
     await Promise.all([
-      invalidateVendorCache(space.venue.vendorId),
-      invalidatePublicSpacesCache(space.slug),
+      this.invalidateVendor(space.venue.vendorId),
+      this.invalidatePublicSpaces(space.slug),
     ]);
     return created;
-  },
+  }
 
   async updateAddOn(id: string, actor: Actor, input: UpdateAddOnRequest) {
-    const existing = await vendorRepository.findAddOnByIdWithVendor(id);
+    const existing = await this.vendorRepo.findAddOnByIdWithVendor(id);
     if (!existing) {
       throw new ApiError(404, "Add-on not found", "ADDON_NOT_FOUND");
     }
     assertOwnership(existing.space.venue.vendorId, actor);
 
-    const updated = await vendorRepository.updateAddOn(id, input);
+    const updated = await this.vendorRepo.updateAddOn(id, input);
     await Promise.all([
-      invalidateVendorCache(existing.space.venue.vendorId),
-      invalidatePublicSpacesCache(),
+      this.invalidateVendor(existing.space.venue.vendorId),
+      this.invalidatePublicSpaces(),
     ]);
     return updated;
-  },
+  }
 
   async deleteAddOn(id: string, actor: Actor) {
-    const existing = await vendorRepository.findAddOnByIdWithVendor(id);
+    const existing = await this.vendorRepo.findAddOnByIdWithVendor(id);
     if (!existing) {
       throw new ApiError(404, "Add-on not found", "ADDON_NOT_FOUND");
     }
     assertOwnership(existing.space.venue.vendorId, actor);
 
-    await vendorRepository.deleteAddOn(id);
+    await this.vendorRepo.deleteAddOn(id);
     await Promise.all([
-      invalidateVendorCache(existing.space.venue.vendorId),
-      invalidatePublicSpacesCache(),
+      this.invalidateVendor(existing.space.venue.vendorId),
+      this.invalidatePublicSpaces(),
     ]);
     return { id };
-  },
+  }
 
   async listMaintenanceSlots(
     vendorId: string,
     spaceId?: string,
   ): Promise<MaintenanceSlotDto[]> {
-    const rows = await vendorRepository.findMaintenanceSlotsByVendor(
+    const rows = await this.vendorRepo.findMaintenanceSlotsByVendor(
       vendorId,
       spaceId,
     );
@@ -330,13 +338,13 @@ export const vendorService = {
       reason: row.reason,
       createdAt: row.createdAt.toISOString(),
     }));
-  },
+  }
 
   async createMaintenanceSlot(
     actor: Actor,
     input: CreateMaintenanceSlotRequest,
   ): Promise<MaintenanceSlotDto> {
-    const space = await vendorRepository.findSpaceByIdWithVendor(input.spaceId);
+    const space = await this.vendorRepo.findSpaceByIdWithVendor(input.spaceId);
     if (!space) {
       throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
     }
@@ -354,7 +362,7 @@ export const vendorService = {
 
     const targetDate = parseDateOnlyUtc(input.date);
     const confirmedSlots =
-      await vendorRepository.findConfirmedBookingSlotsForDate(
+      await this.vendorRepo.findConfirmedBookingSlotsForDate(
         input.spaceId,
         targetDate,
       );
@@ -373,7 +381,7 @@ export const vendorService = {
       );
     }
 
-    const created = await vendorRepository.createMaintenanceSlot({
+    const created = await this.vendorRepo.createMaintenanceSlot({
       spaceId: input.spaceId,
       date: targetDate,
       startTime: input.startTime,
@@ -391,10 +399,10 @@ export const vendorService = {
       reason: created.reason,
       createdAt: created.createdAt.toISOString(),
     };
-  },
+  }
 
   async deleteMaintenanceSlot(id: string, actor: Actor) {
-    const existing = await vendorRepository.findMaintenanceSlotByIdWithVendor(
+    const existing = await this.vendorRepo.findMaintenanceSlotByIdWithVendor(
       id,
     );
     if (!existing) {
@@ -406,12 +414,12 @@ export const vendorService = {
     }
     assertOwnership(existing.space.venue.vendorId, actor);
 
-    await vendorRepository.deleteMaintenanceSlot(id);
+    await this.vendorRepo.deleteMaintenanceSlot(id);
     return { id };
-  },
+  }
 
   async listBookings(vendorId: string, status?: BookingStatus) {
-    const bookings = await vendorRepository.findVendorBookings(vendorId, status);
+    const bookings = await this.vendorRepo.findVendorBookings(vendorId, status);
     return bookings.map((b) => ({
       id: b.id,
       bookingCode: b.bookingCode,
@@ -421,7 +429,7 @@ export const vendorService = {
       venueName: b.space.venue.name,
       city: b.space.venue.city,
       primaryImage: b.space.primaryImage,
-      bookingDate: b.bookingDate.toISOString().slice(0, 10),
+      bookingDate: formatDateOnly(b.bookingDate),
       baseTotal: b.baseTotal,
       addOnTotal: b.addOnTotal,
       grandTotal: b.grandTotal,
@@ -439,10 +447,10 @@ export const vendorService = {
       paidAt: b.payment?.paidAt ? b.payment.paidAt.toISOString() : null,
       createdAt: b.createdAt.toISOString(),
     }));
-  },
+  }
 
   async verifyTicket(bookingCode: string, actor: Actor): Promise<ETicketDto> {
-    const booking = await vendorRepository.findBookingByCodeWithVendor(
+    const booking = await this.vendorRepo.findBookingByCodeWithVendor(
       bookingCode.trim().toUpperCase(),
     );
     if (!booking) {
@@ -467,27 +475,10 @@ export const vendorService = {
       );
     }
 
-    const updated = await vendorRepository.markBookingCompleted(booking.id);
+    const updated = await this.vendorRepo.markBookingCompleted(booking.id);
 
-    return {
-      bookingCode: booking.bookingCode,
-      status: updated.status,
-      spaceName: booking.space.name,
-      venueName: booking.space.venue.name,
-      address: booking.space.venue.address,
-      city: booking.space.venue.city,
-      bookingDate: booking.bookingDate.toISOString().slice(0, 10),
-      slots: booking.slots.map((s) => ({
-        id: s.id,
-        startTime: s.startTime,
-        endTime: s.endTime,
-      })),
-      customerName: booking.user.name,
-      customerEmail: booking.user.email,
-      grandTotal: booking.grandTotal,
-      paidAt: booking.payment?.paidAt
-        ? booking.payment.paidAt.toISOString()
-        : null,
-    };
-  },
-};
+    return buildETicketDto(booking, { status: updated.status });
+  }
+}
+
+export const vendorService: IVendorService = new VendorService();

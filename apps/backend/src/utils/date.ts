@@ -21,3 +21,10 @@ export function parseDateOnlyUtc(dateStr: string): Date {
 
   return parsed;
 }
+
+/**
+ * Formats a Date into a UTC `YYYY-MM-DD` string.
+ */
+export function formatDateOnly(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}

@@ -4,7 +4,9 @@ import type {
   VendorApplicationDto,
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
+import type { IVendorApplicationRepository } from "../repository/IVendorApplicationRepository";
 import { vendorApplicationRepository } from "../repository/vendorApplication.repository";
+import type { IVendorApplicationService } from "./IVendorApplicationService";
 
 function toDto(row: {
   id: string;
@@ -48,14 +50,21 @@ function toDto(row: {
   };
 }
 
-export const vendorApplicationService = {
+/**
+ * Service handling vendor onboarding applications.
+ */
+export class VendorApplicationService implements IVendorApplicationService {
+  constructor(
+    private readonly applicationRepo: IVendorApplicationRepository = vendorApplicationRepository,
+  ) {}
+
   async getMyLatestApplication(
     userId: string,
   ): Promise<VendorApplicationDto | null> {
     const application =
-      await vendorApplicationRepository.findLatestByUserId(userId);
+      await this.applicationRepo.findLatestByUserId(userId);
     return application ? toDto(application) : null;
-  },
+  }
 
   async submitApplication(
     userId: string,
@@ -72,7 +81,7 @@ export const vendorApplicationService = {
     }
 
     const existingPending =
-      await vendorApplicationRepository.findPendingByUserId(userId);
+      await this.applicationRepo.findPendingByUserId(userId);
     if (existingPending) {
       throw new ApiError(
         409,
@@ -81,7 +90,7 @@ export const vendorApplicationService = {
       );
     }
 
-    const created = await vendorApplicationRepository.create({
+    const created = await this.applicationRepo.create({
       userId,
       businessName: input.businessName,
       venueName: input.venueName,
@@ -97,5 +106,8 @@ export const vendorApplicationService = {
     });
 
     return toDto(created);
-  },
-};
+  }
+}
+
+export const vendorApplicationService: IVendorApplicationService =
+  new VendorApplicationService();

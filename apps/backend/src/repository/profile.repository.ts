@@ -1,8 +1,13 @@
 import { prisma } from "@aurora/database";
+import type { IProfileRepository } from "./IProfileRepository";
 
-export const profileRepository = {
+/**
+ * Prisma-backed repository for user profile and verification operations.
+ */
+export class ProfileRepository implements IProfileRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
   async findUserProfileById(userId: string) {
-    return prisma.user.findUnique({
+    return this.db.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
@@ -21,28 +26,28 @@ export const profileRepository = {
         },
       },
     });
-  },
+  }
 
   async findUserByPhoneNumber(phoneNumber: string) {
-    return prisma.user.findUnique({
+    return this.db.user.findUnique({
       where: { phoneNumber },
       select: { id: true },
     });
-  },
+  }
 
   async findUserByEmail(email: string) {
-    return prisma.user.findUnique({
+    return this.db.user.findUnique({
       where: { email },
       select: { id: true },
     });
-  },
+  }
 
   async updateUserPhone(
     userId: string,
     phoneNumber: string,
     whatsappVerified: boolean,
   ) {
-    return prisma.user.update({
+    return this.db.user.update({
       where: { id: userId },
       data: { phoneNumber, whatsappVerified },
       select: {
@@ -51,7 +56,7 @@ export const profileRepository = {
         whatsappVerified: true,
       },
     });
-  },
+  }
 
   async upsertChangeEmailOtp(
     userId: string,
@@ -59,11 +64,11 @@ export const profileRepository = {
     expiresAt: Date,
   ) {
     const identifier = `change-email:${userId}`;
-    await prisma.verification.deleteMany({
+    await this.db.verification.deleteMany({
       where: { identifier },
     });
 
-    return prisma.verification.create({
+    return this.db.verification.create({
       data: {
         id: `ver-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         identifier,
@@ -71,17 +76,17 @@ export const profileRepository = {
         expiresAt,
       },
     });
-  },
+  }
 
   async findChangeEmailOtp(userId: string) {
-    return prisma.verification.findFirst({
+    return this.db.verification.findFirst({
       where: { identifier: `change-email:${userId}` },
       orderBy: { createdAt: "desc" },
     });
-  },
+  }
 
   async applyEmailChange(userId: string, newEmail: string) {
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       await tx.verification.deleteMany({
         where: { identifier: `change-email:${userId}` },
       });
@@ -99,5 +104,7 @@ export const profileRepository = {
         },
       });
     });
-  },
-};
+  }
+}
+
+export const profileRepository: IProfileRepository = new ProfileRepository();

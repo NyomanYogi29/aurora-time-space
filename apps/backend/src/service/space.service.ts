@@ -1,6 +1,5 @@
 import { BookingStatus } from "@aurora/database";
 import type {
-  Pagination,
   SlotStatus,
   SpaceAvailabilityDto,
   SpaceDetailDto,
@@ -9,13 +8,18 @@ import type {
 } from "@aurora/types";
 import { ApiError } from "../lib/errors";
 import { cache, DEFAULT_CACHE_TTL_SECONDS } from "../lib/redis";
+import type { ISpaceRepository } from "../repository/ISpaceRepository";
 import { spaceRepository } from "../repository/space.repository";
+import type { SpaceListResult, SpaceSlugSummary } from "../types";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
 import { parseDateOnlyUtc } from "../utils/date";
+import { buildPagination } from "../utils/pagination";
 import {
   generateOperationalSlots,
   parseTimeToMinutes,
+  slotsOverlap,
 } from "../utils/timeSlots";
+import type { ISpaceService } from "./ISpaceService";
 
 function buildSpaceListCacheKey(query: SpaceListQuery): string {
   const normalized = Object.entries(query)
@@ -24,17 +28,27 @@ function buildSpaceListCacheKey(query: SpaceListQuery): string {
   return cache.key("spaces", "list", JSON.stringify(normalized));
 }
 
-export const spaceService = {
-  async listSpaces(query: SpaceListQuery): Promise<{
-    items: SpaceSummaryDto[];
-    pagination: Pagination;
-  }> {
-    return cache.remember(
+export type SpaceCacheClient = Pick<typeof cache, "remember" | "key">;
+
+/**
+ * Service handling public space listing, details, and slot availability.
+ */
+export class SpaceService implements ISpaceService {
+  constructor(
+    private readonly spaceRepo: ISpaceRepository = spaceRepository,
+    private readonly cacheClient: SpaceCacheClient = cache,
+    private readonly expireStaleBookings: (
+      spaceId?: string,
+    ) => Promise<number> = expireStaleLockedBookings,
+  ) {}
+
+  async listSpaces(query: SpaceListQuery): Promise<SpaceListResult> {
+    return this.cacheClient.remember(
       buildSpaceListCacheKey(query),
       DEFAULT_CACHE_TTL_SECONDS,
       async () => {
         const { items, total, page, perPage } =
-          await spaceRepository.findApprovedSpaces(query);
+          await this.spaceRepo.findApprovedSpaces(query);
 
         const mapped: SpaceSummaryDto[] = items.map((space) => ({
           id: space.id,
@@ -53,39 +67,34 @@ export const spaceService = {
           venue: space.venue,
         }));
 
-        const totalPages = Math.max(1, Math.ceil(total / perPage));
-
         return {
           items: mapped,
-          pagination: {
-            total,
-            per_page: perPage,
-            current_page: page,
-            total_pages: totalPages,
-          },
+          pagination: buildPagination(total, page, perPage),
         };
       },
     );
-  },
+  }
 
-  async listApprovedSlugs(): Promise<
-    Array<{ slug: string; updatedAt: string }>
-  > {
-    return cache.remember("spaces:slugs", DEFAULT_CACHE_TTL_SECONDS, async () => {
-      const slugs = await spaceRepository.findApprovedSlugs();
-      return slugs.map((item) => ({
-        slug: item.slug,
-        updatedAt: item.updatedAt.toISOString(),
-      }));
-    });
-  },
-
-  async getSpaceDetailBySlug(slug: string): Promise<SpaceDetailDto> {
-    return cache.remember(
-      cache.key("spaces", "detail", slug),
+  async listApprovedSlugs(): Promise<SpaceSlugSummary[]> {
+    return this.cacheClient.remember(
+      "spaces:slugs",
       DEFAULT_CACHE_TTL_SECONDS,
       async () => {
-        const space = await spaceRepository.findApprovedSpaceBySlug(slug);
+        const slugs = await this.spaceRepo.findApprovedSlugs();
+        return slugs.map((item) => ({
+          slug: item.slug,
+          updatedAt: item.updatedAt.toISOString(),
+        }));
+      },
+    );
+  }
+
+  async getSpaceDetailBySlug(slug: string): Promise<SpaceDetailDto> {
+    return this.cacheClient.remember(
+      this.cacheClient.key("spaces", "detail", slug),
+      DEFAULT_CACHE_TTL_SECONDS,
+      async () => {
+        const space = await this.spaceRepo.findApprovedSpaceBySlug(slug);
         if (!space) {
           throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
         }
@@ -118,7 +127,7 @@ export const spaceService = {
         };
       },
     );
-  },
+  }
 
   async getSpaceAvailability(
     slug: string,
@@ -126,19 +135,19 @@ export const spaceService = {
   ): Promise<SpaceAvailabilityDto> {
     const targetDate = parseDateOnlyUtc(dateStr);
 
-    const space = await spaceRepository.findApprovedSpaceIdentityBySlug(slug);
+    const space = await this.spaceRepo.findApprovedSpaceIdentityBySlug(slug);
     if (!space) {
       throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
     }
 
-    await expireStaleLockedBookings(space.id);
+    await this.expireStaleBookings(space.id);
 
     const operationalSlots = generateOperationalSlots(
       space.openTime,
       space.closeTime,
     );
     const { bookingSlots, maintenanceSlots } =
-      await spaceRepository.findAvailabilitySlots(space.id, targetDate);
+      await this.spaceRepo.findAvailabilitySlots(space.id, targetDate);
 
     const toRange = (startTime: string, endTime: string) => ({
       start: parseTimeToMinutes(startTime) ?? 0,
@@ -156,22 +165,17 @@ export const spaceService = {
         slot.booking.status === BookingStatus.COMPLETED,
     }));
 
-    const overlaps = (
-      aStart: number,
-      aEnd: number,
-      bStart: number,
-      bEnd: number,
-    ) => aStart < bEnd && aEnd > bStart;
-
     const slots = operationalSlots.map((slot) => {
       const { start, end } = toRange(slot.startTime, slot.endTime);
       let status: SlotStatus = "AVAILABLE";
 
-      if (maintenanceRanges.some((m) => overlaps(start, end, m.start, m.end))) {
+      if (
+        maintenanceRanges.some((m) => slotsOverlap(start, end, m.start, m.end))
+      ) {
         status = "MAINTENANCE";
       } else {
         const overlappingBookings = bookingRanges.filter((b) =>
-          overlaps(start, end, b.start, b.end),
+          slotsOverlap(start, end, b.start, b.end),
         );
         if (overlappingBookings.some((b) => b.isBooked)) {
           status = "BOOKED";
@@ -195,5 +199,7 @@ export const spaceService = {
       closeTime: space.closeTime,
       slots,
     };
-  },
-};
+  }
+}
+
+export const spaceService: ISpaceService = new SpaceService();

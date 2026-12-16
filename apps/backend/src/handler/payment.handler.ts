@@ -2,30 +2,43 @@ import { bookingCodeParamSchema, midtransWebhookSchema } from "@aurora/types";
 import type { Context } from "hono";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import type { IPaymentService } from "../service/IPaymentService";
 import { paymentService } from "../service/payment.service";
+import { toActor } from "../utils/auth";
+import type { IPaymentHandler } from "./IPaymentHandler";
 
-export const handleMidtransWebhook = async (c: Context) => {
-  const payload = midtransWebhookSchema.parse(await c.req.json());
-  const result = await paymentService.handleMidtransWebhook(payload);
-  return ok(c, result, "Webhook processed");
-};
+/**
+ * HTTP handler for Midtrans webhook and payment status routes.
+ */
+export class PaymentHandler implements IPaymentHandler {
+  constructor(private readonly service: IPaymentService = paymentService) {}
 
-export const getPaymentStatus = async (c: AuthContext) => {
-  const user = c.get("user");
-  const { bookingCode } = bookingCodeParamSchema.parse(c.req.param());
-  const status = await paymentService.getPaymentStatus(bookingCode, {
-    id: user.id,
-    role: String(user.role ?? "USER"),
-  });
-  return ok(c, status, "Payment status fetched");
-};
+  handleMidtransWebhook = async (c: Context): Promise<Response> => {
+    const payload = midtransWebhookSchema.parse(await c.req.json());
+    const result = await this.service.handleMidtransWebhook(payload);
+    return ok(c, result, "Webhook processed");
+  };
 
-export const syncPaymentStatus = async (c: AuthContext) => {
-  const user = c.get("user");
-  const { bookingCode } = bookingCodeParamSchema.parse(c.req.param());
-  const status = await paymentService.syncPaymentStatus(bookingCode, {
-    id: user.id,
-    role: String(user.role ?? "USER"),
-  });
-  return ok(c, status, "Payment status synced");
-};
+  getPaymentStatus = async (c: AuthContext): Promise<Response> => {
+    const { bookingCode } = bookingCodeParamSchema.parse(c.req.param());
+    const status = await this.service.getPaymentStatus(bookingCode, toActor(c));
+    return ok(c, status, "Payment status fetched");
+  };
+
+  syncPaymentStatus = async (c: AuthContext): Promise<Response> => {
+    const { bookingCode } = bookingCodeParamSchema.parse(c.req.param());
+    const status = await this.service.syncPaymentStatus(
+      bookingCode,
+      toActor(c),
+    );
+    return ok(c, status, "Payment status synced");
+  };
+}
+
+export const paymentHandler: IPaymentHandler = new PaymentHandler();
+
+export const {
+  handleMidtransWebhook,
+  getPaymentStatus,
+  syncPaymentStatus,
+} = paymentHandler;

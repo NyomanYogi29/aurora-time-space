@@ -13,8 +13,13 @@ import type {
   UpdateSpaceData,
   UpdateVenueData,
 } from "../types";
+import type { IVendorRepository } from "./IVendorRepository";
 
-export const vendorRepository = {
+/**
+ * Prisma-backed repository for vendor-owned venues, spaces, add-ons, maintenance slots, and bookings.
+ */
+export class VendorRepository implements IVendorRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
   async getDashboardAggregates(vendorId: string) {
     const [
       totalVenues,
@@ -22,8 +27,8 @@ export const vendorRepository = {
       activeBookings,
       revenueAgg,
     ] = await Promise.all([
-      prisma.venue.count({ where: { vendorId } }),
-      prisma.space.findMany({
+      this.db.venue.count({ where: { vendorId } }),
+      this.db.space.findMany({
         where: { venue: { vendorId } },
         select: {
           status: true,
@@ -31,13 +36,13 @@ export const vendorRepository = {
           reviewCount: true,
         },
       }),
-      prisma.booking.count({
+      this.db.booking.count({
         where: {
           space: { venue: { vendorId } },
           status: { in: [BookingStatus.PENDING_PAYMENT, BookingStatus.CONFIRMED] },
         },
       }),
-      prisma.booking.aggregate({
+      this.db.booking.aggregate({
         where: {
           space: { venue: { vendorId } },
           status: { in: [BookingStatus.CONFIRMED, BookingStatus.COMPLETED] },
@@ -74,21 +79,21 @@ export const vendorRepository = {
       confirmedRevenue: revenueAgg._sum.grandTotal ?? 0,
       avgRating,
     };
-  },
+  }
 
   async findVenuesByVendor(vendorId: string) {
-    return prisma.venue.findMany({
+    return this.db.venue.findMany({
       where: { vendorId },
       orderBy: { createdAt: "desc" },
     });
-  },
+  }
 
   async findVenueById(id: string) {
-    return prisma.venue.findUnique({ where: { id } });
-  },
+    return this.db.venue.findUnique({ where: { id } });
+  }
 
   async createVenue(data: CreateVenueData) {
-    return prisma.venue.create({
+    return this.db.venue.create({
       data: {
         vendorId: data.vendorId,
         name: data.name,
@@ -97,23 +102,23 @@ export const vendorRepository = {
         description: data.description ?? null,
       },
     });
-  },
+  }
 
   async updateVenue(id: string, data: UpdateVenueData) {
-    return prisma.venue.update({
+    return this.db.venue.update({
       where: { id },
       data,
     });
-  },
+  }
 
   async deleteVenue(id: string) {
-    return prisma.venue.delete({
+    return this.db.venue.delete({
       where: { id },
     });
-  },
+  }
 
   async findSpacesByVendor(vendorId: string) {
-    return prisma.space.findMany({
+    return this.db.space.findMany({
       where: { venue: { vendorId } },
       orderBy: { createdAt: "desc" },
       include: {
@@ -125,26 +130,26 @@ export const vendorRepository = {
         additionalItems: { orderBy: { createdAt: "asc" } },
       },
     });
-  },
+  }
 
   async findSpaceByIdWithVendor(id: string) {
-    return prisma.space.findUnique({
+    return this.db.space.findUnique({
       where: { id },
       include: {
         venue: { select: { id: true, vendorId: true } },
       },
     });
-  },
+  }
 
   async findSpaceBySlug(slug: string) {
-    return prisma.space.findUnique({
+    return this.db.space.findUnique({
       where: { slug },
       select: { id: true },
     });
-  },
+  }
 
   async createSpace(data: CreateSpaceData) {
-    return prisma.space.create({
+    return this.db.space.create({
       data: {
         venueId: data.venueId,
         slug: data.slug,
@@ -184,10 +189,10 @@ export const vendorRepository = {
         additionalItems: true,
       },
     });
-  },
+  }
 
   async updateSpace(id: string, data: UpdateSpaceData) {
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       if (data.images !== undefined) {
         await tx.spaceImage.deleteMany({ where: { spaceId: id } });
         if (data.images.length > 0) {
@@ -245,14 +250,14 @@ export const vendorRepository = {
         },
       });
     });
-  },
+  }
 
   async deleteSpace(id: string) {
-    return prisma.space.delete({ where: { id } });
-  },
+    return this.db.space.delete({ where: { id } });
+  }
 
   async createAddOn(spaceId: string, data: CreateAddOnData) {
-    return prisma.additionalItem.create({
+    return this.db.additionalItem.create({
       data: {
         spaceId,
         name: data.name,
@@ -263,10 +268,10 @@ export const vendorRepository = {
         isActive: data.isActive,
       },
     });
-  },
+  }
 
   async findAddOnByIdWithVendor(id: string) {
-    return prisma.additionalItem.findUnique({
+    return this.db.additionalItem.findUnique({
       where: { id },
       include: {
         space: {
@@ -277,21 +282,21 @@ export const vendorRepository = {
         },
       },
     });
-  },
+  }
 
   async updateAddOn(id: string, data: UpdateAddOnData) {
-    return prisma.additionalItem.update({
+    return this.db.additionalItem.update({
       where: { id },
       data,
     });
-  },
+  }
 
   async deleteAddOn(id: string) {
-    return prisma.additionalItem.delete({ where: { id } });
-  },
+    return this.db.additionalItem.delete({ where: { id } });
+  }
 
   async findMaintenanceSlotsByVendor(vendorId: string, spaceId?: string) {
-    return prisma.maintenanceSlot.findMany({
+    return this.db.maintenanceSlot.findMany({
       where: {
         ...(spaceId ? { spaceId } : {}),
         space: { venue: { vendorId } },
@@ -301,10 +306,10 @@ export const vendorRepository = {
         space: { select: { name: true } },
       },
     });
-  },
+  }
 
   async findConfirmedBookingSlotsForDate(spaceId: string, date: Date) {
-    return prisma.bookingSlot.findMany({
+    return this.db.bookingSlot.findMany({
       where: {
         spaceId,
         bookingDate: date,
@@ -314,10 +319,10 @@ export const vendorRepository = {
       },
       select: { startTime: true, endTime: true },
     });
-  },
+  }
 
   async createMaintenanceSlot(data: CreateMaintenanceSlotData) {
-    return prisma.maintenanceSlot.create({
+    return this.db.maintenanceSlot.create({
       data: {
         spaceId: data.spaceId,
         date: data.date,
@@ -329,10 +334,10 @@ export const vendorRepository = {
         space: { select: { name: true } },
       },
     });
-  },
+  }
 
   async findMaintenanceSlotByIdWithVendor(id: string) {
-    return prisma.maintenanceSlot.findUnique({
+    return this.db.maintenanceSlot.findUnique({
       where: { id },
       include: {
         space: {
@@ -342,14 +347,14 @@ export const vendorRepository = {
         },
       },
     });
-  },
+  }
 
   async deleteMaintenanceSlot(id: string) {
-    return prisma.maintenanceSlot.delete({ where: { id } });
-  },
+    return this.db.maintenanceSlot.delete({ where: { id } });
+  }
 
   async findVendorBookings(vendorId: string, status?: BookingStatus) {
-    return prisma.booking.findMany({
+    return this.db.booking.findMany({
       where: {
         space: { venue: { vendorId } },
         ...(status ? { status } : {}),
@@ -373,10 +378,10 @@ export const vendorRepository = {
         },
       },
     });
-  },
+  }
 
   async findBookingByCodeWithVendor(bookingCode: string) {
-    return prisma.booking.findUnique({
+    return this.db.booking.findUnique({
       where: { bookingCode },
       include: {
         space: {
@@ -390,12 +395,14 @@ export const vendorRepository = {
         payment: { select: { paidAt: true } },
       },
     });
-  },
+  }
 
   async markBookingCompleted(id: string) {
-    return prisma.booking.update({
+    return this.db.booking.update({
       where: { id },
       data: { status: BookingStatus.COMPLETED },
     });
-  },
-};
+  }
+}
+
+export const vendorRepository: IVendorRepository = new VendorRepository();

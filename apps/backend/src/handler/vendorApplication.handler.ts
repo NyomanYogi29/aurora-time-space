@@ -4,34 +4,54 @@ import {
 } from "@aurora/types";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import type { IStorageService } from "../service/IStorageService";
+import type { IVendorApplicationService } from "../service/IVendorApplicationService";
 import { storageService } from "../service/storage.service";
 import { vendorApplicationService } from "../service/vendorApplication.service";
+import type { IVendorApplicationHandler } from "./IVendorApplicationHandler";
 
-export const getMyVendorApplication = async (c: AuthContext) => {
-  const user = c.get("user");
-  const application = await vendorApplicationService.getMyLatestApplication(
-    user.id,
-  );
-  return ok(c, application, "Vendor application fetched");
-};
+/**
+ * HTTP handler for vendor application onboarding routes.
+ */
+export class VendorApplicationHandler implements IVendorApplicationHandler {
+  constructor(
+    private readonly service: IVendorApplicationService = vendorApplicationService,
+    private readonly storage: IStorageService = storageService,
+  ) {}
 
-export const submitVendorApplication = async (c: AuthContext) => {
-  const user = c.get("user");
-  const body = submitVendorApplicationSchema.parse(await c.req.json());
-  const created = await vendorApplicationService.submitApplication(
-    user.id,
-    user.role ?? "USER",
-    body,
-  );
-  return ok(c, created, "Pengajuan vendor berhasil dikirim", 201);
-};
+  getMyVendorApplication = async (c: AuthContext): Promise<Response> => {
+    const user = c.get("user");
+    const application = await this.service.getMyLatestApplication(user.id);
+    return ok(c, application, "Vendor application fetched");
+  };
 
-export const presignVendorDocument = async (c: AuthContext) => {
-  const user = c.get("user");
-  const body = presignVendorDocumentSchema.parse(await c.req.json());
-  const presigned = await storageService.presignVendorDocumentUpload(
-    user.id,
-    body,
-  );
-  return ok(c, presigned, "Presigned upload URL generated");
-};
+  submitVendorApplication = async (c: AuthContext): Promise<Response> => {
+    const user = c.get("user");
+    const body = submitVendorApplicationSchema.parse(await c.req.json());
+    const created = await this.service.submitApplication(
+      user.id,
+      user.role ?? "USER",
+      body,
+    );
+    return ok(c, created, "Pengajuan vendor berhasil dikirim", 201);
+  };
+
+  presignVendorDocument = async (c: AuthContext): Promise<Response> => {
+    const user = c.get("user");
+    const body = presignVendorDocumentSchema.parse(await c.req.json());
+    const presigned = await this.storage.presignVendorDocumentUpload(
+      user.id,
+      body,
+    );
+    return ok(c, presigned, "Presigned upload URL generated");
+  };
+}
+
+export const vendorApplicationHandler: IVendorApplicationHandler =
+  new VendorApplicationHandler();
+
+export const {
+  getMyVendorApplication,
+  submitVendorApplication,
+  presignVendorDocument,
+} = vendorApplicationHandler;

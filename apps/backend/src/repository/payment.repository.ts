@@ -6,10 +6,16 @@ import {
   type Prisma,
 } from "@aurora/database";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type { DbClient, UpdateBookingAndPaymentStatusParams } from "../types";
+import type { IPaymentRepository } from "./IPaymentRepository";
 
-export const paymentRepository = {
-  async findBookingByCode(bookingCode: string, db: DbClient = prisma) {
+/**
+ * Prisma-backed repository for payment status and webhook persistence.
+ */
+export class PaymentRepository implements IPaymentRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
+
+  async findBookingByCode(bookingCode: string, db: DbClient = this.db) {
     return db.booking.findUnique({
       where: { bookingCode },
       include: {
@@ -42,18 +48,11 @@ export const paymentRepository = {
         payment: true,
       },
     });
-  },
+  }
 
   async updateBookingAndPaymentStatus(
-    params: {
-      bookingId: string;
-      bookingStatus: BookingStatus;
-      paymentStatus: PaymentStatus;
-      paymentType?: string | null;
-      paidAt?: Date | null;
-      rawWebhookPayload?: Prisma.InputJsonValue;
-    },
-    db: DbClient = prisma,
+    params: UpdateBookingAndPaymentStatusParams,
+    db: DbClient = this.db,
   ) {
     await db.booking.update({
       where: { id: params.bookingId },
@@ -73,12 +72,12 @@ export const paymentRepository = {
           : {}),
       },
     });
-  },
+  }
 
   async findLatestConversationForBooking(userId: string, bookingCode: string) {
     // Prefer a conversation whose messages reference this bookingCode in metadata,
     // or fall back to the user's most recent conversation.
-    const matchingMessage = await prisma.aiMessage.findFirst({
+    const matchingMessage = await this.db.aiMessage.findFirst({
       where: {
         conversation: { userId },
         metadata: {
@@ -98,14 +97,14 @@ export const paymentRepository = {
     }
 
     return null;
-  },
+  }
 
   async appendConfirmedTicketToConversation(
     conversationId: string,
     content: string,
     metadata: Prisma.InputJsonValue,
   ) {
-    return prisma.aiMessage.create({
+    return this.db.aiMessage.create({
       data: {
         conversationId,
         role: ChatMessageRole.ASSISTANT,
@@ -113,5 +112,7 @@ export const paymentRepository = {
         metadata,
       },
     });
-  },
-};
+  }
+}
+
+export const paymentRepository: IPaymentRepository = new PaymentRepository();

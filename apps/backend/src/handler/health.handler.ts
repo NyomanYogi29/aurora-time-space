@@ -1,19 +1,29 @@
 import { env } from "@aurora/env";
 import type { Context } from "hono";
 import { ok } from "../lib/response";
+import type { IHealthHandler } from "./IHealthHandler";
 
-export const getRoot = (c: Context) => {
-  return ok(c, { service: "@aurora/backend" }, "Service is running");
-};
+/**
+ * HTTP handler for root and health check routes.
+ */
+export class HealthHandler implements IHealthHandler {
+  getRoot = (c: Context): Response => {
+    return ok(c, { service: "@aurora/backend" }, "Service is running");
+  };
 
-export const getHealth = (c: Context) => {
-  return ok(
-    c,
-    {
-      status: "ok",
-      env: env.NODE_ENV,
-      timestamp: new Date().toISOString(),
-    },
-    "Service is healthy",
-  );
-};
+  getHealth = (c: Context): Response => {
+    return ok(
+      c,
+      {
+        status: "ok",
+        env: env.NODE_ENV,
+        timestamp: new Date().toISOString(),
+      },
+      "Service is healthy",
+    );
+  };
+}
+
+export const healthHandler: IHealthHandler = new HealthHandler();
+
+export const { getRoot, getHealth } = healthHandler;

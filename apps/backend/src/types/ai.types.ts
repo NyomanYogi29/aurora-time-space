@@ -1,3 +1,4 @@
+import type { ChatChannel, ChatMessageRole, Prisma } from "@aurora/database";
 import type { AiReasoningEffort } from "@aurora/types";
 import type { ModelMessage, ToolSet } from "ai";
 
@@ -36,3 +37,38 @@ export type GuardrailCheckResult =
       reason: string;
       replyText: string;
     };
+
+export interface AiTransactionUserRecord {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber: string | null;
+}
+
+export type AiConversationWithMessagesRecord = Prisma.AiConversationGetPayload<{
+  include: {
+    messages: true;
+  };
+}>;
+
+export interface CreateGuardrailLogData {
+  userId?: string | null;
+  channel: ChatChannel;
+  userMessage: string;
+  reason: string;
+  category: string;
+}
+
+export interface CreateConversationData {
+  userId: string;
+  channel: ChatChannel;
+  externalChatId?: string | null;
+  title?: string | null;
+}
+
+export interface CreateAiMessageData {
+  conversationId: string;
+  role: ChatMessageRole;
+  content: string;
+  metadata?: Prisma.InputJsonValue;
+}

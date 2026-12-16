@@ -5,35 +5,53 @@ import {
 } from "@aurora/types";
 import type { Context } from "hono";
 import { ok } from "../lib/response";
+import type { ISpaceService } from "../service/ISpaceService";
 import { spaceService } from "../service/space.service";
+import type { ISpaceHandler } from "./ISpaceHandler";
 
-export const getSpaces = async (c: Context) => {
-  const query = listSpacesQuerySchema.parse(c.req.query());
-  const result = await spaceService.listSpaces(query);
+/**
+ * HTTP handler for public space routes.
+ */
+export class SpaceHandler implements ISpaceHandler {
+  constructor(private readonly service: ISpaceService = spaceService) {}
 
-  return ok(
-    c,
-    result.items,
-    "Spaces fetched",
-    200,
-    result.pagination,
-  );
-};
+  getSpaces = async (c: Context): Promise<Response> => {
+    const query = listSpacesQuerySchema.parse(c.req.query());
+    const result = await this.service.listSpaces(query);
 
-export const getSpaceSlugs = async (c: Context) => {
-  const slugs = await spaceService.listApprovedSlugs();
-  return ok(c, slugs, "Space slugs fetched");
-};
+    return ok(
+      c,
+      result.items,
+      "Spaces fetched",
+      200,
+      result.pagination,
+    );
+  };
 
-export const getSpaceDetail = async (c: Context) => {
-  const { slug } = spaceSlugParamSchema.parse(c.req.param());
-  const detail = await spaceService.getSpaceDetailBySlug(slug);
-  return ok(c, detail, "Space detail fetched");
-};
+  getSpaceSlugs = async (c: Context): Promise<Response> => {
+    const slugs = await this.service.listApprovedSlugs();
+    return ok(c, slugs, "Space slugs fetched");
+  };
 
-export const getSpaceAvailability = async (c: Context) => {
-  const { slug } = spaceSlugParamSchema.parse(c.req.param());
-  const { date } = availabilityQuerySchema.parse(c.req.query());
-  const availability = await spaceService.getSpaceAvailability(slug, date);
-  return ok(c, availability, "Space availability fetched");
-};
+  getSpaceDetail = async (c: Context): Promise<Response> => {
+    const { slug } = spaceSlugParamSchema.parse(c.req.param());
+    const detail = await this.service.getSpaceDetailBySlug(slug);
+    return ok(c, detail, "Space detail fetched");
+  };
+
+  getSpaceAvailability = async (c: Context): Promise<Response> => {
+    const { slug } = spaceSlugParamSchema.parse(c.req.param());
+    const { date } = availabilityQuerySchema.parse(c.req.query());
+    const availability = await this.service.getSpaceAvailability(slug, date);
+    return ok(c, availability, "Space availability fetched");
+  };
+}
+
+export const spaceHandler: ISpaceHandler = new SpaceHandler();
+
+export const {
+  getSpaces,
+  getSpaceSlugs,
+  getSpaceDetail,
+  getSpaceAvailability,
+} = spaceHandler;

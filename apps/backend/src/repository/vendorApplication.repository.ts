@@ -1,22 +1,30 @@
 import { prisma } from "@aurora/database";
 import type { CreateVendorApplicationData } from "../types";
+import type { IVendorApplicationRepository } from "./IVendorApplicationRepository";
 
-export const vendorApplicationRepository = {
+/**
+ * Prisma-backed repository for vendor applications.
+ */
+export class VendorApplicationRepository
+  implements IVendorApplicationRepository
+{
+  constructor(private readonly db: typeof prisma = prisma) {}
+
   async findLatestByUserId(userId: string) {
-    return prisma.vendorApplication.findFirst({
+    return this.db.vendorApplication.findFirst({
       where: { userId },
       orderBy: { createdAt: "desc" },
     });
-  },
+  }
 
   async findPendingByUserId(userId: string) {
-    return prisma.vendorApplication.findFirst({
+    return this.db.vendorApplication.findFirst({
       where: { userId, status: "PENDING" },
     });
-  },
+  }
 
   async create(data: CreateVendorApplicationData) {
-    return prisma.vendorApplication.create({
+    return this.db.vendorApplication.create({
       data: {
         userId: data.userId,
         businessName: data.businessName,
@@ -32,5 +40,8 @@ export const vendorApplicationRepository = {
         agreedToTerms: data.agreedToTerms,
       },
     });
-  },
-};
+  }
+}
+
+export const vendorApplicationRepository: IVendorApplicationRepository =
+  new VendorApplicationRepository();

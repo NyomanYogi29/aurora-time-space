@@ -21,6 +21,7 @@ import {
   invalidatePublicSpacesCache,
   invalidateVendorCache,
 } from "../lib/redis";
+import type { IAdminRepository } from "../repository/IAdminRepository";
 import { adminRepository } from "../repository/admin.repository";
 import type {
   AdminListSpacesFilter,
@@ -30,58 +31,60 @@ import type {
   AdminListVenuesFilter,
   AdminPaginationFilter,
 } from "../types";
+import { buildPagination } from "../utils/pagination";
 
-function buildPagination(
-  total: number,
-  page: number,
-  perPage: number,
-): Pagination {
-  return {
-    total,
-    per_page: perPage,
-    current_page: page,
-    total_pages: Math.max(1, Math.ceil(total / perPage)),
-  };
-}
-
-export const adminService = {
+/**
+ * Service handling admin analytics, moderation, user management, venues, and AI configuration.
+ */
+export class AdminService {
+  constructor(
+    private readonly adminRepo: IAdminRepository = adminRepository,
+    private readonly invalidatePublicSpaces: (
+      slug?: string,
+    ) => Promise<void> = (slug) => invalidatePublicSpacesCache(slug),
+    private readonly invalidateVendor: (
+      vendorId: string,
+    ) => Promise<void> = (vendorId) => invalidateVendorCache(vendorId),
+    private readonly invalidateAllVendors: () => Promise<void> = () =>
+      invalidateAllVendorCaches(),
+  ) {}
   async getDashboardStats(): Promise<AdminDashboardStatsDto> {
-    return adminRepository.getDashboardStats();
-  },
+    return this.adminRepo.getDashboardStats();
+  }
 
   async listSpaces(filter: AdminListSpacesFilter) {
     const { items, total, page, perPage } =
-      await adminRepository.findSpaces(filter);
+      await this.adminRepo.findSpaces(filter);
 
     return {
       items,
       pagination: buildPagination(total, page, perPage),
     };
-  },
+  }
 
   async moderateSpace(id: string, input: ModerateSpaceRequest) {
-    const existing = await adminRepository.findSpaceById(id);
+    const existing = await this.adminRepo.findSpaceById(id);
     if (!existing) {
       throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
     }
 
-    const moderated = await adminRepository.moderateSpace(
+    const moderated = await this.adminRepo.moderateSpace(
       id,
       input.status as Extract<SpaceStatus, "APPROVED" | "REJECTED">,
     );
     await Promise.all([
-      invalidatePublicSpacesCache(moderated.slug),
-      invalidateAllVendorCaches(),
+      this.invalidatePublicSpaces(moderated.slug),
+      this.invalidateAllVendors(),
     ]);
     return moderated;
-  },
+  }
 
   async listUsers(filter: AdminListUsersFilter): Promise<{
     items: AdminUserDto[];
     pagination: Pagination;
   }> {
     const { items, total, page, perPage } =
-      await adminRepository.findUsers(filter);
+      await this.adminRepo.findUsers(filter);
 
     return {
       items: items.map((u) => ({
@@ -90,7 +93,7 @@ export const adminService = {
       })),
       pagination: buildPagination(total, page, perPage),
     };
-  },
+  }
 
   async updateUserRole(
     id: string,
@@ -105,24 +108,24 @@ export const adminService = {
       );
     }
 
-    const existing = await adminRepository.findUserById(id);
+    const existing = await this.adminRepo.findUserById(id);
     if (!existing) {
       throw new ApiError(404, "User not found", "USER_NOT_FOUND");
     }
 
-    const updated = await adminRepository.updateUserRole(id, role);
+    const updated = await this.adminRepo.updateUserRole(id, role);
     return {
       ...updated,
       createdAt: updated.createdAt.toISOString(),
     };
-  },
+  }
 
   async listTransactions(filter: AdminListTransactionsFilter): Promise<{
     items: AdminTransactionDto[];
     pagination: Pagination;
   }> {
     const { items, total, page, perPage } =
-      await adminRepository.findTransactions(filter);
+      await this.adminRepo.findTransactions(filter);
 
     return {
       items: items.map((b) => ({
@@ -141,10 +144,10 @@ export const adminService = {
       })),
       pagination: buildPagination(total, page, perPage),
     };
-  },
+  }
 
   async getAiConfig(): Promise<AiConfigDto> {
-    const config = await adminRepository.getActiveAiConfig();
+    const config = await this.adminRepo.getActiveAiConfig();
     if (!config) {
       throw new ApiError(404, "AI config not found", "AI_CONFIG_NOT_FOUND");
     }
@@ -154,16 +157,16 @@ export const adminService = {
       reasoningEffort: (config.reasoningEffort as AiReasoningEffort) ?? "low",
       updatedAt: config.updatedAt.toISOString(),
     };
-  },
+  }
 
   async updateAiConfig(input: UpdateAiConfigRequest): Promise<AiConfigDto> {
-    const updated = await adminRepository.upsertAiConfig(input);
+    const updated = await this.adminRepo.upsertAiConfig(input);
     return {
       ...updated,
       reasoningEffort: (updated.reasoningEffort as AiReasoningEffort) ?? "low",
       updatedAt: updated.updatedAt.toISOString(),
     };
-  },
+  }
 
   async listAiConversations(filter: AdminPaginationFilter): Promise<{
     items: Array<
@@ -175,7 +178,7 @@ export const adminService = {
     pagination: Pagination;
   }> {
     const { items, total, page, perPage } =
-      await adminRepository.findAiConversations(filter);
+      await this.adminRepo.findAiConversations(filter);
 
     return {
       items: items.map((c) => ({
@@ -191,14 +194,14 @@ export const adminService = {
       })),
       pagination: buildPagination(total, page, perPage),
     };
-  },
+  }
 
   async listAiGuardrailLogs(filter: AdminPaginationFilter): Promise<{
     items: AiGuardrailLogDto[];
     pagination: Pagination;
   }> {
     const { items, total, page, perPage } =
-      await adminRepository.findAiGuardrailLogs(filter);
+      await this.adminRepo.findAiGuardrailLogs(filter);
 
     return {
       items: items.map((log) => ({
@@ -213,14 +216,14 @@ export const adminService = {
       })),
       pagination: buildPagination(total, page, perPage),
     };
-  },
+  }
 
   async listVenues(filter: AdminListVenuesFilter): Promise<{
     items: AdminVenueDto[];
     pagination: Pagination;
   }> {
     const { items, total, page, perPage } =
-      await adminRepository.findVenues(filter);
+      await this.adminRepo.findVenues(filter);
 
     return {
       items: items.map((v) => ({
@@ -238,21 +241,21 @@ export const adminService = {
       })),
       pagination: buildPagination(total, page, perPage),
     };
-  },
+  }
 
   async updateVenue(
     id: string,
     input: UpdateAdminVenueRequest,
   ): Promise<AdminVenueDto> {
-    const existing = await adminRepository.findVenueById(id);
+    const existing = await this.adminRepo.findVenueById(id);
     if (!existing) {
       throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
     }
 
-    const updated = await adminRepository.updateVenue(id, input);
+    const updated = await this.adminRepo.updateVenue(id, input);
     await Promise.all([
-      invalidateVendorCache(existing.vendorId),
-      invalidatePublicSpacesCache(),
+      this.invalidateVendor(existing.vendorId),
+      this.invalidatePublicSpaces(),
     ]);
     return {
       id: updated.id,
@@ -267,28 +270,28 @@ export const adminService = {
       spacesCount: updated._count.spaces,
       createdAt: updated.createdAt.toISOString(),
     };
-  },
+  }
 
   async deleteVenue(id: string): Promise<{ deleted: boolean }> {
-    const existing = await adminRepository.findVenueById(id);
+    const existing = await this.adminRepo.findVenueById(id);
     if (!existing) {
       throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
     }
 
-    await adminRepository.deleteVenue(id);
+    await this.adminRepo.deleteVenue(id);
     await Promise.all([
-      invalidateVendorCache(existing.vendorId),
-      invalidatePublicSpacesCache(),
+      this.invalidateVendor(existing.vendorId),
+      this.invalidatePublicSpaces(),
     ]);
     return { deleted: true };
-  },
+  }
 
   async listVendorApplications(filter: AdminListVendorApplicationsFilter): Promise<{
     items: AdminVendorApplicationDto[];
     pagination: Pagination;
   }> {
     const { items, total, page, perPage } =
-      await adminRepository.findVendorApplications(filter);
+      await this.adminRepo.findVendorApplications(filter);
 
     return {
       items: items.map((app) => ({
@@ -315,14 +318,14 @@ export const adminService = {
       })),
       pagination: buildPagination(total, page, perPage),
     };
-  },
+  }
 
   async reviewVendorApplication(
     id: string,
     adminId: string,
     input: ReviewVendorApplicationRequest,
   ): Promise<AdminVendorApplicationDto> {
-    const existing = await adminRepository.findVendorApplicationById(id);
+    const existing = await this.adminRepo.findVendorApplicationById(id);
     if (!existing) {
       throw new ApiError(
         404,
@@ -339,7 +342,7 @@ export const adminService = {
       );
     }
 
-    const updated = await adminRepository.reviewVendorApplication({
+    const updated = await this.adminRepo.reviewVendorApplication({
       id,
       adminId,
       status: input.status,
@@ -368,5 +371,7 @@ export const adminService = {
       reviewedAt: updated.reviewedAt ? updated.reviewedAt.toISOString() : null,
       createdAt: updated.createdAt.toISOString(),
     };
-  },
-};
+  }
+}
+
+export const adminService = new AdminService();

@@ -2,15 +2,25 @@ import { randomInt } from "node:crypto";
 import type { UserProfileDto } from "@aurora/types";
 import { auth } from "../lib/betterAuth";
 import { ApiError } from "../lib/errors";
+import type { IProfileRepository } from "../repository/IProfileRepository";
 import { profileRepository } from "../repository/profile.repository";
 import { normalizeIndonesianPhone } from "../utils/phone";
+import type { IEmailService } from "./IEmailService";
+import type { IProfileService } from "./IProfileService";
 import { emailService } from "./email.service";
 
 const CHANGE_EMAIL_OTP_TTL_MS = 10 * 60 * 1000;
 
-export const profileService = {
+/**
+ * Service handling user profile reads, phone updates, email OTP changes, and password setup.
+ */
+export class ProfileService implements IProfileService {
+  constructor(
+    private readonly profileRepo: IProfileRepository = profileRepository,
+    private readonly mailer: IEmailService = emailService,
+  ) {}
   async getMyProfile(userId: string): Promise<UserProfileDto> {
-    const user = await profileRepository.findUserProfileById(userId);
+    const user = await this.profileRepo.findUserProfileById(userId);
     if (!user) {
       throw new ApiError(404, "Pengguna tidak ditemukan", "USER_NOT_FOUND");
     }
@@ -29,7 +39,7 @@ export const profileService = {
       hasPassword,
       createdAt: user.createdAt.toISOString(),
     };
-  },
+  }
 
   async updatePhone(
     userId: string,
@@ -44,13 +54,13 @@ export const profileService = {
       );
     }
 
-    const current = await profileRepository.findUserProfileById(userId);
+    const current = await this.profileRepo.findUserProfileById(userId);
     if (!current) {
       throw new ApiError(404, "Pengguna tidak ditemukan", "USER_NOT_FOUND");
     }
 
     const existingOwner =
-      await profileRepository.findUserByPhoneNumber(normalized);
+      await this.profileRepo.findUserByPhoneNumber(normalized);
     if (existingOwner && existingOwner.id !== userId) {
       throw new ApiError(
         409,
@@ -60,17 +70,17 @@ export const profileService = {
     }
 
     const isUnchanged = current.phoneNumber === normalized;
-    await profileRepository.updateUserPhone(
+    await this.profileRepo.updateUserPhone(
       userId,
       normalized,
       isUnchanged ? current.whatsappVerified : false,
     );
 
     return this.getMyProfile(userId);
-  },
+  }
 
   async sendChangeEmailOtp(userId: string): Promise<{ sentTo: string }> {
-    const user = await profileRepository.findUserProfileById(userId);
+    const user = await this.profileRepo.findUserProfileById(userId);
     if (!user) {
       throw new ApiError(404, "Pengguna tidak ditemukan", "USER_NOT_FOUND");
     }
@@ -78,15 +88,15 @@ export const profileService = {
     const otp = String(randomInt(100000, 1000000));
     const expiresAt = new Date(Date.now() + CHANGE_EMAIL_OTP_TTL_MS);
 
-    await profileRepository.upsertChangeEmailOtp(userId, otp, expiresAt);
-    await emailService.sendVerificationOtpEmail({
+    await this.profileRepo.upsertChangeEmailOtp(userId, otp, expiresAt);
+    await this.mailer.sendVerificationOtpEmail({
       email: user.email,
       otp,
       type: "change-email",
     });
 
     return { sentTo: user.email };
-  },
+  }
 
   async changeEmailWithOtp(
     userId: string,
@@ -94,7 +104,7 @@ export const profileService = {
     newEmailRaw: string,
   ): Promise<UserProfileDto> {
     const newEmail = newEmailRaw.trim().toLowerCase();
-    const current = await profileRepository.findUserProfileById(userId);
+    const current = await this.profileRepo.findUserProfileById(userId);
     if (!current) {
       throw new ApiError(404, "Pengguna tidak ditemukan", "USER_NOT_FOUND");
     }
@@ -107,7 +117,7 @@ export const profileService = {
       );
     }
 
-    const existingOwner = await profileRepository.findUserByEmail(newEmail);
+    const existingOwner = await this.profileRepo.findUserByEmail(newEmail);
     if (existingOwner && existingOwner.id !== userId) {
       throw new ApiError(
         409,
@@ -116,7 +126,7 @@ export const profileService = {
       );
     }
 
-    const record = await profileRepository.findChangeEmailOtp(userId);
+    const record = await this.profileRepo.findChangeEmailOtp(userId);
     if (!record) {
       throw new ApiError(
         400,
@@ -137,9 +147,9 @@ export const profileService = {
       throw new ApiError(400, "Kode verifikasi OTP tidak cocok.", "INVALID_OTP");
     }
 
-    await profileRepository.applyEmailChange(userId, newEmail);
+    await this.profileRepo.applyEmailChange(userId, newEmail);
     return this.getMyProfile(userId);
-  },
+  }
 
   async setInitialPassword(
     userId: string,
@@ -161,5 +171,7 @@ export const profileService = {
     });
 
     return this.getMyProfile(userId);
-  },
-};
+  }
+}
+
+export const profileService: IProfileService = new ProfileService();
