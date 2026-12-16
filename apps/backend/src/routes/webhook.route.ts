@@ -1,17 +1,22 @@
 import { midtransWebhookSchema } from "@aurora/types";
 import { Hono } from "hono";
-import { handleMidtransWebhook } from "../handler/payment.handler";
-import {
-  handleWhatsAppWebhook,
-  verifyWhatsAppWebhookChallenge,
-} from "../handler/whatsapp.handler";
+import { container } from "../container";
+import type { IPaymentHandler } from "../handler/IPaymentHandler";
+import type { IWhatsAppHandler } from "../handler/IWhatsAppHandler";
 import { validate } from "../middleware/validateMiddleware";
 
-export const webhookRoute = new Hono()
-  .post(
-    "/midtrans",
-    validate("json", midtransWebhookSchema),
-    handleMidtransWebhook,
-  )
-  .get("/whatsapp", verifyWhatsAppWebhookChallenge)
-  .post("/whatsapp", handleWhatsAppWebhook);
+export function createWebhookRoute(
+  paymentHandler: IPaymentHandler = container.handlers.payment,
+  whatsappHandler: IWhatsAppHandler = container.handlers.whatsapp,
+) {
+  return new Hono()
+    .post(
+      "/midtrans",
+      validate("json", midtransWebhookSchema),
+      paymentHandler.handleMidtransWebhook,
+    )
+    .get("/whatsapp", whatsappHandler.verifyWhatsAppWebhookChallenge)
+    .post("/whatsapp", whatsappHandler.handleWhatsAppWebhook);
+}
+
+export const webhookRoute = createWebhookRoute();

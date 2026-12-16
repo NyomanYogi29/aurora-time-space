@@ -6,6 +6,14 @@ import {
   type Prisma,
 } from "@aurora/database";
 import type { SpaceListQuery, SpaceSortOption } from "@aurora/types";
+import type {
+  ApprovedSpaceDetailRecord,
+  ApprovedSpaceIdentity,
+  ApprovedSpaceSlugRecord,
+  ApprovedSpacesResult,
+  SpaceAvailabilitySlotsResult,
+} from "../types";
+import type { ISpaceRepository } from "./ISpaceRepository";
 
 function buildOrderBy(
   sort?: SpaceSortOption,
@@ -25,8 +33,15 @@ function buildOrderBy(
   }
 }
 
-export const spaceRepository = {
-  async findApprovedSpaces(query: SpaceListQuery) {
+/**
+ * Prisma-backed repository for querying approved spaces and slot availability.
+ */
+export class SpaceRepository implements ISpaceRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
+
+  async findApprovedSpaces(
+    query: SpaceListQuery,
+  ): Promise<ApprovedSpacesResult> {
     const page = Math.max(1, query.page ?? 1);
     const perPage = Math.min(50, Math.max(1, query.per_page ?? 12));
     const skip = (page - 1) * perPage;
@@ -79,7 +94,7 @@ export const spaceRepository = {
     }
 
     const [items, total] = await Promise.all([
-      prisma.space.findMany({
+      this.db.space.findMany({
         where,
         orderBy: buildOrderBy(query.sort),
         skip,
@@ -96,22 +111,24 @@ export const spaceRepository = {
           },
         },
       }),
-      prisma.space.count({ where }),
+      this.db.space.count({ where }),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
-  async findApprovedSlugs() {
-    return prisma.space.findMany({
+  async findApprovedSlugs(): Promise<ApprovedSpaceSlugRecord[]> {
+    return this.db.space.findMany({
       where: { status: SpaceStatus.APPROVED },
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
     });
-  },
+  }
 
-  async findApprovedSpaceBySlug(slug: string) {
-    return prisma.space.findFirst({
+  async findApprovedSpaceBySlug(
+    slug: string,
+  ): Promise<ApprovedSpaceDetailRecord | null> {
+    return this.db.space.findFirst({
       where: {
         slug,
         status: SpaceStatus.APPROVED,
@@ -165,10 +182,12 @@ export const spaceRepository = {
         },
       },
     });
-  },
+  }
 
-  async findApprovedSpaceIdentityBySlug(slug: string) {
-    return prisma.space.findFirst({
+  async findApprovedSpaceIdentityBySlug(
+    slug: string,
+  ): Promise<ApprovedSpaceIdentity | null> {
+    return this.db.space.findFirst({
       where: {
         slug,
         status: SpaceStatus.APPROVED,
@@ -180,13 +199,16 @@ export const spaceRepository = {
         closeTime: true,
       },
     });
-  },
+  }
 
-  async findAvailabilitySlots(spaceId: string, date: Date) {
+  async findAvailabilitySlots(
+    spaceId: string,
+    date: Date,
+  ): Promise<SpaceAvailabilitySlotsResult> {
     const now = new Date();
 
     const [bookingSlots, maintenanceSlots] = await Promise.all([
-      prisma.bookingSlot.findMany({
+      this.db.bookingSlot.findMany({
         where: {
           spaceId,
           bookingDate: date,
@@ -214,7 +236,7 @@ export const spaceRepository = {
           },
         },
       }),
-      prisma.maintenanceSlot.findMany({
+      this.db.maintenanceSlot.findMany({
         where: {
           spaceId,
           date,
@@ -227,5 +249,7 @@ export const spaceRepository = {
     ]);
 
     return { bookingSlots, maintenanceSlots };
-  },
-};
+  }
+}
+
+export const spaceRepository: ISpaceRepository = new SpaceRepository();

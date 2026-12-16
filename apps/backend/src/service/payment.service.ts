@@ -3,7 +3,6 @@ import {
   BookingStatus,
   PaymentStatus,
   prisma,
-  Role,
   type Prisma,
 } from "@aurora/database";
 import { env } from "@aurora/env";
@@ -14,41 +13,35 @@ import type {
 } from "@aurora/types";
 import { dbTransaction } from "../lib/dbTransaction";
 import { ApiError } from "../lib/errors";
+import type { IPaymentRepository } from "../repository/IPaymentRepository";
 import { paymentRepository } from "../repository/payment.repository";
 import type {
+  AuthActor,
   CreateMidtransTransactionInput,
+  DbClient,
   MidtransNotificationInput,
   MidtransSnapResponse,
   MidtransStatusApiResponse,
+  PaymentBookingRecord,
 } from "../types";
+import { assertOwnership } from "../utils/auth";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
 import { normalizeIndonesianPhone } from "../utils/phone";
+import { buildETicketDto } from "../utils/ticket";
 import { whatsappAdapter } from "./whatsapp";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
-
 function buildETicketFromBooking(
-  booking: NonNullable<Awaited<ReturnType<typeof paymentRepository.findBookingByCode>>>,
+  booking: PaymentBookingRecord,
   paidAt: Date | null,
 ): ETicketDto {
-  return {
-    bookingCode: booking.bookingCode,
+  return buildETicketDto(booking, {
     status: BookingStatus.CONFIRMED,
-    spaceName: booking.space.name,
-    venueName: booking.space.venue.name,
-    address: booking.space.venue.address,
-    city: booking.space.venue.city,
-    bookingDate: booking.bookingDate.toISOString().slice(0, 10),
-    slots: booking.slots,
-    customerName: booking.user.name,
-    customerEmail: booking.user.email,
-    grandTotal: booking.grandTotal,
-    paidAt: paidAt ? paidAt.toISOString() : null,
-  };
+    paidAt,
+  });
 }
 
 function mapPaymentStatusDto(
-  booking: NonNullable<Awaited<ReturnType<typeof paymentRepository.findBookingByCode>>>,
+  booking: PaymentBookingRecord,
 ): PaymentStatusDto {
   const payment = booking.payment;
   const isConfirmedOrCompleted =
@@ -204,7 +197,19 @@ async function triggerPostPaymentNotifications(
   }
 }
 
-export const paymentService = {
+/**
+ * Service handling Midtrans payment transactions, webhook verification, and status sync.
+ */
+export class PaymentService {
+  constructor(
+    private readonly paymentRepo: IPaymentRepository = paymentRepository,
+    private readonly transaction: typeof dbTransaction = dbTransaction,
+    private readonly expireStaleBookings: typeof expireStaleLockedBookings = (
+      spaceId,
+      db,
+    ) => expireStaleLockedBookings(spaceId, db),
+  ) {}
+
   async createMidtransTransaction(
     input: CreateMidtransTransactionInput,
     db: DbClient = prisma,
@@ -299,7 +304,7 @@ export const paymentService = {
         paymentUrl,
       },
     });
-  },
+  }
 
   verifyMidtransSignature(payload: {
     order_id: string;
@@ -322,7 +327,7 @@ export const paymentService = {
     }
 
     return timingSafeEqual(actualBuf, expectedBuf);
-  },
+  }
 
   async applyMidtransNotification(payload: MidtransNotificationInput) {
     const target = resolveMidtransTargetStatus(
@@ -330,8 +335,8 @@ export const paymentService = {
       payload.fraud_status,
     );
 
-    const result = await dbTransaction.run(async (tx) => {
-      const booking = await paymentRepository.findBookingByCode(
+    const result = await this.transaction.run(async (tx) => {
+      const booking = await this.paymentRepo.findBookingByCode(
         payload.order_id,
         tx,
       );
@@ -368,7 +373,7 @@ export const paymentService = {
       const paidAt =
         target.paymentStatus === PaymentStatus.PAID ? new Date() : undefined;
 
-      await paymentRepository.updateBookingAndPaymentStatus(
+      await this.paymentRepo.updateBookingAndPaymentStatus(
         {
           bookingId: booking.id,
           bookingStatus: target.bookingStatus,
@@ -402,7 +407,7 @@ export const paymentService = {
       paymentStatus: result.paymentStatus,
       newlyConfirmed: result.newlyConfirmed,
     };
-  },
+  }
 
   async handleMidtransWebhook(payload: MidtransWebhookPayload) {
     if (!this.verifyMidtransSignature(payload)) {
@@ -414,39 +419,35 @@ export const paymentService = {
     }
 
     return this.applyMidtransNotification(payload);
-  },
+  }
 
   async getPaymentStatus(
     bookingCode: string,
-    actor: { id: string; role: string },
+    actor: AuthActor,
   ): Promise<PaymentStatusDto> {
-    const initial = await paymentRepository.findBookingByCode(bookingCode);
+    const initial = await this.paymentRepo.findBookingByCode(bookingCode);
     if (!initial) {
       throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
     }
 
-    if (actor.role !== Role.ADMIN && initial.userId !== actor.id) {
-      throw new ApiError(403, "Forbidden", "FORBIDDEN");
-    }
+    assertOwnership(initial.userId, actor);
 
-    await expireStaleLockedBookings(initial.spaceId);
+    await this.expireStaleBookings(initial.spaceId);
 
-    const refreshed = await paymentRepository.findBookingByCode(bookingCode);
+    const refreshed = await this.paymentRepo.findBookingByCode(bookingCode);
     return mapPaymentStatusDto(refreshed ?? initial);
-  },
+  }
 
   async syncPaymentStatus(
     bookingCode: string,
-    actor: { id: string; role: string },
+    actor: AuthActor,
   ): Promise<PaymentStatusDto> {
-    const booking = await paymentRepository.findBookingByCode(bookingCode);
+    const booking = await this.paymentRepo.findBookingByCode(bookingCode);
     if (!booking) {
       throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
     }
 
-    if (actor.role !== Role.ADMIN && booking.userId !== actor.id) {
-      throw new ApiError(403, "Forbidden", "FORBIDDEN");
-    }
+    assertOwnership(booking.userId, actor);
 
     if (!env.MIDTRANS_SERVER_KEY) {
       throw new ApiError(
@@ -497,5 +498,7 @@ export const paymentService = {
 
     const updated = await paymentRepository.findBookingByCode(bookingCode);
     return mapPaymentStatusDto(updated ?? booking);
-  },
-};
+  }
+}
+
+export const paymentService = new PaymentService();

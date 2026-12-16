@@ -3,22 +3,26 @@ import {
   whatsappTokenParamSchema,
 } from "@aurora/types";
 import { Hono } from "hono";
-import {
-  getWhatsAppTokenInfo,
-  linkWhatsAppAccount,
-} from "../handler/whatsapp.handler";
+import { container } from "../container";
+import type { IWhatsAppHandler } from "../handler/IWhatsAppHandler";
 import { requireAuth } from "../middleware/authMiddleware";
 import { validate } from "../middleware/validateMiddleware";
 
-export const whatsappRoute = new Hono()
-  .get(
-    "/token/:token",
-    validate("param", whatsappTokenParamSchema),
-    getWhatsAppTokenInfo,
-  )
-  .post(
-    "/link-account",
-    requireAuth,
-    validate("json", linkWhatsAppAccountSchema),
-    linkWhatsAppAccount,
-  );
+export function createWhatsAppRoute(
+  handler: IWhatsAppHandler = container.handlers.whatsapp,
+) {
+  return new Hono()
+    .get(
+      "/token/:token",
+      validate("param", whatsappTokenParamSchema),
+      handler.getWhatsAppTokenInfo,
+    )
+    .post(
+      "/link-account",
+      requireAuth,
+      validate("json", linkWhatsAppAccountSchema),
+      handler.linkWhatsAppAccount,
+    );
+}
+
+export const whatsappRoute = createWhatsAppRoute();

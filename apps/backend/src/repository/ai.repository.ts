@@ -4,14 +4,19 @@ import {
   prisma,
   type Prisma,
 } from "@aurora/database";
+import type { IAiRepository } from "./IAiRepository";
 
-export const aiRepository = {
+/**
+ * Prisma-backed repository for AI conversations, messages, config, and guardrail logs.
+ */
+export class AiRepository implements IAiRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
   async getActiveAgentConfig() {
-    return prisma.aiAgentConfig.findFirst({
+    return this.db.aiAgentConfig.findFirst({
       where: { isActive: true },
       orderBy: { updatedAt: "desc" },
     });
-  },
+  }
 
   async createGuardrailLog(data: {
     userId?: string | null;
@@ -20,7 +25,7 @@ export const aiRepository = {
     reason: string;
     category: string;
   }) {
-    return prisma.aiGuardrailLog.create({
+    return this.db.aiGuardrailLog.create({
       data: {
         userId: data.userId ?? null,
         channel: data.channel,
@@ -29,10 +34,10 @@ export const aiRepository = {
         category: data.category,
       },
     });
-  },
+  }
 
   async findTransactionUser(userId: string) {
-    return prisma.user.findUnique({
+    return this.db.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
@@ -41,16 +46,16 @@ export const aiRepository = {
         phoneNumber: true,
       },
     });
-  },
+  }
 
   async findConversationById(id: string) {
-    return prisma.aiConversation.findUnique({
+    return this.db.aiConversation.findUnique({
       where: { id },
     });
-  },
+  }
 
   async findLatestWhatsAppConversation(userId: string, externalChatId: string) {
-    return prisma.aiConversation.findFirst({
+    return this.db.aiConversation.findFirst({
       where: {
         userId,
         channel: ChatChannel.WHATSAPP,
@@ -58,7 +63,7 @@ export const aiRepository = {
       },
       orderBy: { updatedAt: "desc" },
     });
-  },
+  }
 
   async createConversation(data: {
     userId: string;
@@ -66,7 +71,7 @@ export const aiRepository = {
     externalChatId?: string | null;
     title?: string | null;
   }) {
-    return prisma.aiConversation.create({
+    return this.db.aiConversation.create({
       data: {
         userId: data.userId,
         channel: data.channel,
@@ -74,14 +79,14 @@ export const aiRepository = {
         title: data.title ?? null,
       },
     });
-  },
+  }
 
   async touchConversation(id: string) {
-    return prisma.aiConversation.update({
+    return this.db.aiConversation.update({
       where: { id },
       data: { updatedAt: new Date() },
     });
-  },
+  }
 
   async createMessage(data: {
     conversationId: string;
@@ -89,7 +94,7 @@ export const aiRepository = {
     content: string;
     metadata?: Prisma.InputJsonValue;
   }) {
-    return prisma.aiMessage.create({
+    return this.db.aiMessage.create({
       data: {
         conversationId: data.conversationId,
         role: data.role,
@@ -97,10 +102,10 @@ export const aiRepository = {
         ...(data.metadata !== undefined ? { metadata: data.metadata } : {}),
       },
     });
-  },
+  }
 
   async findRecentMessages(conversationId: string, limit = 14) {
-    const rows = await prisma.aiMessage.findMany({
+    const rows = await this.db.aiMessage.findMany({
       where: {
         conversationId,
         role: { in: [ChatMessageRole.USER, ChatMessageRole.ASSISTANT] },
@@ -110,17 +115,17 @@ export const aiRepository = {
     });
 
     return rows.reverse();
-  },
+  }
 
   async findUserConversations(userId: string) {
-    return prisma.aiConversation.findMany({
+    return this.db.aiConversation.findMany({
       where: { userId },
       orderBy: { updatedAt: "desc" },
     });
-  },
+  }
 
   async findConversationWithMessages(id: string) {
-    return prisma.aiConversation.findUnique({
+    return this.db.aiConversation.findUnique({
       where: { id },
       include: {
         messages: {
@@ -128,11 +133,13 @@ export const aiRepository = {
         },
       },
     });
-  },
+  }
 
   async deleteConversation(id: string) {
-    return prisma.aiConversation.delete({
+    return this.db.aiConversation.delete({
       where: { id },
     });
-  },
-};
+  }
+}
+
+export const aiRepository: IAiRepository = new AiRepository();

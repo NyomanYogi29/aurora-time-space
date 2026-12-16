@@ -10,26 +10,29 @@ import type {
 import { dbTransaction } from "../lib/dbTransaction";
 import { ApiError } from "../lib/errors";
 import { invalidatePublicSpacesCache } from "../lib/redis";
+import type { IBookingRepository } from "../repository/IBookingRepository";
 import { bookingRepository } from "../repository/booking.repository";
-import type { PreparedBookingAddOn } from "../types";
+import type {
+  BookingCustomer,
+  BookingDetailRecord,
+  PreparedBookingAddOn,
+} from "../types";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
-import { parseDateOnlyUtc } from "../utils/date";
+import { formatDateOnly, parseDateOnlyUtc } from "../utils/date";
+import { buildETicketDto } from "../utils/ticket";
 import {
   generateBookingCode,
   parseTimeToMinutes,
+  slotsOverlap,
   validateRequestedSlots,
 } from "../utils/timeSlots";
+import type { IBookingService } from "./IBookingService";
+import type { IPaymentService } from "./IPaymentService";
 import { paymentService } from "./payment.service";
 
 const BOOKING_LOCK_MINUTES = 15;
 
-function formatDateOnly(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-type BookingRecord = NonNullable<
-  Awaited<ReturnType<typeof bookingRepository.findBookingById>>
->;
+type BookingRecord = BookingDetailRecord;
 
 function mapBookingDto(record: BookingRecord): BookingDto {
   return {
@@ -64,20 +67,7 @@ function buildETicket(record: BookingRecord): ETicketDto | null {
     return null;
   }
 
-  return {
-    bookingCode: record.bookingCode,
-    status: record.status,
-    spaceName: record.space.name,
-    venueName: record.space.venue.name,
-    address: record.space.venue.address,
-    city: record.space.venue.city,
-    bookingDate: formatDateOnly(record.bookingDate),
-    slots: record.slots,
-    customerName: record.user.name,
-    customerEmail: record.user.email,
-    grandTotal: record.grandTotal,
-    paidAt: record.payment?.paidAt ? record.payment.paidAt.toISOString() : null,
-  };
+  return buildETicketDto(record);
 }
 
 function mapBookingDetailDto(record: BookingRecord): BookingDetailDto {
@@ -90,33 +80,35 @@ function mapBookingDetailDto(record: BookingRecord): BookingDetailDto {
   };
 }
 
-function slotsOverlap(
-  aStart: number,
-  aEnd: number,
-  bStart: number,
-  bEnd: number,
-): boolean {
-  return aStart < bEnd && aEnd > bStart;
-}
+/**
+ * Service handling booking lifecycle, slot locking, cancellation, and reviews.
+ */
+export class BookingService implements IBookingService {
+  constructor(
+    private readonly bookingRepo: IBookingRepository = bookingRepository,
+    private readonly transaction: typeof dbTransaction = dbTransaction,
+    private readonly expireStaleBookings: typeof expireStaleLockedBookings = (
+      spaceId,
+      db,
+    ) => expireStaleLockedBookings(spaceId, db),
+    private readonly payments: IPaymentService = paymentService,
+    private readonly invalidateSpacesCache: (
+      slug?: string,
+    ) => Promise<void> = (slug) => invalidatePublicSpacesCache(slug),
+  ) {}
 
-export const bookingService = {
   async createBooking(
-    user: {
-      id: string;
-      name: string;
-      email: string;
-      phoneNumber?: string | null;
-    },
+    user: BookingCustomer,
     input: CreateBookingRequest,
   ): Promise<BookingDetailDto> {
     const bookingDate = parseDateOnlyUtc(input.bookingDate);
 
-    const created = await dbTransaction.run(async (tx) => {
+    const created = await this.transaction.run(async (tx) => {
       // 1. Expire stale locked bookings
-      await expireStaleLockedBookings(input.spaceId, tx);
+      await this.expireStaleBookings(input.spaceId, tx);
 
       // 2. Load approved space & validate requested slots
-      const space = await bookingRepository.findApprovedSpaceForBooking(
+      const space = await this.bookingRepo.findApprovedSpaceForBooking(
         input.spaceId,
         tx,
       );
@@ -141,7 +133,7 @@ export const bookingService = {
 
       // 3. Check conflicts against active BookingSlot & MaintenanceSlot
       const { bookingSlots, maintenanceSlots } =
-        await bookingRepository.findConflictingSlots(
+        await this.bookingRepo.findConflictingSlots(
           space.id,
           bookingDate,
           tx,
@@ -227,7 +219,7 @@ export const bookingService = {
       );
 
       // 5. Create Booking, BookingSlot[], BookingAdditionalItem[]
-      const booking = await bookingRepository.createBooking(
+      const booking = await this.bookingRepo.createBooking(
         {
           bookingCode,
           userId: user.id,
@@ -245,7 +237,7 @@ export const bookingService = {
       );
 
       // 6. Create Midtrans transaction & Payment record
-      const payment = await paymentService.createMidtransTransaction(
+      const payment = await this.payments.createMidtransTransaction(
         {
           bookingId: booking.id,
           bookingCode: booking.bookingCode,
@@ -275,23 +267,23 @@ export const bookingService = {
     });
 
     return mapBookingDetailDto(created);
-  },
+  }
 
   async listMyBookings(
     userId: string,
     status?: BookingStatus,
   ): Promise<BookingDto[]> {
-    await expireStaleLockedBookings();
-    const bookings = await bookingRepository.findUserBookings(userId, status);
+    await this.expireStaleBookings();
+    const bookings = await this.bookingRepo.findUserBookings(userId, status);
     return bookings.map(mapBookingDto);
-  },
+  }
 
   async getMyBookingDetail(
     bookingId: string,
     userId: string,
   ): Promise<BookingDetailDto> {
-    await expireStaleLockedBookings();
-    const booking = await bookingRepository.findBookingById(bookingId);
+    await this.expireStaleBookings();
+    const booking = await this.bookingRepo.findBookingById(bookingId);
     if (!booking) {
       throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
     }
@@ -301,13 +293,13 @@ export const bookingService = {
     }
 
     return mapBookingDetailDto(booking);
-  },
+  }
 
   async cancelMyBooking(
     bookingId: string,
     userId: string,
   ): Promise<BookingDetailDto> {
-    const booking = await bookingRepository.findBookingById(bookingId);
+    const booking = await this.bookingRepo.findBookingById(bookingId);
     if (!booking) {
       throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
     }
@@ -327,15 +319,15 @@ export const bookingService = {
       );
     }
 
-    const cancelled = await bookingRepository.cancelBooking(bookingId);
+    const cancelled = await this.bookingRepo.cancelBooking(bookingId);
     return mapBookingDetailDto(cancelled);
-  },
+  }
 
   async createReview(
     userId: string,
     input: CreateReviewRequest,
   ): Promise<ReviewDto> {
-    const booking = await bookingRepository.findBookingById(input.bookingId);
+    const booking = await this.bookingRepo.findBookingById(input.bookingId);
     if (!booking) {
       throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
     }
@@ -363,7 +355,7 @@ export const bookingService = {
       );
     }
 
-    const review = await bookingRepository.createReviewAndRecalculateSpace({
+    const review = await this.bookingRepo.createReviewAndRecalculateSpace({
       spaceId: booking.spaceId,
       userId,
       bookingId: booking.id,
@@ -371,7 +363,7 @@ export const bookingService = {
       comment: input.comment,
     });
 
-    await invalidatePublicSpacesCache(booking.space?.slug);
+    await this.invalidateSpacesCache(booking.space?.slug);
 
     return {
       id: review.id,
@@ -382,5 +374,7 @@ export const bookingService = {
       comment: review.comment,
       createdAt: review.createdAt.toISOString(),
     };
-  },
-};
+  }
+}
+
+export const bookingService: IBookingService = new BookingService();

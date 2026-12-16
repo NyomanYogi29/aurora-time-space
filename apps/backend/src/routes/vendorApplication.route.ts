@@ -3,23 +3,26 @@ import {
   submitVendorApplicationSchema,
 } from "@aurora/types";
 import { Hono } from "hono";
-import {
-  getMyVendorApplication,
-  presignVendorDocument,
-  submitVendorApplication,
-} from "../handler/vendorApplication.handler";
+import { container } from "../container";
+import type { IVendorApplicationHandler } from "../handler/IVendorApplicationHandler";
 import type { AuthVariables } from "../middleware/authMiddleware";
 import { validate } from "../middleware/validateMiddleware";
 
-export const vendorApplicationRoute = new Hono<{ Variables: AuthVariables }>()
-  .get("/me", getMyVendorApplication)
-  .post(
-    "/",
-    validate("json", submitVendorApplicationSchema),
-    submitVendorApplication,
-  )
-  .post(
-    "/presign-document",
-    validate("json", presignVendorDocumentSchema),
-    presignVendorDocument,
-  );
+export function createVendorApplicationRoute(
+  handler: IVendorApplicationHandler = container.handlers.vendorApplication,
+) {
+  return new Hono<{ Variables: AuthVariables }>()
+    .get("/me", handler.getMyVendorApplication)
+    .post(
+      "/",
+      validate("json", submitVendorApplicationSchema),
+      handler.submitVendorApplication,
+    )
+    .post(
+      "/presign-document",
+      validate("json", presignVendorDocumentSchema),
+      handler.presignVendorDocument,
+    );
+}
+
+export const vendorApplicationRoute = createVendorApplicationRoute();

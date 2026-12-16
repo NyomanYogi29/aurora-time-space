@@ -1,11 +1,18 @@
 import { createReviewSchema } from "@aurora/types";
 import { Hono } from "hono";
-import { createReview } from "../handler/booking.handler";
+import { container } from "../container";
+import type { IBookingHandler } from "../handler/IBookingHandler";
 import type { AuthVariables } from "../middleware/authMiddleware";
 import { validate } from "../middleware/validateMiddleware";
 
-export const reviewRoute = new Hono<{ Variables: AuthVariables }>().post(
-  "/",
-  validate("json", createReviewSchema),
-  createReview,
-);
+export function createReviewRoute(
+  handler: IBookingHandler = container.handlers.booking,
+) {
+  return new Hono<{ Variables: AuthVariables }>().post(
+    "/",
+    validate("json", createReviewSchema),
+    handler.createReview,
+  );
+}
+
+export const reviewRoute = createReviewRoute();

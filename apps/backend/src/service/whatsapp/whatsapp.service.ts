@@ -7,8 +7,10 @@ import type {
   WhatsAppTokenInfoDto,
 } from "@aurora/types";
 import { ApiError } from "../../lib/errors";
+import type { IWhatsAppRepository } from "../../repository/IWhatsAppRepository";
 import { whatsappRepository } from "../../repository/whatsapp.repository";
 import { maskPhoneNumber, normalizeIndonesianPhone } from "../../utils/phone";
+import type { IAiService } from "../ai/IAiService";
 import { aiService } from "../ai/ai.service";
 import { whatsappAdapter } from "./whatsapp.adapter";
 
@@ -76,17 +78,26 @@ export interface WhatsAppWebhookResult {
   conversationId?: string;
 }
 
-export const whatsappService = {
+/**
+ * Service handling WhatsApp webhooks, registration tokens, and account linking.
+ */
+export class WhatsAppService {
+  constructor(
+    private readonly waRepo: IWhatsAppRepository = whatsappRepository,
+    private readonly ai: IAiService = aiService,
+    private readonly adapter: typeof whatsappAdapter = whatsappAdapter,
+    private readonly db: typeof prisma = prisma,
+  ) {}
   async handleIncomingWebhook(
     req: Request,
     rawPayload: unknown,
   ): Promise<WhatsAppWebhookResult> {
-    const isVerified = await whatsappAdapter.verifyWebhook(req);
+    const isVerified = await this.adapter.verifyWebhook(req);
     if (!isVerified) {
       throw new ApiError(401, "Invalid webhook secret", "UNAUTHORIZED");
     }
 
-    const parsed = whatsappAdapter.parseIncoming(rawPayload);
+    const parsed = this.adapter.parseIncoming(rawPayload);
     if (!parsed) {
       return {
         processed: false,
@@ -140,13 +151,13 @@ export const whatsappService = {
 
     // No-LLM Registration Gate
     const user =
-      await whatsappRepository.findUserByPhoneNumber(normalizedPhone);
+      await this.waRepo.findUserByPhoneNumber(normalizedPhone);
 
     if (!user) {
       const token = randomBytes(24).toString("hex");
       const expiresAt = new Date(Date.now() + REGISTRATION_TOKEN_TTL_MS);
 
-      await whatsappRepository.createRegistrationToken({
+      await this.waRepo.createRegistrationToken({
         phoneNumber: normalizedPhone,
         token,
         expiresAt,
@@ -170,7 +181,7 @@ export const whatsappService = {
         "Setelah terhubung, Anda bisa langsung mencari ruangan, cek jadwal kosong, dan melakukan booking lewat chat WhatsApp ini.",
       ].join("\n");
 
-      await whatsappAdapter.sendText(normalizedPhone, welcomeMessage);
+      await this.adapter.sendText(normalizedPhone, welcomeMessage);
 
       return {
         processed: true,
@@ -179,7 +190,7 @@ export const whatsappService = {
       };
     }
 
-    const aiResponse = await aiService.processMessage({
+    const aiResponse = await this.ai.processMessage({
       userId: user.id,
       channel: ChatChannel.WHATSAPP,
       externalChatId: normalizedPhone,
@@ -187,7 +198,7 @@ export const whatsappService = {
     });
 
     const replyText = formatAiReplyForWhatsApp(aiResponse);
-    await whatsappAdapter.sendText(normalizedPhone, replyText);
+    await this.adapter.sendText(normalizedPhone, replyText);
 
     return {
       processed: true,
@@ -195,12 +206,12 @@ export const whatsappService = {
       phoneNumber: normalizedPhone,
       conversationId: aiResponse.conversationId,
     };
-  },
+  }
 
   async getRegistrationTokenInfo(
     token: string,
   ): Promise<WhatsAppTokenInfoDto> {
-    const record = await whatsappRepository.findRegistrationToken(token);
+    const record = await this.waRepo.findRegistrationToken(token);
     if (!record) {
       throw new ApiError(
         404,
@@ -230,14 +241,14 @@ export const whatsappService = {
       maskedPhoneNumber: maskPhoneNumber(record.phoneNumber),
       expiresAt: record.expiresAt.toISOString(),
     };
-  },
+  }
 
   async linkAccount(
     userId: string,
     token: string,
   ): Promise<LinkWhatsAppAccountResponse> {
-    const linked = await prisma.$transaction(async (tx) => {
-      const record = await whatsappRepository.findRegistrationToken(token, tx);
+    const linked = await this.db.$transaction(async (tx) => {
+      const record = await this.waRepo.findRegistrationToken(token, tx);
       if (!record) {
         throw new ApiError(
           404,
@@ -262,7 +273,7 @@ export const whatsappService = {
         );
       }
 
-      const existingOwner = await whatsappRepository.findUserByPhoneNumber(
+      const existingOwner = await this.waRepo.findUserByPhoneNumber(
         record.phoneNumber,
         tx,
       );
@@ -274,7 +285,7 @@ export const whatsappService = {
         );
       }
 
-      const consumed = await whatsappRepository.markRegistrationTokenUsed(
+      const consumed = await this.waRepo.markRegistrationTokenUsed(
         record.id,
         new Date(),
         tx,
@@ -287,7 +298,7 @@ export const whatsappService = {
         );
       }
 
-      return whatsappRepository.linkUserWhatsApp(
+      return this.waRepo.linkUserWhatsApp(
         userId,
         record.phoneNumber,
         tx,
@@ -307,7 +318,7 @@ export const whatsappService = {
       ].join("\n");
 
       try {
-        await whatsappAdapter.sendText(phoneNumber, welcomeMessage);
+        await this.adapter.sendText(phoneNumber, welcomeMessage);
       } catch (err) {
         console.error(
           "[whatsappService.linkAccount] Gagal mengirim pesan sambutan WhatsApp:",
@@ -320,5 +331,7 @@ export const whatsappService = {
       phoneNumber,
       whatsappVerified: linked.whatsappVerified,
     };
-  },
-};
+  }
+}
+
+export const whatsappService = new WhatsAppService();

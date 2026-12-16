@@ -11,6 +11,7 @@ import type {
 } from "@aurora/types";
 import type { ModelMessage } from "ai";
 import { ApiError } from "../../lib/errors";
+import type { IAiRepository } from "../../repository/IAiRepository";
 import { aiRepository } from "../../repository/ai.repository";
 import { aiGuardrails } from "./ai.guardrails";
 import { createAiTools } from "./ai.tools";
@@ -102,7 +103,15 @@ export type AiStreamEvent =
   | { type: "done"; data: AiChatResponse }
   | { type: "error"; message: string };
 
-export const aiService = {
+/**
+ * Service handling AI chat processing, SSE streaming, and conversation management.
+ */
+export class AiService {
+  constructor(
+    private readonly aiRepo: IAiRepository = aiRepository,
+    private readonly guardrails: typeof aiGuardrails = aiGuardrails,
+    private readonly llmClient: typeof openRouterClient = openRouterClient,
+  ) {}
   async processMessage(params: ProcessAiMessageInput): Promise<AiChatResponse> {
     const channel = params.channel ?? ChatChannel.WEB;
     const trimmedMessage = params.message.trim();
@@ -110,7 +119,7 @@ export const aiService = {
     let conversation = null;
 
     if (params.conversationId) {
-      conversation = await aiRepository.findConversationById(
+      conversation = await this.aiRepo.findConversationById(
         params.conversationId,
       );
       if (!conversation) {
@@ -124,14 +133,14 @@ export const aiService = {
         throw new ApiError(403, "Forbidden", "FORBIDDEN");
       }
     } else if (channel === ChatChannel.WHATSAPP && params.externalChatId) {
-      conversation = await aiRepository.findLatestWhatsAppConversation(
+      conversation = await this.aiRepo.findLatestWhatsAppConversation(
         params.userId,
         params.externalChatId,
       );
     }
 
     if (!conversation) {
-      conversation = await aiRepository.createConversation({
+      conversation = await this.aiRepo.createConversation({
         userId: params.userId,
         channel,
         externalChatId: params.externalChatId ?? null,
@@ -140,14 +149,14 @@ export const aiService = {
     }
 
     // Save incoming user message
-    await aiRepository.createMessage({
+    await this.aiRepo.createMessage({
       conversationId: conversation.id,
       role: ChatMessageRole.USER,
       content: trimmedMessage,
     });
 
     // Layer 1 Guardrail: Pre-filter before calling OpenRouter
-    const preFilter = await aiGuardrails.checkPreFilter({
+    const preFilter = await this.guardrails.checkPreFilter({
       userId: params.userId,
       channel,
       message: trimmedMessage,
@@ -162,14 +171,14 @@ export const aiService = {
         },
       ];
 
-      const savedAssistant = await aiRepository.createMessage({
+      const savedAssistant = await this.aiRepo.createMessage({
         conversationId: conversation.id,
         role: ChatMessageRole.ASSISTANT,
         content: preFilter.replyText,
         metadata: { richCards } as unknown as Prisma.InputJsonValue,
       });
 
-      await aiRepository.touchConversation(conversation.id);
+      await this.aiRepo.touchConversation(conversation.id);
 
       return {
         conversationId: conversation.id,
@@ -180,7 +189,7 @@ export const aiService = {
     }
 
     // Load recent conversation history (last 14 messages, including the new user message)
-    const recentMessages = await aiRepository.findRecentMessages(
+    const recentMessages = await this.aiRepo.findRecentMessages(
       conversation.id,
       14,
     );
@@ -192,7 +201,7 @@ export const aiService = {
 
     // Layer 2 Guardrail: System Prompt Enforcement + DB config
     const { modelName, reasoningEffort, systemPrompt } =
-      await aiGuardrails.loadSystemPromptAndModel();
+      await this.guardrails.loadSystemPromptAndModel();
 
     // Database-grounded tools
     const { tools, getArtifacts } = createAiTools({
@@ -201,7 +210,7 @@ export const aiService = {
       userMessage: trimmedMessage,
     });
 
-    const agentResult = await openRouterClient.runAgentText({
+    const agentResult = await this.llmClient.runAgentText({
       model: modelName,
       reasoningEffort,
       system: systemPrompt,
@@ -216,7 +225,7 @@ export const aiService = {
       cleanedReply ||
       "Maaf, saya belum bisa memproses permintaan Anda saat ini. Silakan coba lagi.";
 
-    const savedAssistant = await aiRepository.createMessage({
+    const savedAssistant = await this.aiRepo.createMessage({
       conversationId: conversation.id,
       role: ChatMessageRole.ASSISTANT,
       content: replyContent,
@@ -230,7 +239,7 @@ export const aiService = {
         : {}),
     });
 
-    await aiRepository.touchConversation(conversation.id);
+    await this.aiRepo.touchConversation(conversation.id);
 
     return {
       conversationId: conversation.id,
@@ -238,7 +247,7 @@ export const aiService = {
       richCards,
       pendingPaymentBookingCode,
     };
-  },
+  }
 
   async streamMessage(
     params: ProcessAiMessageInput,
@@ -252,7 +261,7 @@ export const aiService = {
     }
 
     let conversation = params.conversationId
-      ? await aiRepository.findConversationById(params.conversationId)
+      ? await this.aiRepo.findConversationById(params.conversationId)
       : null;
 
     if (params.conversationId && !conversation) {
@@ -268,14 +277,14 @@ export const aiService = {
         throw new ApiError(403, "Forbidden", "FORBIDDEN");
       }
     } else if (channel === ChatChannel.WHATSAPP && params.externalChatId) {
-      conversation = await aiRepository.findLatestWhatsAppConversation(
+      conversation = await this.aiRepo.findLatestWhatsAppConversation(
         params.userId,
         params.externalChatId,
       );
     }
 
     if (!conversation) {
-      conversation = await aiRepository.createConversation({
+      conversation = await this.aiRepo.createConversation({
         userId: params.userId,
         channel,
         externalChatId: params.externalChatId ?? null,
@@ -283,13 +292,13 @@ export const aiService = {
       });
     }
 
-    await aiRepository.createMessage({
+    await this.aiRepo.createMessage({
       conversationId: conversation.id,
       role: ChatMessageRole.USER,
       content: trimmedMessage,
     });
 
-    const preFilter = await aiGuardrails.checkPreFilter({
+    const preFilter = await this.guardrails.checkPreFilter({
       userId: params.userId,
       channel,
       message: trimmedMessage,
@@ -304,14 +313,14 @@ export const aiService = {
         },
       ];
 
-      const savedAssistant = await aiRepository.createMessage({
+      const savedAssistant = await this.aiRepo.createMessage({
         conversationId: conversation.id,
         role: ChatMessageRole.ASSISTANT,
         content: preFilter.replyText,
         metadata: { richCards } as unknown as Prisma.InputJsonValue,
       });
 
-      await aiRepository.touchConversation(conversation.id);
+      await this.aiRepo.touchConversation(conversation.id);
 
       const response: AiChatResponse = {
         conversationId: conversation.id,
@@ -325,7 +334,7 @@ export const aiService = {
       return response;
     }
 
-    const recentMessages = await aiRepository.findRecentMessages(
+    const recentMessages = await this.aiRepo.findRecentMessages(
       conversation.id,
       14,
     );
@@ -336,7 +345,7 @@ export const aiService = {
     }));
 
     const { modelName, reasoningEffort, systemPrompt } =
-      await aiGuardrails.loadSystemPromptAndModel();
+      await this.guardrails.loadSystemPromptAndModel();
 
     const { tools, getArtifacts } = createAiTools({
       userId: params.userId,
@@ -344,7 +353,7 @@ export const aiService = {
       userMessage: trimmedMessage,
     });
 
-    const streamResult = openRouterClient.streamAgentText({
+    const streamResult = this.llmClient.streamAgentText({
       model: modelName,
       reasoningEffort,
       system: systemPrompt,
@@ -365,7 +374,7 @@ export const aiService = {
       cleanedReply ||
       "Maaf, saya belum bisa memproses permintaan Anda saat ini. Silakan coba lagi.";
 
-    const savedAssistant = await aiRepository.createMessage({
+    const savedAssistant = await this.aiRepo.createMessage({
       conversationId: conversation.id,
       role: ChatMessageRole.ASSISTANT,
       content: replyContent,
@@ -379,7 +388,7 @@ export const aiService = {
         : {}),
     });
 
-    await aiRepository.touchConversation(conversation.id);
+    await this.aiRepo.touchConversation(conversation.id);
 
     const response: AiChatResponse = {
       conversationId: conversation.id,
@@ -390,10 +399,10 @@ export const aiService = {
 
     await onEvent({ type: "done", data: response });
     return response;
-  },
+  }
 
   async listConversations(userId: string): Promise<AiConversationDto[]> {
-    const conversations = await aiRepository.findUserConversations(userId);
+    const conversations = await this.aiRepo.findUserConversations(userId);
     return conversations.map((c) => ({
       id: c.id,
       userId: c.userId,
@@ -403,13 +412,13 @@ export const aiService = {
       createdAt: c.createdAt.toISOString(),
       updatedAt: c.updatedAt.toISOString(),
     }));
-  },
+  }
 
   async getConversationDetail(
     id: string,
     userId: string,
   ): Promise<AiConversationDto> {
-    const conversation = await aiRepository.findConversationWithMessages(id);
+    const conversation = await this.aiRepo.findConversationWithMessages(id);
     if (!conversation) {
       throw new ApiError(
         404,
@@ -432,10 +441,10 @@ export const aiService = {
       updatedAt: conversation.updatedAt.toISOString(),
       messages: conversation.messages.map(mapMessageDto),
     };
-  },
+  }
 
   async deleteConversation(id: string, userId: string): Promise<{ id: string }> {
-    const conversation = await aiRepository.findConversationById(id);
+    const conversation = await this.aiRepo.findConversationById(id);
     if (!conversation) {
       throw new ApiError(
         404,
@@ -448,7 +457,9 @@ export const aiService = {
       throw new ApiError(403, "Forbidden", "FORBIDDEN");
     }
 
-    await aiRepository.deleteConversation(id);
+    await this.aiRepo.deleteConversation(id);
     return { id };
-  },
-};
+  }
+}
+
+export const aiService = new AiService();

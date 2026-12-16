@@ -5,9 +5,15 @@ import {
   SpaceStatus,
   type Prisma,
 } from "@aurora/database";
-import type { CreateBookingData, CreateReviewData } from "../types";
-
-type DbClient = Prisma.TransactionClient | typeof prisma;
+import type {
+  ApprovedSpaceForBookingRecord,
+  BookingDetailRecord,
+  ConflictingSlotsResult,
+  CreateBookingData,
+  CreateReviewData,
+  DbClient,
+} from "../types";
+import type { IBookingRepository } from "./IBookingRepository";
 
 const bookingDetailInclude = {
   space: {
@@ -63,8 +69,16 @@ const bookingDetailInclude = {
   },
 } satisfies Prisma.BookingInclude;
 
-export const bookingRepository = {
-  async findApprovedSpaceForBooking(spaceId: string, db: DbClient = prisma) {
+/**
+ * Prisma-backed repository for booking and review operations.
+ */
+export class BookingRepository implements IBookingRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
+
+  async findApprovedSpaceForBooking(
+    spaceId: string,
+    db: DbClient = this.db,
+  ): Promise<ApprovedSpaceForBookingRecord | null> {
     return db.space.findFirst({
       where: {
         id: spaceId,
@@ -83,13 +97,13 @@ export const bookingRepository = {
         },
       },
     });
-  },
+  }
 
   async findConflictingSlots(
     spaceId: string,
     bookingDate: Date,
-    db: DbClient = prisma,
-  ) {
+    db: DbClient = this.db,
+  ): Promise<ConflictingSlotsResult> {
     const now = new Date();
 
     const [bookingSlots, maintenanceSlots] = await Promise.all([
@@ -131,12 +145,12 @@ export const bookingRepository = {
     ]);
 
     return { bookingSlots, maintenanceSlots };
-  },
+  }
 
   async createBooking(
     data: CreateBookingData,
-    db: DbClient = prisma,
-  ) {
+    db: DbClient = this.db,
+  ): Promise<BookingDetailRecord> {
     return db.booking.create({
       data: {
         bookingCode: data.bookingCode,
@@ -167,10 +181,13 @@ export const bookingRepository = {
       },
       include: bookingDetailInclude,
     });
-  },
+  }
 
-  async findUserBookings(userId: string, status?: BookingStatus) {
-    return prisma.booking.findMany({
+  async findUserBookings(
+    userId: string,
+    status?: BookingStatus,
+  ): Promise<BookingDetailRecord[]> {
+    return this.db.booking.findMany({
       where: {
         userId,
         ...(status ? { status } : {}),
@@ -178,17 +195,20 @@ export const bookingRepository = {
       orderBy: { createdAt: "desc" },
       include: bookingDetailInclude,
     });
-  },
+  }
 
-  async findBookingById(bookingId: string, db: DbClient = prisma) {
+  async findBookingById(
+    bookingId: string,
+    db: DbClient = this.db,
+  ): Promise<BookingDetailRecord | null> {
     return db.booking.findUnique({
       where: { id: bookingId },
       include: bookingDetailInclude,
     });
-  },
+  }
 
-  async cancelBooking(bookingId: string) {
-    return prisma.$transaction(async (tx) => {
+  async cancelBooking(bookingId: string): Promise<BookingDetailRecord> {
+    return this.db.$transaction(async (tx) => {
       await tx.payment.updateMany({
         where: {
           bookingId,
@@ -203,10 +223,10 @@ export const bookingRepository = {
         include: bookingDetailInclude,
       });
     });
-  },
+  }
 
   async createReviewAndRecalculateSpace(data: CreateReviewData) {
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       const review = await tx.review.create({
         data: {
           spaceId: data.spaceId,
@@ -233,5 +253,7 @@ export const bookingRepository = {
 
       return review;
     });
-  },
-};
+  }
+}
+
+export const bookingRepository: IBookingRepository = new BookingRepository();

@@ -1,9 +1,14 @@
-import { prisma, type Prisma } from "@aurora/database";
+import { prisma } from "@aurora/database";
+import type { CreateWhatsAppRegistrationTokenData, DbClient } from "../types";
+import type { IWhatsAppRepository } from "./IWhatsAppRepository";
 
-type DbClient = Prisma.TransactionClient | typeof prisma;
+/**
+ * Prisma-backed repository for WhatsApp linking and registration tokens.
+ */
+export class WhatsAppRepository implements IWhatsAppRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
 
-export const whatsappRepository = {
-  async findUserById(userId: string, db: DbClient = prisma) {
+  async findUserById(userId: string, db: DbClient = this.db) {
     return db.user.findUnique({
       where: { id: userId },
       select: {
@@ -14,9 +19,9 @@ export const whatsappRepository = {
         whatsappVerified: true,
       },
     });
-  },
+  }
 
-  async findUserByPhoneNumber(phoneNumber: string, db: DbClient = prisma) {
+  async findUserByPhoneNumber(phoneNumber: string, db: DbClient = this.db) {
     return db.user.findUnique({
       where: { phoneNumber },
       select: {
@@ -27,15 +32,11 @@ export const whatsappRepository = {
         whatsappVerified: true,
       },
     });
-  },
+  }
 
   async createRegistrationToken(
-    data: {
-      phoneNumber: string;
-      token: string;
-      expiresAt: Date;
-    },
-    db: DbClient = prisma,
+    data: CreateWhatsAppRegistrationTokenData,
+    db: DbClient = this.db,
   ) {
     return db.waRegistrationToken.create({
       data: {
@@ -44,18 +45,18 @@ export const whatsappRepository = {
         expiresAt: data.expiresAt,
       },
     });
-  },
+  }
 
-  async findRegistrationToken(token: string, db: DbClient = prisma) {
+  async findRegistrationToken(token: string, db: DbClient = this.db) {
     return db.waRegistrationToken.findUnique({
       where: { token },
     });
-  },
+  }
 
   async markRegistrationTokenUsed(
     tokenId: string,
     usedAt: Date,
-    db: DbClient = prisma,
+    db: DbClient = this.db,
   ) {
     return db.waRegistrationToken.updateMany({
       where: {
@@ -66,12 +67,12 @@ export const whatsappRepository = {
         usedAt,
       },
     });
-  },
+  }
 
   async linkUserWhatsApp(
     userId: string,
     phoneNumber: string,
-    db: DbClient = prisma,
+    db: DbClient = this.db,
   ) {
     return db.user.update({
       where: { id: userId },
@@ -86,5 +87,7 @@ export const whatsappRepository = {
         whatsappVerified: true,
       },
     });
-  },
-};
+  }
+}
+
+export const whatsappRepository: IWhatsAppRepository = new WhatsAppRepository();

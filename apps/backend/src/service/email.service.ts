@@ -1,17 +1,12 @@
 import { env, isProduction } from "@aurora/env";
 import { Resend } from "resend";
+import type {
+  BetterAuthOtpType,
+  IEmailService,
+  SendVerificationOtpEmailInput,
+} from "./IEmailService";
 
-export type BetterAuthOtpType =
-  | "sign-in"
-  | "email-verification"
-  | "forget-password"
-  | "change-email";
-
-export interface SendVerificationOtpEmailInput {
-  email: string;
-  otp: string;
-  type: BetterAuthOtpType;
-}
+export type { BetterAuthOtpType, SendVerificationOtpEmailInput };
 
 let resendClient: Resend | null = null;
 
@@ -130,7 +125,10 @@ function buildOtpEmailContent({
   };
 }
 
-export const emailService = {
+/**
+ * Transactional email service backed by Resend.
+ */
+export class EmailService implements IEmailService {
   async sendVerificationOtpEmail({
     email,
     otp,
@@ -167,5 +165,7 @@ export const emailService = {
       console.error("[emailService] Resend send failed:", error);
       throw new Error(error.message || "Gagal mengirim email OTP via Resend.");
     }
-  },
-};
+  }
+}
+
+export const emailService: IEmailService = new EmailService();

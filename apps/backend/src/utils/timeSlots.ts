@@ -150,3 +150,15 @@ export function generateBookingCode(date = new Date()): string {
 
   return `ATS-${year}${month}${day}-${suffix}`;
 }
+
+/**
+ * Checks whether two minute ranges `[aStart, aEnd)` and `[bStart, bEnd)` overlap.
+ */
+export function slotsOverlap(
+  aStart: number,
+  aEnd: number,
+  bStart: number,
+  bEnd: number,
+): boolean {
+  return aStart < bEnd && aEnd > bStart;
+}

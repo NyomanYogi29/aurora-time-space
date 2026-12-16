@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { prisma, Role } from "@aurora/database";
+import { prisma } from "@aurora/database";
 import { env } from "@aurora/env";
 import type {
   AllowedSpaceImageMime,
@@ -11,6 +11,9 @@ import type {
 import { Files } from "files-sdk";
 import { neon } from "files-sdk/neon";
 import { ApiError } from "../lib/errors";
+import type { AuthActor } from "../types";
+import { assertOwnership } from "../utils/auth";
+import type { IStorageService } from "./IStorageService";
 
 const MAX_SPACE_IMAGES = 3;
 const MAX_VENDOR_DOCUMENT_BYTES = 10 * 1024 * 1024;
@@ -63,9 +66,14 @@ function buildPublicObjectUrl(key: string): string {
   return `${endpoint}/${env.STORAGE_BUCKET}/${key}`;
 }
 
-export const storageService = {
+/**
+ * Object storage service generating presigned upload URLs.
+ */
+export class StorageService implements IStorageService {
+  constructor(private readonly db: typeof prisma = prisma) {}
+
   async presignSpaceImageUpload(
-    actor: { id: string; role: string },
+    actor: AuthActor,
     input: PresignSpaceImageRequest,
   ): Promise<PresignSpaceImageResponse> {
     const maxFileSizeBytes = env.MAX_SPACE_IMAGE_SIZE_MB * 1024 * 1024;
@@ -79,7 +87,7 @@ export const storageService = {
     }
 
     if (input.spaceId) {
-      const space = await prisma.space.findUnique({
+      const space = await this.db.space.findUnique({
         where: { id: input.spaceId },
         include: {
           venue: { select: { vendorId: true } },
@@ -91,9 +99,7 @@ export const storageService = {
         throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
       }
 
-      if (actor.role !== Role.ADMIN && space.venue.vendorId !== actor.id) {
-        throw new ApiError(403, "Forbidden", "FORBIDDEN");
-      }
+      assertOwnership(space.venue.vendorId, actor);
 
       if (space._count.images >= MAX_SPACE_IMAGES) {
         throw new ApiError(
@@ -122,7 +128,7 @@ export const storageService = {
       expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
       maxFileSizeBytes,
     };
-  },
+  }
 
   async presignProfileAvatarUpload(
     userId: string,
@@ -156,7 +162,7 @@ export const storageService = {
       expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
       maxFileSizeBytes,
     };
-  },
+  }
 
   async presignVendorDocumentUpload(
     userId: string,
@@ -201,5 +207,7 @@ export const storageService = {
       expiresIn: PRESIGN_EXPIRES_IN_SECONDS,
       maxFileSizeBytes: MAX_VENDOR_DOCUMENT_BYTES,
     };
-  },
-};
+  }
+}
+
+export const storageService: IStorageService = new StorageService();

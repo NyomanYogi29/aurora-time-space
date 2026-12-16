@@ -4,21 +4,27 @@ import {
   spaceSlugParamSchema,
 } from "@aurora/types";
 import { Hono } from "hono";
-import {
-  getSpaceAvailability,
-  getSpaceDetail,
-  getSpaces,
-  getSpaceSlugs,
-} from "../handler/space.handler";
+import { container } from "../container";
+import type { ISpaceHandler } from "../handler/ISpaceHandler";
 import { validate } from "../middleware/validateMiddleware";
 
-export const spaceRoute = new Hono()
-  .get("/", validate("query", listSpacesQuerySchema), getSpaces)
-  .get("/slugs", getSpaceSlugs)
-  .get("/:slug", validate("param", spaceSlugParamSchema), getSpaceDetail)
-  .get(
-    "/:slug/availability",
-    validate("param", spaceSlugParamSchema),
-    validate("query", availabilityQuerySchema),
-    getSpaceAvailability,
-  );
+export function createSpaceRoute(
+  handler: ISpaceHandler = container.handlers.space,
+) {
+  return new Hono()
+    .get("/", validate("query", listSpacesQuerySchema), handler.getSpaces)
+    .get("/slugs", handler.getSpaceSlugs)
+    .get(
+      "/:slug",
+      validate("param", spaceSlugParamSchema),
+      handler.getSpaceDetail,
+    )
+    .get(
+      "/:slug/availability",
+      validate("param", spaceSlugParamSchema),
+      validate("query", availabilityQuerySchema),
+      handler.getSpaceAvailability,
+    );
+}
+
+export const spaceRoute = createSpaceRoute();

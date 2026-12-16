@@ -15,7 +15,11 @@ import type {
   AdminPaginationFilter,
 } from "../types";
 
-export const adminRepository = {
+/**
+ * Prisma-backed repository for admin moderation, analytics, users, venues, and AI configuration.
+ */
+export class AdminRepository {
+  constructor(private readonly db: typeof prisma = prisma) {}
   async getDashboardStats() {
     const [
       totalUsers,
@@ -28,20 +32,20 @@ export const adminRepository = {
       totalAiConversations,
       totalGuardrailBlocks,
     ] = await Promise.all([
-      prisma.user.count(),
-      prisma.user.count({ where: { role: Role.VENDOR } }),
-      prisma.vendorApplication.count({ where: { status: "PENDING" } }),
-      prisma.space.count({ where: { status: SpaceStatus.PENDING_REVIEW } }),
-      prisma.space.count({ where: { status: SpaceStatus.APPROVED } }),
-      prisma.booking.count(),
-      prisma.booking.aggregate({
+      this.db.user.count(),
+      this.db.user.count({ where: { role: Role.VENDOR } }),
+      this.db.vendorApplication.count({ where: { status: "PENDING" } }),
+      this.db.space.count({ where: { status: SpaceStatus.PENDING_REVIEW } }),
+      this.db.space.count({ where: { status: SpaceStatus.APPROVED } }),
+      this.db.booking.count(),
+      this.db.booking.aggregate({
         where: {
           status: { in: [BookingStatus.CONFIRMED, BookingStatus.COMPLETED] },
         },
         _sum: { grandTotal: true },
       }),
-      prisma.aiConversation.count(),
-      prisma.aiGuardrailLog.count(),
+      this.db.aiConversation.count(),
+      this.db.aiGuardrailLog.count(),
     ]);
 
     return {
@@ -55,7 +59,7 @@ export const adminRepository = {
       totalAiConversations,
       totalGuardrailBlocks,
     };
-  },
+  }
 
   async findSpaces(filter: AdminListSpacesFilter) {
     const page = Math.max(1, filter.page ?? 1);
@@ -84,7 +88,7 @@ export const adminRepository = {
     };
 
     const [items, total] = await Promise.all([
-      prisma.space.findMany({
+      this.db.space.findMany({
         where,
         orderBy: [{ status: "asc" }, { createdAt: "desc" }],
         skip,
@@ -104,21 +108,21 @@ export const adminRepository = {
           images: { orderBy: { sortOrder: "asc" } },
         },
       }),
-      prisma.space.count({ where }),
+      this.db.space.count({ where }),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
   async findSpaceById(id: string) {
-    return prisma.space.findUnique({ where: { id }, select: { id: true } });
-  },
+    return this.db.space.findUnique({ where: { id }, select: { id: true } });
+  }
 
   async moderateSpace(
     id: string,
     status: Extract<SpaceStatus, "APPROVED" | "REJECTED">,
   ) {
-    return prisma.space.update({
+    return this.db.space.update({
       where: { id },
       data: { status },
       include: {
@@ -127,7 +131,7 @@ export const adminRepository = {
         },
       },
     });
-  },
+  }
 
   async findUsers(filter: AdminListUsersFilter) {
     const page = Math.max(1, filter.page ?? 1);
@@ -147,7 +151,7 @@ export const adminRepository = {
     };
 
     const [items, total] = await Promise.all([
-      prisma.user.findMany({
+      this.db.user.findMany({
         where,
         orderBy: { createdAt: "desc" },
         skip,
@@ -163,18 +167,18 @@ export const adminRepository = {
           createdAt: true,
         },
       }),
-      prisma.user.count({ where }),
+      this.db.user.count({ where }),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
   async findUserById(id: string) {
-    return prisma.user.findUnique({ where: { id }, select: { id: true } });
-  },
+    return this.db.user.findUnique({ where: { id }, select: { id: true } });
+  }
 
   async updateUserRole(id: string, role: Role) {
-    return prisma.user.update({
+    return this.db.user.update({
       where: { id },
       data: { role },
       select: {
@@ -188,7 +192,7 @@ export const adminRepository = {
         createdAt: true,
       },
     });
-  },
+  }
 
   async findTransactions(filter: AdminListTransactionsFilter) {
     const page = Math.max(1, filter.page ?? 1);
@@ -231,7 +235,7 @@ export const adminRepository = {
     };
 
     const [items, total] = await Promise.all([
-      prisma.booking.findMany({
+      this.db.booking.findMany({
         where,
         orderBy: { createdAt: "desc" },
         skip,
@@ -249,32 +253,32 @@ export const adminRepository = {
           },
         },
       }),
-      prisma.booking.count({ where }),
+      this.db.booking.count({ where }),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
   async getActiveAiConfig() {
-    return prisma.aiAgentConfig.findFirst({
+    return this.db.aiAgentConfig.findFirst({
       orderBy: { updatedAt: "desc" },
     });
-  },
+  }
 
   async upsertAiConfig(data: UpdateAiConfigRequest) {
-    const existing = await prisma.aiAgentConfig.findFirst({
+    const existing = await this.db.aiAgentConfig.findFirst({
       orderBy: { updatedAt: "desc" },
       select: { id: true },
     });
 
     if (existing) {
-      return prisma.aiAgentConfig.update({
+      return this.db.aiAgentConfig.update({
         where: { id: existing.id },
         data,
       });
     }
 
-    return prisma.aiAgentConfig.create({
+    return this.db.aiAgentConfig.create({
       data: {
         name: data.name ?? "Aura",
         avatarUrl: data.avatarUrl ?? null,
@@ -292,7 +296,7 @@ export const adminRepository = {
         isActive: data.isActive ?? true,
       },
     });
-  },
+  }
 
   async findAiConversations(filter: AdminPaginationFilter) {
     const page = Math.max(1, filter.page ?? 1);
@@ -300,7 +304,7 @@ export const adminRepository = {
     const skip = (page - 1) * perPage;
 
     const [items, total] = await Promise.all([
-      prisma.aiConversation.findMany({
+      this.db.aiConversation.findMany({
         orderBy: { updatedAt: "desc" },
         skip,
         take: perPage,
@@ -309,11 +313,11 @@ export const adminRepository = {
           _count: { select: { messages: true } },
         },
       }),
-      prisma.aiConversation.count(),
+      this.db.aiConversation.count(),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
   async findAiGuardrailLogs(filter: AdminPaginationFilter) {
     const page = Math.max(1, filter.page ?? 1);
@@ -321,7 +325,7 @@ export const adminRepository = {
     const skip = (page - 1) * perPage;
 
     const [items, total] = await Promise.all([
-      prisma.aiGuardrailLog.findMany({
+      this.db.aiGuardrailLog.findMany({
         orderBy: { createdAt: "desc" },
         skip,
         take: perPage,
@@ -329,11 +333,11 @@ export const adminRepository = {
           user: { select: { email: true } },
         },
       }),
-      prisma.aiGuardrailLog.count(),
+      this.db.aiGuardrailLog.count(),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
   async findVenues(filter: AdminListVenuesFilter) {
     const page = Math.max(1, filter.page ?? 1);
@@ -374,7 +378,7 @@ export const adminRepository = {
     };
 
     const [items, total] = await Promise.all([
-      prisma.venue.findMany({
+      this.db.venue.findMany({
         where,
         orderBy: [{ isVerified: "asc" }, { createdAt: "desc" }],
         skip,
@@ -384,18 +388,18 @@ export const adminRepository = {
           _count: { select: { spaces: true } },
         },
       }),
-      prisma.venue.count({ where }),
+      this.db.venue.count({ where }),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
   async findVenueById(id: string) {
-    return prisma.venue.findUnique({ where: { id } });
-  },
+    return this.db.venue.findUnique({ where: { id } });
+  }
 
   async updateVenue(id: string, data: UpdateAdminVenueRequest) {
-    return prisma.venue.update({
+    return this.db.venue.update({
       where: { id },
       data,
       include: {
@@ -403,11 +407,11 @@ export const adminRepository = {
         _count: { select: { spaces: true } },
       },
     });
-  },
+  }
 
   async deleteVenue(id: string) {
-    return prisma.venue.delete({ where: { id } });
-  },
+    return this.db.venue.delete({ where: { id } });
+  }
 
   async findVendorApplications(filter: AdminListVendorApplicationsFilter) {
     const page = Math.max(1, filter.page ?? 1);
@@ -451,7 +455,7 @@ export const adminRepository = {
     };
 
     const [items, total] = await Promise.all([
-      prisma.vendorApplication.findMany({
+      this.db.vendorApplication.findMany({
         where,
         orderBy: [{ status: "asc" }, { createdAt: "desc" }],
         skip,
@@ -462,14 +466,14 @@ export const adminRepository = {
           },
         },
       }),
-      prisma.vendorApplication.count({ where }),
+      this.db.vendorApplication.count({ where }),
     ]);
 
     return { items, total, page, perPage };
-  },
+  }
 
   async findVendorApplicationById(id: string) {
-    return prisma.vendorApplication.findUnique({
+    return this.db.vendorApplication.findUnique({
       where: { id },
       include: {
         user: {
@@ -477,7 +481,7 @@ export const adminRepository = {
         },
       },
     });
-  },
+  }
 
   async reviewVendorApplication(params: {
     id: string;
@@ -485,7 +489,7 @@ export const adminRepository = {
     status: "APPROVED" | "REJECTED";
     rejectionReason?: string;
   }) {
-    return prisma.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
       const updated = await tx.vendorApplication.update({
         where: { id: params.id },
         data: {
@@ -537,5 +541,7 @@ export const adminRepository = {
 
       return updated;
     });
-  },
-};
+  }
+}
+
+export const adminRepository = new AdminRepository();
