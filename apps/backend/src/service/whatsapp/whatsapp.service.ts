@@ -84,10 +84,14 @@ export interface WhatsAppWebhookResult {
 export class WhatsAppService {
   constructor(
     private readonly waRepo: IWhatsAppRepository = whatsappRepository,
-    private readonly ai: IAiService = aiService,
+    private readonly aiOverride?: IAiService,
     private readonly adapter: typeof whatsappAdapter = whatsappAdapter,
     private readonly db: typeof prisma = prisma,
   ) {}
+
+  private get ai(): IAiService {
+    return this.aiOverride ?? aiService;
+  }
   async handleIncomingWebhook(
     req: Request,
     rawPayload: unknown,

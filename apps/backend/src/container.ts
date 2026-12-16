@@ -1,8 +1,8 @@
 import { prisma } from "@aurora/database";
-import { AdminHandler } from "./handler/admin.handler";
-import { AiHandler } from "./handler/ai.handler";
-import { BookingHandler } from "./handler/booking.handler";
-import { HealthHandler } from "./handler/health.handler";
+import { AdminHandler, adminHandler } from "./handler/admin.handler";
+import { AiHandler, aiHandler } from "./handler/ai.handler";
+import { BookingHandler, bookingHandler } from "./handler/booking.handler";
+import { HealthHandler, healthHandler } from "./handler/health.handler";
 import type { IAdminHandler } from "./handler/IAdminHandler";
 import type { IAiHandler } from "./handler/IAiHandler";
 import type { IBookingHandler } from "./handler/IBookingHandler";
@@ -13,15 +13,21 @@ import type { ISpaceHandler } from "./handler/ISpaceHandler";
 import type { IVendorApplicationHandler } from "./handler/IVendorApplicationHandler";
 import type { IVendorHandler } from "./handler/IVendorHandler";
 import type { IWhatsAppHandler } from "./handler/IWhatsAppHandler";
-import { PaymentHandler } from "./handler/payment.handler";
-import { ProfileHandler } from "./handler/profile.handler";
-import { SpaceHandler } from "./handler/space.handler";
-import { VendorHandler } from "./handler/vendor.handler";
-import { VendorApplicationHandler } from "./handler/vendorApplication.handler";
-import { WhatsAppHandler } from "./handler/whatsapp.handler";
-import { AdminRepository } from "./repository/admin.repository";
-import { AiRepository } from "./repository/ai.repository";
-import { BookingRepository } from "./repository/booking.repository";
+import { PaymentHandler, paymentHandler } from "./handler/payment.handler";
+import { ProfileHandler, profileHandler } from "./handler/profile.handler";
+import { SpaceHandler, spaceHandler } from "./handler/space.handler";
+import { VendorHandler, vendorHandler } from "./handler/vendor.handler";
+import {
+  VendorApplicationHandler,
+  vendorApplicationHandler,
+} from "./handler/vendorApplication.handler";
+import { WhatsAppHandler, whatsappHandler } from "./handler/whatsapp.handler";
+import { AdminRepository, adminRepository } from "./repository/admin.repository";
+import { AiRepository, aiRepository } from "./repository/ai.repository";
+import {
+  BookingRepository,
+  bookingRepository,
+} from "./repository/booking.repository";
 import type { IAdminRepository } from "./repository/IAdminRepository";
 import type { IAiRepository } from "./repository/IAiRepository";
 import type { IBookingRepository } from "./repository/IBookingRepository";
@@ -31,17 +37,32 @@ import type { ISpaceRepository } from "./repository/ISpaceRepository";
 import type { IVendorApplicationRepository } from "./repository/IVendorApplicationRepository";
 import type { IVendorRepository } from "./repository/IVendorRepository";
 import type { IWhatsAppRepository } from "./repository/IWhatsAppRepository";
-import { PaymentRepository } from "./repository/payment.repository";
-import { ProfileRepository } from "./repository/profile.repository";
-import { SpaceRepository } from "./repository/space.repository";
-import { VendorRepository } from "./repository/vendor.repository";
-import { VendorApplicationRepository } from "./repository/vendorApplication.repository";
-import { WhatsAppRepository } from "./repository/whatsapp.repository";
-import { AdminService } from "./service/admin.service";
-import { AiService } from "./service/ai/ai.service";
+import {
+  PaymentRepository,
+  paymentRepository,
+} from "./repository/payment.repository";
+import {
+  ProfileRepository,
+  profileRepository,
+} from "./repository/profile.repository";
+import { SpaceRepository, spaceRepository } from "./repository/space.repository";
+import {
+  VendorRepository,
+  vendorRepository,
+} from "./repository/vendor.repository";
+import {
+  VendorApplicationRepository,
+  vendorApplicationRepository,
+} from "./repository/vendorApplication.repository";
+import {
+  WhatsAppRepository,
+  whatsappRepository,
+} from "./repository/whatsapp.repository";
+import { AdminService, adminService } from "./service/admin.service";
+import { AiService, aiService } from "./service/ai/ai.service";
 import type { IAiService } from "./service/ai/IAiService";
-import { BookingService } from "./service/booking.service";
-import { EmailService } from "./service/email.service";
+import { BookingService, bookingService } from "./service/booking.service";
+import { EmailService, emailService } from "./service/email.service";
 import type { IAdminService } from "./service/IAdminService";
 import type { IBookingService } from "./service/IBookingService";
 import type { IEmailService } from "./service/IEmailService";
@@ -51,14 +72,20 @@ import type { ISpaceService } from "./service/ISpaceService";
 import type { IStorageService } from "./service/IStorageService";
 import type { IVendorApplicationService } from "./service/IVendorApplicationService";
 import type { IVendorService } from "./service/IVendorService";
-import { PaymentService } from "./service/payment.service";
-import { ProfileService } from "./service/profile.service";
-import { SpaceService } from "./service/space.service";
-import { StorageService } from "./service/storage.service";
-import { VendorService } from "./service/vendor.service";
-import { VendorApplicationService } from "./service/vendorApplication.service";
+import { PaymentService, paymentService } from "./service/payment.service";
+import { ProfileService, profileService } from "./service/profile.service";
+import { SpaceService, spaceService } from "./service/space.service";
+import { StorageService, storageService } from "./service/storage.service";
+import { VendorService, vendorService } from "./service/vendor.service";
+import {
+  VendorApplicationService,
+  vendorApplicationService,
+} from "./service/vendorApplication.service";
 import type { IWhatsAppService } from "./service/whatsapp/IWhatsAppService";
-import { WhatsAppService } from "./service/whatsapp/whatsapp.service";
+import {
+  WhatsAppService,
+  whatsappService,
+} from "./service/whatsapp/whatsapp.service";
 
 export interface BackendContainer {
   repositories: {
@@ -203,4 +230,41 @@ export function createContainer(db: typeof prisma = prisma): BackendContainer {
   };
 }
 
-export const container: BackendContainer = createContainer();
+export const container: BackendContainer = {
+  repositories: {
+    space: spaceRepository,
+    booking: bookingRepository,
+    payment: paymentRepository,
+    vendor: vendorRepository,
+    vendorApplication: vendorApplicationRepository,
+    admin: adminRepository,
+    profile: profileRepository,
+    ai: aiRepository,
+    whatsapp: whatsappRepository,
+  },
+  services: {
+    email: emailService,
+    storage: storageService,
+    space: spaceService,
+    payment: paymentService,
+    booking: bookingService,
+    vendor: vendorService,
+    vendorApplication: vendorApplicationService,
+    admin: adminService,
+    profile: profileService,
+    ai: aiService,
+    whatsapp: whatsappService,
+  },
+  handlers: {
+    health: healthHandler,
+    space: spaceHandler,
+    booking: bookingHandler,
+    payment: paymentHandler,
+    vendor: vendorHandler,
+    vendorApplication: vendorApplicationHandler,
+    admin: adminHandler,
+    profile: profileHandler,
+    ai: aiHandler,
+    whatsapp: whatsappHandler,
+  },
+};
