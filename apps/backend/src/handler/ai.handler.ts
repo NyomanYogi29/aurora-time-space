@@ -1,8 +1,9 @@
 import { ChatChannel } from "@aurora/database";
-import { aiChatSchema, idParamSchema } from "@aurora/types";
+import type { AiChatRequest } from "@aurora/types";
 import { streamSSE } from "hono/streaming";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { IAiService } from "../service/ai/IAiService";
 import { aiService } from "../service/ai/ai.service";
 import type { IAiHandler } from "./IAiHandler";
@@ -15,7 +16,7 @@ export class AiHandler implements IAiHandler {
 
   postAiChat = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const body = aiChatSchema.parse(await c.req.json());
+    const body = getValidated<AiChatRequest>(c, "json");
 
     const response = await this.service.processMessage({
       userId: user.id,
@@ -29,7 +30,7 @@ export class AiHandler implements IAiHandler {
 
   postAiChatStream = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const body = aiChatSchema.parse(await c.req.json());
+    const body = getValidated<AiChatRequest>(c, "json");
 
     return streamSSE(c, async (stream) => {
       try {
@@ -66,14 +67,14 @@ export class AiHandler implements IAiHandler {
 
   getAiConversationDetail = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { id } = idParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const conversation = await this.service.getConversationDetail(id, user.id);
     return ok(c, conversation, "AI conversation detail fetched");
   };
 
   deleteAiConversation = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { id } = idParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const deleted = await this.service.deleteConversation(id, user.id);
     return ok(c, deleted, "AI conversation deleted");
   };

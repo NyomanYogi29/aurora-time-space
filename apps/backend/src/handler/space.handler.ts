@@ -1,10 +1,7 @@
-import {
-  availabilityQuerySchema,
-  listSpacesQuerySchema,
-  spaceSlugParamSchema,
-} from "@aurora/types";
+import type { SpaceListQuery } from "@aurora/types";
 import type { Context } from "hono";
 import { ok } from "../lib/response";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { ISpaceService } from "../service/ISpaceService";
 import { spaceService } from "../service/space.service";
 import type { ISpaceHandler } from "./ISpaceHandler";
@@ -16,7 +13,7 @@ export class SpaceHandler implements ISpaceHandler {
   constructor(private readonly service: ISpaceService = spaceService) {}
 
   getSpaces = async (c: Context): Promise<Response> => {
-    const query = listSpacesQuerySchema.parse(c.req.query());
+    const query = getValidated<SpaceListQuery>(c, "query");
     const result = await this.service.listSpaces(query);
 
     return ok(
@@ -34,14 +31,14 @@ export class SpaceHandler implements ISpaceHandler {
   };
 
   getSpaceDetail = async (c: Context): Promise<Response> => {
-    const { slug } = spaceSlugParamSchema.parse(c.req.param());
+    const { slug } = getValidated<{ slug: string }>(c, "param");
     const detail = await this.service.getSpaceDetailBySlug(slug);
     return ok(c, detail, "Space detail fetched");
   };
 
   getSpaceAvailability = async (c: Context): Promise<Response> => {
-    const { slug } = spaceSlugParamSchema.parse(c.req.param());
-    const { date } = availabilityQuerySchema.parse(c.req.query());
+    const { slug } = getValidated<{ slug: string }>(c, "param");
+    const { date } = getValidated<{ date: string }>(c, "query");
     const availability = await this.service.getSpaceAvailability(slug, date);
     return ok(c, availability, "Space availability fetched");
   };

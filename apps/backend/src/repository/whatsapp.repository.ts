@@ -1,13 +1,14 @@
-import { prisma } from "@aurora/database";
 import type { CreateWhatsAppRegistrationTokenData, DbClient } from "../types";
+import { BaseRepository } from "./base.repository";
 import type { IWhatsAppRepository } from "./IWhatsAppRepository";
 
 /**
  * Prisma-backed repository for WhatsApp linking and registration tokens.
  */
-export class WhatsAppRepository implements IWhatsAppRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
-
+export class WhatsAppRepository
+  extends BaseRepository
+  implements IWhatsAppRepository
+{
   async findUserById(userId: string, db: DbClient = this.db) {
     return db.user.findUnique({
       where: { id: userId },

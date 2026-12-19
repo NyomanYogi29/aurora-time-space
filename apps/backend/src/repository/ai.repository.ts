@@ -1,16 +1,15 @@
 import {
   ChatChannel,
   ChatMessageRole,
-  prisma,
   type Prisma,
 } from "@aurora/database";
+import { BaseRepository } from "./base.repository";
 import type { IAiRepository } from "./IAiRepository";
 
 /**
  * Prisma-backed repository for AI conversations, messages, config, and guardrail logs.
  */
-export class AiRepository implements IAiRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
+export class AiRepository extends BaseRepository implements IAiRepository {
   async getActiveAgentConfig() {
     return this.db.aiAgentConfig.findFirst({
       where: { isActive: true },

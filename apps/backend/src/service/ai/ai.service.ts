@@ -112,6 +112,26 @@ export class AiService {
     private readonly guardrails: typeof aiGuardrails = aiGuardrails,
     private readonly llmClient: typeof openRouterClient = openRouterClient,
   ) {}
+  private async requireOwnedConversation(
+    conversationId: string,
+    userId: string,
+  ) {
+    const conversation = await this.aiRepo.findConversationById(conversationId);
+    if (!conversation) {
+      throw new ApiError(
+        404,
+        "Percakapan tidak ditemukan",
+        "CONVERSATION_NOT_FOUND",
+      );
+    }
+
+    if (conversation.userId !== userId) {
+      throw new ApiError(403, "Forbidden", "FORBIDDEN");
+    }
+
+    return conversation;
+  }
+
   async processMessage(params: ProcessAiMessageInput): Promise<AiChatResponse> {
     const channel = params.channel ?? ChatChannel.WEB;
     const trimmedMessage = params.message.trim();
@@ -119,19 +139,10 @@ export class AiService {
     let conversation = null;
 
     if (params.conversationId) {
-      conversation = await this.aiRepo.findConversationById(
+      conversation = await this.requireOwnedConversation(
         params.conversationId,
+        params.userId,
       );
-      if (!conversation) {
-        throw new ApiError(
-          404,
-          "Percakapan tidak ditemukan",
-          "CONVERSATION_NOT_FOUND",
-        );
-      }
-      if (conversation.userId !== params.userId) {
-        throw new ApiError(403, "Forbidden", "FORBIDDEN");
-      }
     } else if (channel === ChatChannel.WHATSAPP && params.externalChatId) {
       conversation = await this.aiRepo.findLatestWhatsAppConversation(
         params.userId,
@@ -261,22 +272,13 @@ export class AiService {
     }
 
     let conversation = params.conversationId
-      ? await this.aiRepo.findConversationById(params.conversationId)
+      ? await this.requireOwnedConversation(
+          params.conversationId,
+          params.userId,
+        )
       : null;
 
-    if (params.conversationId && !conversation) {
-      throw new ApiError(
-        404,
-        "Percakapan tidak ditemukan",
-        "CONVERSATION_NOT_FOUND",
-      );
-    }
-
-    if (conversation) {
-      if (conversation.userId !== params.userId) {
-        throw new ApiError(403, "Forbidden", "FORBIDDEN");
-      }
-    } else if (channel === ChatChannel.WHATSAPP && params.externalChatId) {
+    if (!conversation && channel === ChatChannel.WHATSAPP && params.externalChatId) {
       conversation = await this.aiRepo.findLatestWhatsAppConversation(
         params.userId,
         params.externalChatId,
@@ -444,18 +446,7 @@ export class AiService {
   }
 
   async deleteConversation(id: string, userId: string): Promise<{ id: string }> {
-    const conversation = await this.aiRepo.findConversationById(id);
-    if (!conversation) {
-      throw new ApiError(
-        404,
-        "Percakapan tidak ditemukan",
-        "CONVERSATION_NOT_FOUND",
-      );
-    }
-
-    if (conversation.userId !== userId) {
-      throw new ApiError(403, "Forbidden", "FORBIDDEN");
-    }
+    await this.requireOwnedConversation(id, userId);
 
     await this.aiRepo.deleteConversation(id);
     return { id };

@@ -1,11 +1,13 @@
 import {
   BookingStatus,
-  prisma,
   Role,
   SpaceStatus,
   type Prisma,
 } from "@aurora/database";
-import type { UpdateAdminVenueRequest, UpdateAiConfigRequest } from "@aurora/types";
+import type {
+  UpdateAdminVenueRequest,
+  UpdateAiConfigRequest,
+} from "@aurora/types";
 import type {
   AdminListSpacesFilter,
   AdminListTransactionsFilter,
@@ -15,11 +17,12 @@ import type {
   AdminPaginationFilter,
 } from "../types";
 
+import { BaseRepository } from "./base.repository";
+
 /**
  * Prisma-backed repository for admin moderation, analytics, users, venues, and AI configuration.
  */
-export class AdminRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
+export class AdminRepository extends BaseRepository {
   async getDashboardStats() {
     const [
       totalUsers,
@@ -144,7 +147,9 @@ export class AdminRepository {
         ? {
             OR: [
               { name: { contains: filter.search.trim(), mode: "insensitive" } },
-              { email: { contains: filter.search.trim(), mode: "insensitive" } },
+              {
+                email: { contains: filter.search.trim(), mode: "insensitive" },
+              },
             ],
           }
         : {}),

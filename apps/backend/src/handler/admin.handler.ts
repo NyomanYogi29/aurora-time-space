@@ -1,21 +1,22 @@
-import {
-  adminPaginationQuerySchema,
-  adminSpacesQuerySchema,
-  adminTransactionsQuerySchema,
-  adminUsersQuerySchema,
-  adminVendorApplicationsQuerySchema,
-  adminVenuesQuerySchema,
-  idParamSchema,
-  moderateSpaceSchema,
-  reviewVendorApplicationSchema,
-  updateAdminVenueSchema,
-  updateAiConfigSchema,
-  updateUserRoleSchema,
+import type { Role } from "@aurora/database";
+import type {
+  ModerateSpaceRequest,
+  ReviewVendorApplicationRequest,
+  UpdateAdminVenueRequest,
+  UpdateAiConfigRequest,
 } from "@aurora/types";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { IAdminService } from "../service/IAdminService";
 import { adminService } from "../service/admin.service";
+import type {
+  AdminListSpacesFilter,
+  AdminListTransactionsFilter,
+  AdminListUsersFilter,
+  AdminListVendorApplicationsFilter,
+  AdminPaginationFilter,
+} from "../types";
 import type { IAdminHandler } from "./IAdminHandler";
 
 /**
@@ -30,7 +31,7 @@ export class AdminHandler implements IAdminHandler {
   };
 
   getAdminSpaces = async (c: AuthContext): Promise<Response> => {
-    const query = adminSpacesQuerySchema.parse(c.req.query());
+    const query = getValidated<AdminListSpacesFilter>(c, "query");
     const result = await this.service.listSpaces(query);
     return ok(
       c,
@@ -42,28 +43,28 @@ export class AdminHandler implements IAdminHandler {
   };
 
   moderateAdminSpace = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
-    const body = moderateSpaceSchema.parse(await c.req.json());
+    const { id } = getValidated<{ id: string }>(c, "param");
+    const body = getValidated<ModerateSpaceRequest>(c, "json");
     const updated = await this.service.moderateSpace(id, body);
     return ok(c, updated, "Space moderation updated");
   };
 
   getAdminUsers = async (c: AuthContext): Promise<Response> => {
-    const query = adminUsersQuerySchema.parse(c.req.query());
+    const query = getValidated<AdminListUsersFilter>(c, "query");
     const result = await this.service.listUsers(query);
     return ok(c, result.items, "Admin users fetched", 200, result.pagination);
   };
 
   updateAdminUserRole = async (c: AuthContext): Promise<Response> => {
     const actor = c.get("user");
-    const { id } = idParamSchema.parse(c.req.param());
-    const { role } = updateUserRoleSchema.parse(await c.req.json());
+    const { id } = getValidated<{ id: string }>(c, "param");
+    const { role } = getValidated<{ role: Role }>(c, "json");
     const updated = await this.service.updateUserRole(id, actor.id, role);
     return ok(c, updated, "User role updated");
   };
 
   getAdminTransactions = async (c: AuthContext): Promise<Response> => {
-    const query = adminTransactionsQuerySchema.parse(c.req.query());
+    const query = getValidated<AdminListTransactionsFilter>(c, "query");
     const result = await this.service.listTransactions(query);
     return ok(
       c,
@@ -80,13 +81,13 @@ export class AdminHandler implements IAdminHandler {
   };
 
   updateAdminAiConfig = async (c: AuthContext): Promise<Response> => {
-    const body = updateAiConfigSchema.parse(await c.req.json());
+    const body = getValidated<UpdateAiConfigRequest>(c, "json");
     const updated = await this.service.updateAiConfig(body);
     return ok(c, updated, "AI config updated");
   };
 
   getAdminAiConversations = async (c: AuthContext): Promise<Response> => {
-    const query = adminPaginationQuerySchema.parse(c.req.query());
+    const query = getValidated<AdminPaginationFilter>(c, "query");
     const result = await this.service.listAiConversations(query);
     return ok(
       c,
@@ -98,7 +99,7 @@ export class AdminHandler implements IAdminHandler {
   };
 
   getAdminAiGuardrailLogs = async (c: AuthContext): Promise<Response> => {
-    const query = adminPaginationQuerySchema.parse(c.req.query());
+    const query = getValidated<AdminPaginationFilter>(c, "query");
     const result = await this.service.listAiGuardrailLogs(query);
     return ok(
       c,
@@ -110,7 +111,9 @@ export class AdminHandler implements IAdminHandler {
   };
 
   getAdminVenues = async (c: AuthContext): Promise<Response> => {
-    const query = adminVenuesQuerySchema.parse(c.req.query());
+    const query = getValidated<
+      AdminPaginationFilter & { search?: string; isVerified?: string }
+    >(c, "query");
     const result = await this.service.listVenues({
       page: query.page,
       per_page: query.per_page,
@@ -123,20 +126,20 @@ export class AdminHandler implements IAdminHandler {
   };
 
   updateAdminVenue = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
-    const body = updateAdminVenueSchema.parse(await c.req.json());
+    const { id } = getValidated<{ id: string }>(c, "param");
+    const body = getValidated<UpdateAdminVenueRequest>(c, "json");
     const updated = await this.service.updateVenue(id, body);
     return ok(c, updated, "Venue updated");
   };
 
   deleteAdminVenue = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const deleted = await this.service.deleteVenue(id);
     return ok(c, deleted, "Venue deleted");
   };
 
   getAdminVendorApplications = async (c: AuthContext): Promise<Response> => {
-    const query = adminVendorApplicationsQuerySchema.parse(c.req.query());
+    const query = getValidated<AdminListVendorApplicationsFilter>(c, "query");
     const result = await this.service.listVendorApplications(query);
     return ok(
       c,
@@ -149,8 +152,8 @@ export class AdminHandler implements IAdminHandler {
 
   reviewAdminVendorApplication = async (c: AuthContext): Promise<Response> => {
     const actor = c.get("user");
-    const { id } = idParamSchema.parse(c.req.param());
-    const body = reviewVendorApplicationSchema.parse(await c.req.json());
+    const { id } = getValidated<{ id: string }>(c, "param");
+    const body = getValidated<ReviewVendorApplicationRequest>(c, "json");
     const updated = await this.service.reviewVendorApplication(
       id,
       actor.id,

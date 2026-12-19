@@ -1,11 +1,13 @@
-import { prisma } from "@aurora/database";
+import { BaseRepository } from "./base.repository";
 import type { IProfileRepository } from "./IProfileRepository";
 
 /**
  * Prisma-backed repository for user profile and verification operations.
  */
-export class ProfileRepository implements IProfileRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
+export class ProfileRepository
+  extends BaseRepository
+  implements IProfileRepository
+{
   async findUserProfileById(userId: string) {
     return this.db.user.findUnique({
       where: { id: userId },

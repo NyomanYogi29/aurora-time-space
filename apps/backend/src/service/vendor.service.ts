@@ -84,6 +84,43 @@ export class VendorService implements IVendorService {
     const suffix = randomBytes(2).toString("hex");
     return `${base}-${suffix}`;
   }
+
+  private async invalidateCaches(
+    vendorId: string,
+    slug?: string,
+  ): Promise<void> {
+    await Promise.all([
+      this.invalidateVendor(vendorId),
+      this.invalidatePublicSpaces(slug),
+    ]);
+  }
+
+  private async requireVenue(id: string, actor: Actor) {
+    const venue = await this.vendorRepo.findVenueById(id);
+    if (!venue) {
+      throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
+    }
+    assertOwnership(venue.vendorId, actor);
+    return venue;
+  }
+
+  private async requireSpace(id: string, actor: Actor) {
+    const space = await this.vendorRepo.findSpaceByIdWithVendor(id);
+    if (!space) {
+      throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
+    }
+    assertOwnership(space.venue.vendorId, actor);
+    return space;
+  }
+
+  private async requireAddOn(id: string, actor: Actor) {
+    const addOn = await this.vendorRepo.findAddOnByIdWithVendor(id);
+    if (!addOn) {
+      throw new ApiError(404, "Add-on not found", "ADDON_NOT_FOUND");
+    }
+    assertOwnership(addOn.space.venue.vendorId, actor);
+    return addOn;
+  }
   async getDashboard(vendorId: string): Promise<VendorDashboardStatsDto> {
     return this.cacheClient.remember(
       this.cacheClient.key("vendor", vendorId, "dashboard"),
@@ -138,17 +175,10 @@ export class VendorService implements IVendorService {
     actor: Actor,
     input: UpdateVenueRequest,
   ): Promise<VenueDto> {
-    const existing = await this.vendorRepo.findVenueById(id);
-    if (!existing) {
-      throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
-    }
-    assertOwnership(existing.vendorId, actor);
+    const existing = await this.requireVenue(id, actor);
 
     const updated = await this.vendorRepo.updateVenue(id, input);
-    await Promise.all([
-      this.invalidateVendor(existing.vendorId),
-      this.invalidatePublicSpaces(),
-    ]);
+    await this.invalidateCaches(existing.vendorId);
     return {
       id: updated.id,
       vendorId: updated.vendorId,
@@ -162,17 +192,10 @@ export class VendorService implements IVendorService {
   }
 
   async deleteVenue(id: string, actor: Actor) {
-    const existing = await this.vendorRepo.findVenueById(id);
-    if (!existing) {
-      throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
-    }
-    assertOwnership(existing.vendorId, actor);
+    const existing = await this.requireVenue(id, actor);
 
     await this.vendorRepo.deleteVenue(id);
-    await Promise.all([
-      this.invalidateVendor(existing.vendorId),
-      this.invalidatePublicSpaces(),
-    ]);
+    await this.invalidateCaches(existing.vendorId);
     return { deleted: true };
   }
 
@@ -185,11 +208,7 @@ export class VendorService implements IVendorService {
   }
 
   async createSpace(actor: Actor, input: CreateSpaceRequest) {
-    const venue = await this.vendorRepo.findVenueById(input.venueId);
-    if (!venue) {
-      throw new ApiError(404, "Venue not found", "VENUE_NOT_FOUND");
-    }
-    assertOwnership(venue.vendorId, actor);
+    const venue = await this.requireVenue(input.venueId, actor);
 
     const images = normalizeSpaceImages(input.primaryImage, input.images);
     const primaryImage = images[0] ?? input.primaryImage;
@@ -214,11 +233,7 @@ export class VendorService implements IVendorService {
   }
 
   async updateSpace(id: string, actor: Actor, input: UpdateSpaceRequest) {
-    const existing = await this.vendorRepo.findSpaceByIdWithVendor(id);
-    if (!existing) {
-      throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
-    }
-    assertOwnership(existing.venue.vendorId, actor);
+    const existing = await this.requireSpace(id, actor);
 
     let normalizedImages: string[] | undefined;
     let primaryImage = input.primaryImage;
@@ -242,25 +257,15 @@ export class VendorService implements IVendorService {
       images: normalizedImages,
       facilities: input.facilities,
     });
-    await Promise.all([
-      this.invalidateVendor(existing.venue.vendorId),
-      this.invalidatePublicSpaces(existing.slug),
-    ]);
+    await this.invalidateCaches(existing.venue.vendorId, existing.slug);
     return updated;
   }
 
   async deleteSpace(id: string, actor: Actor) {
-    const existing = await this.vendorRepo.findSpaceByIdWithVendor(id);
-    if (!existing) {
-      throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
-    }
-    assertOwnership(existing.venue.vendorId, actor);
+    const existing = await this.requireSpace(id, actor);
 
     await this.vendorRepo.deleteSpace(id);
-    await Promise.all([
-      this.invalidateVendor(existing.venue.vendorId),
-      this.invalidatePublicSpaces(existing.slug),
-    ]);
+    await this.invalidateCaches(existing.venue.vendorId, existing.slug);
     return { id };
   }
 
@@ -269,11 +274,7 @@ export class VendorService implements IVendorService {
     actor: Actor,
     input: CreateAddOnRequest,
   ) {
-    const space = await this.vendorRepo.findSpaceByIdWithVendor(spaceId);
-    if (!space) {
-      throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
-    }
-    assertOwnership(space.venue.vendorId, actor);
+    const space = await this.requireSpace(spaceId, actor);
 
     const created = await this.vendorRepo.createAddOn(spaceId, {
       name: input.name,
@@ -283,40 +284,23 @@ export class VendorService implements IVendorService {
       maxQty: input.maxQty ?? 1,
       isActive: input.isActive ?? true,
     });
-    await Promise.all([
-      this.invalidateVendor(space.venue.vendorId),
-      this.invalidatePublicSpaces(space.slug),
-    ]);
+    await this.invalidateCaches(space.venue.vendorId, space.slug);
     return created;
   }
 
   async updateAddOn(id: string, actor: Actor, input: UpdateAddOnRequest) {
-    const existing = await this.vendorRepo.findAddOnByIdWithVendor(id);
-    if (!existing) {
-      throw new ApiError(404, "Add-on not found", "ADDON_NOT_FOUND");
-    }
-    assertOwnership(existing.space.venue.vendorId, actor);
+    const existing = await this.requireAddOn(id, actor);
 
     const updated = await this.vendorRepo.updateAddOn(id, input);
-    await Promise.all([
-      this.invalidateVendor(existing.space.venue.vendorId),
-      this.invalidatePublicSpaces(),
-    ]);
+    await this.invalidateCaches(existing.space.venue.vendorId);
     return updated;
   }
 
   async deleteAddOn(id: string, actor: Actor) {
-    const existing = await this.vendorRepo.findAddOnByIdWithVendor(id);
-    if (!existing) {
-      throw new ApiError(404, "Add-on not found", "ADDON_NOT_FOUND");
-    }
-    assertOwnership(existing.space.venue.vendorId, actor);
+    const existing = await this.requireAddOn(id, actor);
 
     await this.vendorRepo.deleteAddOn(id);
-    await Promise.all([
-      this.invalidateVendor(existing.space.venue.vendorId),
-      this.invalidatePublicSpaces(),
-    ]);
+    await this.invalidateCaches(existing.space.venue.vendorId);
     return { id };
   }
 
@@ -332,7 +316,7 @@ export class VendorService implements IVendorService {
       id: row.id,
       spaceId: row.spaceId,
       spaceName: row.space.name,
-      date: row.date.toISOString().slice(0, 10),
+      date: formatDateOnly(row.date),
       startTime: row.startTime,
       endTime: row.endTime,
       reason: row.reason,
@@ -344,11 +328,7 @@ export class VendorService implements IVendorService {
     actor: Actor,
     input: CreateMaintenanceSlotRequest,
   ): Promise<MaintenanceSlotDto> {
-    const space = await this.vendorRepo.findSpaceByIdWithVendor(input.spaceId);
-    if (!space) {
-      throw new ApiError(404, "Space not found", "SPACE_NOT_FOUND");
-    }
-    assertOwnership(space.venue.vendorId, actor);
+    const space = await this.requireSpace(input.spaceId, actor);
 
     const startMin = parseTimeToMinutes(input.startTime);
     const endMin = parseTimeToMinutes(input.endTime);
@@ -393,7 +373,7 @@ export class VendorService implements IVendorService {
       id: created.id,
       spaceId: created.spaceId,
       spaceName: created.space.name,
-      date: created.date.toISOString().slice(0, 10),
+      date: formatDateOnly(created.date),
       startTime: created.startTime,
       endTime: created.endTime,
       reason: created.reason,
