@@ -1,5 +1,6 @@
 import type { ErrorHandler, NotFoundHandler } from "hono";
 import { ApiError } from "../lib/errors";
+import { logger } from "../lib/logger";
 import { fail } from "../lib/response";
 
 export const errorHandler: ErrorHandler = (err, c) => {
@@ -10,7 +11,14 @@ export const errorHandler: ErrorHandler = (err, c) => {
     });
   }
 
-  console.error(err);
+  logger.error(
+    {
+      err,
+      method: c.req.method,
+      path: c.req.path,
+    },
+    "Unhandled server error",
+  );
   return fail(c, "Internal server error", 500, { code: "INTERNAL_ERROR" });
 };
 

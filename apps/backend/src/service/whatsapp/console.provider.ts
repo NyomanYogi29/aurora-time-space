@@ -1,4 +1,5 @@
 import type { WhatsAppIncomingMessage } from "@aurora/types";
+import { logger } from "../../lib/logger";
 import {
   asBoolean,
   asRecord,
@@ -13,8 +14,9 @@ export class ConsoleWhatsAppProvider implements WhatsAppProvider {
 
   async sendText(phone: string, message: string): Promise<WhatsAppSendResult> {
     const messageId = `console-${Date.now()}`;
-    console.info(
-      `[WhatsApp:console] Outbound message (${messageId}) -> ${phone}\n${message}`,
+    logger.info(
+      { provider: this.name, messageId, phone, message },
+      "WhatsApp console outbound message",
     );
     return {
       success: true,

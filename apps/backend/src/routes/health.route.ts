@@ -7,7 +7,9 @@ export function createHealthRoute(
 ) {
   return new Hono()
     .get("/", handler.getRoot)
-    .get("/health", handler.getHealth);
+    .get("/health", handler.getHealth)
+    .get("/health/live", handler.getLive)
+    .get("/health/ready", handler.getReady);
 }
 
 export const healthRoute = createHealthRoute();

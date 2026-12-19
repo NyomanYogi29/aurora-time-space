@@ -30,7 +30,7 @@ export const bookingsService = {
     });
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 

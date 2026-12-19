@@ -1,5 +1,6 @@
 import { env, isProduction } from "@aurora/env";
 import { Resend } from "resend";
+import { logger } from "../lib/logger";
 import type {
   BetterAuthOtpType,
   IEmailService,
@@ -139,13 +140,14 @@ export class EmailService implements IEmailService {
     if (production && (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL)) {
       const message =
         "Konfigurasi Resend tidak lengkap: RESEND_API_KEY dan RESEND_FROM_EMAIL wajib diisi pada production.";
-      console.error(`[emailService] ${message}`);
+      logger.error({ service: "email" }, message);
       throw new Error(message);
     }
 
     if (!env.RESEND_API_KEY) {
-      console.info(
-        `[Better Auth OTP] type=${type} email=${email} otp=${otp}`,
+      logger.info(
+        { type, email, otp },
+        "Better Auth OTP generated (console fallback)",
       );
       return;
     }
@@ -162,7 +164,7 @@ export class EmailService implements IEmailService {
     });
 
     if (error) {
-      console.error("[emailService] Resend send failed:", error);
+      logger.error({ err: error, type }, "Resend email send failed");
       throw new Error(error.message || "Gagal mengirim email OTP via Resend.");
     }
   }

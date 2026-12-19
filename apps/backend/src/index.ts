@@ -1,8 +1,11 @@
 import { getEnvOrDefault } from "@aurora/env";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { logger } from "hono/logger";
 import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware";
+import {
+  REQUEST_ID_HEADER,
+  requestLoggerMiddleware,
+} from "./middleware/requestLoggerMiddleware";
 import { registerRoutes } from "./routes";
 
 const port = Number(getEnvOrDefault("PORT", "3001"));
@@ -13,12 +16,13 @@ const corsOrigins = getEnvOrDefault("CORS_ORIGIN", "http://localhost:3000")
 
 const app = new Hono();
 
-app.use("*", logger());
+app.use("*", requestLoggerMiddleware);
 app.use(
   "*",
   cors({
     origin: corsOrigins,
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", REQUEST_ID_HEADER],
+    exposeHeaders: [REQUEST_ID_HEADER],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
   }),

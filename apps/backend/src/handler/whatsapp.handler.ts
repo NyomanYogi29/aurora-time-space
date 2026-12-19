@@ -1,6 +1,7 @@
 import { env } from "@aurora/env";
 import type { Context } from "hono";
 import { ApiError } from "../lib/errors";
+import { logger } from "../lib/logger";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
 import { getValidated } from "../middleware/validateMiddleware";
@@ -35,17 +36,20 @@ export class WhatsAppHandler implements IWhatsAppHandler {
       });
     }
 
-    console.info("[WhatsApp Webhook] Incoming request", {
-      provider: env.WHATSAPP_PROVIDER,
-      contentType,
-      hasBody: Boolean(payload && typeof payload === "object"),
-    });
+    logger.info(
+      {
+        provider: env.WHATSAPP_PROVIDER,
+        contentType,
+        hasBody: Boolean(payload && typeof payload === "object"),
+      },
+      "WhatsApp webhook incoming request",
+    );
 
     const result = await this.service.handleIncomingWebhook(
       c.req.raw,
       payload,
     );
-    console.info("[WhatsApp Webhook] Processed", result);
+    logger.info({ result }, "WhatsApp webhook processed");
     return ok(c, result, "WhatsApp webhook processed");
   };
 
