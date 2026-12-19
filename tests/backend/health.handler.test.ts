@@ -1,9 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import type { Context } from "hono";
 import type { ApiSuccessResponse } from "../../packages/types/src";
 import { HealthHandler } from "../../apps/backend/src/handler/health.handler";
 
-function createMockContext(requestId = "req-health-1"): Context {
+type HealthHandlerContext = Parameters<HealthHandler["getLive"]>[0];
+
+function createMockContext(requestId = "req-health-1"): HealthHandlerContext {
   return {
     get: (key: string) => (key === "requestId" ? requestId : undefined),
     req: {
@@ -14,7 +15,7 @@ function createMockContext(requestId = "req-health-1"): Context {
         status,
         headers: { "Content-Type": "application/json" },
       }),
-  } as unknown as Context;
+  } as unknown as HealthHandlerContext;
 }
 
 describe("HealthHandler", () => {
