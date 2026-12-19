@@ -5,7 +5,7 @@ import { ApiError } from "../lib/errors";
 import { getRedisClient } from "../lib/redis";
 import type { AuthVariables } from "./authMiddleware";
 
-export type RateLimitTier = "ai" | "auth" | "api";
+export type RateLimitTier = "ai" | "auth" | "authOtp" | "authSignIn" | "api";
 
 const RATE_LIMIT_CONFIG: Record<
   RateLimitTier,
@@ -13,6 +13,8 @@ const RATE_LIMIT_CONFIG: Record<
 > = {
   ai: { requests: 15, window: "1 m", prefix: "aurora:rl:ai" },
   auth: { requests: 20, window: "1 m", prefix: "aurora:rl:auth" },
+  authOtp: { requests: 5, window: "3 m", prefix: "aurora:rl:auth:otp" },
+  authSignIn: { requests: 7, window: "1 m", prefix: "aurora:rl:auth:signin" },
   api: { requests: 60, window: "1 m", prefix: "aurora:rl:api" },
 };
 
@@ -54,17 +56,23 @@ function getClientIp(c: Context): string {
   );
 }
 
+const AUTH_TIERS = new Set<RateLimitTier>(["auth", "authOtp", "authSignIn"]);
+
 /**
  * Tiered Upstash sliding-window rate limiter middleware (fail-closed).
  * Checks both authenticated userId (when available) and client IP.
  */
-export const rateLimit = (tier: RateLimitTier = "api") =>
+export const rateLimit = (
+  tierOrResolver: RateLimitTier | ((c: Context) => RateLimitTier) = "api",
+) =>
   createMiddleware<{ Variables: Partial<AuthVariables> }>(async (c, next) => {
+    const tier =
+      typeof tierOrResolver === "function" ? tierOrResolver(c) : tierOrResolver;
     const ip = getClientIp(c);
     const user = c.get("user");
 
     const identifiers =
-      tier !== "auth" && user?.id
+      !AUTH_TIERS.has(tier) && user?.id
         ? [`user:${user.id}`, `ip:${ip}`]
         : [`ip:${ip}`];
 

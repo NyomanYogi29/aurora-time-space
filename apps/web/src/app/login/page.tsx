@@ -19,23 +19,73 @@ function LoginContent() {
 
   const [prevVerified, setPrevVerified] = useState(isVerified);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [showVerifiedBanner, setShowVerifiedBanner] = useState(isVerified);
 
   if (isVerified !== prevVerified) {
     setPrevVerified(isVerified);
     setErrorMessage(null);
+    setWarningMessage(null);
     setShowVerifiedBanner(isVerified);
+  }
+
+  function applyRateLimitFeedback(
+    status: number | undefined,
+    headers: Headers | null,
+  ): boolean {
+    if (status === 429) {
+      const retryAfterRaw = headers?.get("Retry-After");
+      const retryAfter = retryAfterRaw ? Number.parseInt(retryAfterRaw, 10) : NaN;
+      const waitSeconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60;
+      setWarningMessage(null);
+      setErrorMessage(
+        `Terlalu banyak percobaan masuk. Silakan coba lagi dalam ${waitSeconds} detik.`,
+      );
+      return true;
+    }
+
+    const remainingRaw = headers?.get("X-RateLimit-Remaining");
+    const remaining = remainingRaw !== null && remainingRaw !== undefined
+      ? Number.parseInt(remainingRaw, 10)
+      : NaN;
+
+    if (Number.isFinite(remaining) && remaining <= 3) {
+      if (remaining > 0) {
+        setWarningMessage(
+          `Sisa ${remaining} percobaan lagi sebelum akses masuk dijeda sementara.`,
+        );
+      } else {
+        setWarningMessage(
+          "Batas percobaan tercapai. Percobaan berikutnya akan dijeda sementara.",
+        );
+      }
+    } else {
+      setWarningMessage(null);
+    }
+
+    return false;
   }
 
   async function handleLogin(values: { email: string; password: string }) {
     setErrorMessage(null);
     setShowVerifiedBanner(false);
-    const { error } = await signIn.email({
-      email: values.email,
-      password: values.password,
-    });
+    let responseHeaders: Headers | null = null;
+    const { error } = await signIn.email(
+      {
+        email: values.email,
+        password: values.password,
+      },
+      {
+        onResponse(ctx) {
+          responseHeaders = ctx.response.headers;
+        },
+      },
+    );
 
     if (error) {
+      if (applyRateLimitFeedback(error.status, responseHeaders)) {
+        return;
+      }
       if (error.code === "EMAIL_NOT_VERIFIED") {
         setErrorMessage(
           "Email Anda belum diverifikasi. Silakan verifikasi kode OTP terlebih dahulu.",
@@ -46,6 +96,7 @@ function LoginContent() {
       return;
     }
 
+    setWarningMessage(null);
     router.push(
       waToken
         ? `/register?wa_token=${encodeURIComponent(waToken)}`
@@ -57,12 +108,23 @@ function LoginContent() {
   async function handleDemoLogin(account: DemoAccount) {
     setErrorMessage(null);
     setShowVerifiedBanner(false);
-    const { error } = await signIn.email({
-      email: account.email,
-      password: account.password,
-    });
+    let responseHeaders: Headers | null = null;
+    const { error } = await signIn.email(
+      {
+        email: account.email,
+        password: account.password,
+      },
+      {
+        onResponse(ctx) {
+          responseHeaders = ctx.response.headers;
+        },
+      },
+    );
 
     if (error) {
+      if (applyRateLimitFeedback(error.status, responseHeaders)) {
+        return;
+      }
       setErrorMessage(
         error.message ||
           `Gagal masuk sebagai Demo ${account.label}. Pastikan seed database sudah dijalankan.`,
@@ -70,6 +132,7 @@ function LoginContent() {
       return;
     }
 
+    setWarningMessage(null);
     router.push(
       waToken
         ? `/register?wa_token=${encodeURIComponent(waToken)}`
@@ -100,6 +163,7 @@ function LoginContent() {
       onGoogleLogin={handleGoogleLogin}
       onClearFeedback={() => setErrorMessage(null)}
       errorMessage={errorMessage}
+      warningMessage={warningMessage}
       successMessage={
         showVerifiedBanner && !errorMessage
           ? "Email berhasil diverifikasi. Silakan masuk dengan akun Anda."

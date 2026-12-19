@@ -22,7 +22,13 @@ app.use(
   cors({
     origin: corsOrigins,
     allowHeaders: ["Content-Type", "Authorization", REQUEST_ID_HEADER],
-    exposeHeaders: [REQUEST_ID_HEADER],
+    exposeHeaders: [
+      REQUEST_ID_HEADER,
+      "X-RateLimit-Limit",
+      "X-RateLimit-Remaining",
+      "X-RateLimit-Reset",
+      "Retry-After",
+    ],
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
   }),
