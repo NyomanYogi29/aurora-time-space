@@ -26,7 +26,7 @@ function NavLinks() {
   );
 }
 
-function VendorNavButton() {
+export function VendorNavButton() {
   const pathname = usePathname();
   const { isAuthenticated, isVendor, isAdmin } = useAuth();
   const canAccessVendor = isAuthenticated && (isVendor || isAdmin);
@@ -75,7 +75,7 @@ function DefaultAvatar() {
   );
 }
 
-function UserMenu() {
+export function UserMenu() {
   const router = useRouter();
   const { user, isLoading, isAdmin, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -252,6 +252,9 @@ function UserMenu() {
 }
 
 export default function Navbar() {
+  const pathname = usePathname();
+  if (pathname === "/") return null;
+
   return (
     <header className="sticky top-0 z-40 bg-(--bg-surface) border-b border-(--border-subtle)">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
