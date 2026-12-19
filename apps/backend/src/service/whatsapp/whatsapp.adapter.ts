@@ -1,6 +1,7 @@
 import { env } from "@aurora/env";
 import type { WhatsAppIncomingMessage } from "@aurora/types";
 import { normalizeIndonesianPhone } from "../../utils/phone";
+import { logger } from "../../lib/logger";
 import { ConsoleWhatsAppProvider } from "./console.provider";
 import { FonnteWhatsAppProvider } from "./fonnte.provider";
 import { MetaWhatsAppProvider } from "./meta.provider";
@@ -22,8 +23,9 @@ function resolveProvider(): WhatsAppProvider {
   if (!env.WHATSAPP_API_TOKEN) {
     if (!warnedFallback) {
       warnedFallback = true;
-      console.warn(
-        `[WhatsApp] WHATSAPP_API_TOKEN is empty; falling back to "console" mode (configured provider: "${configured}").`,
+      logger.warn(
+        { configuredProvider: configured },
+        "WHATSAPP_API_TOKEN is empty; falling back to console mode",
       );
     }
     return new ConsoleWhatsAppProvider();
@@ -37,8 +39,9 @@ function resolveProvider(): WhatsAppProvider {
     case "meta":
       return new MetaWhatsAppProvider();
     default:
-      console.warn(
-        `[WhatsApp] Unknown WHATSAPP_PROVIDER "${configured}", falling back to "console".`,
+      logger.warn(
+        { configuredProvider: configured },
+        "Unknown WHATSAPP_PROVIDER; falling back to console mode",
       );
       return new ConsoleWhatsAppProvider();
   }

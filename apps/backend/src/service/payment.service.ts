@@ -13,6 +13,7 @@ import type {
 } from "@aurora/types";
 import { dbTransaction } from "../lib/dbTransaction";
 import { ApiError } from "../lib/errors";
+import { logger } from "../lib/logger";
 import type { IPaymentRepository } from "../repository/IPaymentRepository";
 import { paymentRepository } from "../repository/payment.repository";
 import type {
@@ -149,7 +150,10 @@ async function triggerPostPaymentNotifications(
       );
     }
   } catch (err) {
-    console.error("[postPayment] Gagal menyisipkan pesan AI conversation:", err);
+    logger.error(
+      { err, bookingCode: booking.bookingCode },
+      "Failed to insert post-payment AI conversation message",
+    );
   }
 
   // 2. Outbound WhatsApp confirmation
@@ -190,9 +194,9 @@ async function triggerPostPaymentNotifications(
     try {
       await whatsappAdapter.sendText(targetPhone, whatsappMessage);
     } catch (err) {
-      console.error(
-        `[postPayment:whatsapp] Gagal mengirim E-Ticket ${booking.bookingCode} ke ${targetPhone}:`,
-        err,
+      logger.error(
+        { err, bookingCode: booking.bookingCode, targetPhone },
+        "Failed to send post-payment WhatsApp E-Ticket",
       );
     }
   }
@@ -277,7 +281,10 @@ export class PaymentService {
       const data = (await response.json()) as MidtransSnapResponse;
 
       if (!response.ok || !data.token || !data.redirect_url) {
-        console.error("[Midtrans Snap Error]", data);
+        logger.error(
+          { bookingCode: input.bookingCode, status: response.status, data },
+          "Midtrans Snap transaction error",
+        );
         throw new ApiError(
           502,
           data.error_messages?.join(", ") ||
@@ -289,8 +296,9 @@ export class PaymentService {
       snapToken = data.token;
       paymentUrl = data.redirect_url;
     } else {
-      console.warn(
-        `[paymentService] MIDTRANS_SERVER_KEY kosong; membuat Payment PENDING tanpa Snap URL untuk ${input.bookingCode}`,
+      logger.warn(
+        { bookingCode: input.bookingCode },
+        "MIDTRANS_SERVER_KEY is empty; creating Payment PENDING without Snap URL",
       );
     }
 

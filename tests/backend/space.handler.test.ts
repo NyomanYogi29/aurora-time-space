@@ -43,7 +43,9 @@ function createMockContext(options: {
   param?: Record<string, string>;
 } = {}): SpaceHandlerContext {
   return {
+    get: () => undefined,
     req: {
+      header: () => undefined,
       query: () => options.query ?? {},
       param: () => options.param ?? {},
       valid: (target: "query" | "param") =>
@@ -104,7 +106,10 @@ describe("SpaceHandler", () => {
     expect(body.success).toBe(true);
     expect(body.data).toHaveLength(1);
     expect(body.data[0]?.slug).toBe("aurora-room");
-    expect(body.pagination?.total).toBe(1);
+    expect(body.meta.pagination?.total).toBe(1);
+    expect(typeof body.meta.request_id).toBe("string");
+    expect(body.meta.request_id.length).toBeGreaterThan(0);
+    expect(typeof body.meta.timestamp).toBe("string");
   });
 
   it("returns availability from getSpaceAvailability", async () => {

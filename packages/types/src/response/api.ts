@@ -5,11 +5,17 @@ export interface Pagination {
   total_pages: number;
 }
 
+export interface Meta {
+  request_id: string;
+  timestamp: string;
+  pagination?: Pagination;
+}
+
 export interface ApiSuccessResponse<T> {
   success: true;
   message: string;
   data: T;
-  pagination?: Pagination;
+  meta: Meta;
 }
 
 export interface ApiErrorResponse {
@@ -17,6 +23,7 @@ export interface ApiErrorResponse {
   message: string;
   code?: string;
   errors?: Record<string, string[]>;
+  meta: Meta;
 }
 
 export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;

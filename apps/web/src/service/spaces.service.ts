@@ -21,7 +21,7 @@ export const spacesService = {
     });
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 

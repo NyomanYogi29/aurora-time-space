@@ -3,6 +3,7 @@ import { createMiddleware } from "hono/factory";
 import { auth } from "../lib/betterAuth";
 import { Role } from "@aurora/database";
 import { ApiError } from "../lib/errors";
+import { updateLogContext } from "../lib/logger";
 
 export type AuthVariables = {
   user: typeof auth.$Infer.Session.user;
@@ -23,6 +24,7 @@ export const requireAuth = createMiddleware<{ Variables: AuthVariables }>(
 
     c.set("user", session.user);
     c.set("session", session.session);
+    updateLogContext({ user_id: session.user.id });
 
     await next();
   },

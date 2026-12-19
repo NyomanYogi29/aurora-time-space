@@ -7,6 +7,7 @@ import type {
   WhatsAppTokenInfoDto,
 } from "@aurora/types";
 import { ApiError } from "../../lib/errors";
+import { logger } from "../../lib/logger";
 import type { IWhatsAppRepository } from "../../repository/IWhatsAppRepository";
 import { whatsappRepository } from "../../repository/whatsapp.repository";
 import { maskPhoneNumber, normalizeIndonesianPhone } from "../../utils/phone";
@@ -324,9 +325,9 @@ export class WhatsAppService {
       try {
         await this.adapter.sendText(phoneNumber, welcomeMessage);
       } catch (err) {
-        console.error(
-          "[whatsappService.linkAccount] Gagal mengirim pesan sambutan WhatsApp:",
-          err,
+        logger.error(
+          { err, userId },
+          "Failed to send WhatsApp welcome message after linking account",
         );
       }
     }

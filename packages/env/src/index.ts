@@ -58,6 +58,7 @@ export const isProduction = (): boolean =>
 
 export const env = Object.freeze({
   NODE_ENV: getEnvOrDefault("NODE_ENV", "development"),
+  LOG_LEVEL: getEnvOrDefault("LOG_LEVEL", isProduction() ? "info" : "debug"),
   DATABASE_URL: getEnvOrDefault("DATABASE_URL", ""),
   DIRECT_URL: getEnvOrDefault("DIRECT_URL", ""),
   UPSTASH_REDIS_REST_URL: getEnvOrDefault("UPSTASH_REDIS_REST_URL", ""),

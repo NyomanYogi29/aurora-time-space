@@ -146,7 +146,7 @@ export const vendorService = {
     const res = await api.get<BookingDto[]>("/api/vendor/bookings", { params });
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 

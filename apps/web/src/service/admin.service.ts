@@ -39,7 +39,7 @@ export const adminService = {
     });
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 
@@ -63,7 +63,7 @@ export const adminService = {
     const res = await api.get<AdminUserDto[]>("/api/admin/users", { params });
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 
@@ -91,7 +91,7 @@ export const adminService = {
     );
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 
@@ -115,7 +115,7 @@ export const adminService = {
     );
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 
@@ -129,7 +129,7 @@ export const adminService = {
     );
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 
@@ -142,7 +142,7 @@ export const adminService = {
     const res = await api.get<AdminVenueDto[]>("/api/admin/venues", { params });
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 
@@ -176,7 +176,7 @@ export const adminService = {
     );
     return {
       items: res.data,
-      pagination: res.pagination,
+      pagination: res.meta.pagination,
     };
   },
 

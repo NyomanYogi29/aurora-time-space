@@ -199,12 +199,28 @@ export function getOpenApiDocument(): JsonSchemaObject {
         Pagination: {
           type: "object",
           properties: {
-            page: { type: "integer" },
+            current_page: { type: "integer" },
             per_page: { type: "integer" },
             total: { type: "integer" },
             total_pages: { type: "integer" },
           },
-          required: ["page", "per_page", "total", "total_pages"],
+          required: ["current_page", "per_page", "total", "total_pages"],
+        },
+        Meta: {
+          type: "object",
+          properties: {
+            request_id: {
+              type: "string",
+              example: "550e8400-e29b-41d4-a716-446655440000",
+            },
+            timestamp: {
+              type: "string",
+              format: "date-time",
+              example: "2026-12-19T06:19:25.566Z",
+            },
+            pagination: { $ref: "#/components/schemas/Pagination" },
+          },
+          required: ["request_id", "timestamp"],
         },
         ApiSuccessResponse: {
           type: "object",
@@ -212,9 +228,9 @@ export function getOpenApiDocument(): JsonSchemaObject {
             success: { type: "boolean", example: true },
             message: { type: "string", example: "OK" },
             data: {},
-            pagination: { $ref: "#/components/schemas/Pagination" },
+            meta: { $ref: "#/components/schemas/Meta" },
           },
-          required: ["success", "message", "data"],
+          required: ["success", "message", "data", "meta"],
         },
         ApiErrorResponse: {
           type: "object",
@@ -229,8 +245,9 @@ export function getOpenApiDocument(): JsonSchemaObject {
                 items: { type: "string" },
               },
             },
+            meta: { $ref: "#/components/schemas/Meta" },
           },
-          required: ["success", "message"],
+          required: ["success", "message", "meta"],
         },
       },
     },
@@ -244,7 +261,22 @@ export function getOpenApiDocument(): JsonSchemaObject {
       "/health": {
         get: buildOperation({
           tags: ["Health"],
-          summary: "Health check",
+          summary: "Readiness health check (NeonDB & Upstash Redis)",
+          successDescription: "Service is ready (200) or degraded (503)",
+        }),
+      },
+      "/health/live": {
+        get: buildOperation({
+          tags: ["Health"],
+          summary: "Liveness probe",
+          successDescription: "Service process is alive",
+        }),
+      },
+      "/health/ready": {
+        get: buildOperation({
+          tags: ["Health"],
+          summary: "Readiness probe (NeonDB & Upstash Redis)",
+          successDescription: "Service is ready (200) or degraded (503)",
         }),
       },
       "/api/auth/{path}": {

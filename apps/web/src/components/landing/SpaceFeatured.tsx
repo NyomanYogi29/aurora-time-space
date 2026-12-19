@@ -17,7 +17,7 @@ async function fetchFeaturedSpaces(): Promise<{
     const json = (await res.json()) as ApiSuccessResponse<SpaceSummaryDto[]>;
     return {
       spaces: json.data ?? [],
-      total: json.pagination?.total ?? json.data?.length ?? 0,
+      total: json.meta?.pagination?.total ?? json.data?.length ?? 0,
     };
   } catch {
     return { spaces: [], total: 0 };
