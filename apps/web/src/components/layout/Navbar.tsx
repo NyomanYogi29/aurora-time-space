@@ -251,7 +251,7 @@ export function UserMenu() {
   );
 }
 
-export default function Navbar() {
+function NavbarContent() {
   const pathname = usePathname();
   if (pathname === "/") return null;
 
@@ -291,5 +291,13 @@ export default function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+export default function Navbar() {
+  return (
+    <Suspense fallback={null}>
+      <NavbarContent />
+    </Suspense>
   );
 }
