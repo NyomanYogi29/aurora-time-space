@@ -1,9 +1,10 @@
-import {
-  presignVendorDocumentSchema,
-  submitVendorApplicationSchema,
+import type {
+  PresignVendorDocumentRequest,
+  SubmitVendorApplicationRequest,
 } from "@aurora/types";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { IStorageService } from "../service/IStorageService";
 import type { IVendorApplicationService } from "../service/IVendorApplicationService";
 import { storageService } from "../service/storage.service";
@@ -27,7 +28,7 @@ export class VendorApplicationHandler implements IVendorApplicationHandler {
 
   submitVendorApplication = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const body = submitVendorApplicationSchema.parse(await c.req.json());
+    const body = getValidated<SubmitVendorApplicationRequest>(c, "json");
     const created = await this.service.submitApplication(
       user.id,
       user.role ?? "USER",
@@ -38,7 +39,7 @@ export class VendorApplicationHandler implements IVendorApplicationHandler {
 
   presignVendorDocument = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const body = presignVendorDocumentSchema.parse(await c.req.json());
+    const body = getValidated<PresignVendorDocumentRequest>(c, "json");
     const presigned = await this.storage.presignVendorDocumentUpload(
       user.id,
       body,

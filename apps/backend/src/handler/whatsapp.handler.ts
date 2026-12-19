@@ -1,12 +1,9 @@
 import { env } from "@aurora/env";
-import {
-  linkWhatsAppAccountSchema,
-  whatsappTokenParamSchema,
-} from "@aurora/types";
 import type { Context } from "hono";
 import { ApiError } from "../lib/errors";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { IWhatsAppService } from "../service/whatsapp/IWhatsAppService";
 import { whatsappService } from "../service/whatsapp";
 import type { IWhatsAppHandler } from "./IWhatsAppHandler";
@@ -74,14 +71,14 @@ export class WhatsAppHandler implements IWhatsAppHandler {
   };
 
   getWhatsAppTokenInfo = async (c: Context): Promise<Response> => {
-    const { token } = whatsappTokenParamSchema.parse(c.req.param());
+    const { token } = getValidated<{ token: string }>(c, "param");
     const info = await this.service.getRegistrationTokenInfo(token);
     return ok(c, info, "Token WhatsApp valid");
   };
 
   linkWhatsAppAccount = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { token } = linkWhatsAppAccountSchema.parse(await c.req.json());
+    const { token } = getValidated<{ token: string }>(c, "json");
     const result = await this.service.linkAccount(user.id, token);
     return ok(c, result, "Akun WhatsApp berhasil dihubungkan");
   };

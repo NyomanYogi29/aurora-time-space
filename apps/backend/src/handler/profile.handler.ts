@@ -1,11 +1,12 @@
-import {
-  changeEmailWithOtpSchema,
-  presignAvatarSchema,
-  setInitialPasswordSchema,
-  updateProfilePhoneSchema,
+import type {
+  ChangeEmailWithOtpRequest,
+  PresignSpaceImageRequest,
+  SetInitialPasswordRequest,
+  UpdateProfilePhoneRequest,
 } from "@aurora/types";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { IProfileService } from "../service/IProfileService";
 import type { IStorageService } from "../service/IStorageService";
 import { profileService } from "../service/profile.service";
@@ -29,7 +30,7 @@ export class ProfileHandler implements IProfileHandler {
 
   updateProfilePhone = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { phoneNumber } = updateProfilePhoneSchema.parse(await c.req.json());
+    const { phoneNumber } = getValidated<UpdateProfilePhoneRequest>(c, "json");
     const updated = await this.service.updatePhone(user.id, phoneNumber);
     return ok(c, updated, "Nomor HP berhasil diperbarui");
   };
@@ -42,7 +43,10 @@ export class ProfileHandler implements IProfileHandler {
 
   changeEmailWithOtp = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { otp, newEmail } = changeEmailWithOtpSchema.parse(await c.req.json());
+    const { otp, newEmail } = getValidated<ChangeEmailWithOtpRequest>(
+      c,
+      "json",
+    );
     const updated = await this.service.changeEmailWithOtp(
       user.id,
       otp,
@@ -53,7 +57,7 @@ export class ProfileHandler implements IProfileHandler {
 
   setInitialPassword = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { newPassword } = setInitialPasswordSchema.parse(await c.req.json());
+    const { newPassword } = getValidated<SetInitialPasswordRequest>(c, "json");
     const updated = await this.service.setInitialPassword(
       user.id,
       newPassword,
@@ -64,7 +68,10 @@ export class ProfileHandler implements IProfileHandler {
 
   presignProfileAvatar = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const payload = presignAvatarSchema.parse(await c.req.json());
+    const payload = getValidated<Omit<PresignSpaceImageRequest, "spaceId">>(
+      c,
+      "json",
+    );
     const presigned = await this.storage.presignProfileAvatarUpload(
       user.id,
       payload,

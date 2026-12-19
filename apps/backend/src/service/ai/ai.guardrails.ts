@@ -3,6 +3,7 @@ import { env } from "@aurora/env";
 import { ApiError } from "../../lib/errors";
 import { aiRepository } from "../../repository/ai.repository";
 import type { GuardrailCheckResult } from "../../types";
+import { formatDateOnly } from "../../utils/date";
 
 const PROMPT_INJECTION_PATTERNS: RegExp[] = [
   /ignore\s+(all\s+)?previous\s+instructions?/i,
@@ -130,7 +131,7 @@ export const aiGuardrails = {
       | "high"
       | "xhigh";
 
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = formatDateOnly(new Date());
 
     const systemPrompt = [
       `Identitas: ${agentName} (${persona}).`,

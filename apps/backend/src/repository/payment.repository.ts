@@ -2,19 +2,20 @@ import {
   BookingStatus,
   ChatMessageRole,
   PaymentStatus,
-  prisma,
   type Prisma,
 } from "@aurora/database";
 
 import type { DbClient, UpdateBookingAndPaymentStatusParams } from "../types";
+import { BaseRepository } from "./base.repository";
 import type { IPaymentRepository } from "./IPaymentRepository";
 
 /**
  * Prisma-backed repository for payment status and webhook persistence.
  */
-export class PaymentRepository implements IPaymentRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
-
+export class PaymentRepository
+  extends BaseRepository
+  implements IPaymentRepository
+{
   async findBookingByCode(bookingCode: string, db: DbClient = this.db) {
     return db.booking.findUnique({
       where: { bookingCode },

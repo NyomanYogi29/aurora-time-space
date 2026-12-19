@@ -1,20 +1,18 @@
-import {
-  createAddOnSchema,
-  createMaintenanceSchema,
-  createSpaceSchema,
-  createVenueSchema,
-  idParamSchema,
-  maintenanceQuerySchema,
-  presignSpaceImageSchema,
-  spaceIdParamSchema,
-  updateAddOnSchema,
-  updateSpaceSchema,
-  updateVenueSchema,
-  vendorBookingsQuerySchema,
-  verifyTicketSchema,
+import type { BookingStatus } from "@aurora/database";
+import type {
+  CreateAddOnRequest,
+  CreateMaintenanceSlotRequest,
+  CreateSpaceRequest,
+  CreateVenueRequest,
+  PresignSpaceImageRequest,
+  UpdateAddOnRequest,
+  UpdateSpaceRequest,
+  UpdateVenueRequest,
+  VerifyTicketRequest,
 } from "@aurora/types";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { IStorageService } from "../service/IStorageService";
 import type { IVendorService } from "../service/IVendorService";
 import { storageService } from "../service/storage.service";
@@ -45,20 +43,20 @@ export class VendorHandler implements IVendorHandler {
 
   createVendorVenue = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const body = createVenueSchema.parse(await c.req.json());
+    const body = getValidated<CreateVenueRequest>(c, "json");
     const venue = await this.service.createVenue(user.id, body);
     return ok(c, venue, "Venue created", 201);
   };
 
   updateVendorVenue = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
-    const body = updateVenueSchema.parse(await c.req.json());
+    const { id } = getValidated<{ id: string }>(c, "param");
+    const body = getValidated<UpdateVenueRequest>(c, "json");
     const venue = await this.service.updateVenue(id, toActor(c), body);
     return ok(c, venue, "Venue updated");
   };
 
   deleteVendorVenue = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const deleted = await this.service.deleteVenue(id, toActor(c));
     return ok(c, deleted, "Venue deleted");
   };
@@ -70,72 +68,72 @@ export class VendorHandler implements IVendorHandler {
   };
 
   createVendorSpace = async (c: AuthContext): Promise<Response> => {
-    const body = createSpaceSchema.parse(await c.req.json());
+    const body = getValidated<CreateSpaceRequest>(c, "json");
     const space = await this.service.createSpace(toActor(c), body);
     return ok(c, space, "Space created", 201);
   };
 
   updateVendorSpace = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
-    const body = updateSpaceSchema.parse(await c.req.json());
+    const { id } = getValidated<{ id: string }>(c, "param");
+    const body = getValidated<UpdateSpaceRequest>(c, "json");
     const space = await this.service.updateSpace(id, toActor(c), body);
     return ok(c, space, "Space updated");
   };
 
   deleteVendorSpace = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const deleted = await this.service.deleteSpace(id, toActor(c));
     return ok(c, deleted, "Space deleted");
   };
 
   createVendorAddOn = async (c: AuthContext): Promise<Response> => {
-    const { spaceId } = spaceIdParamSchema.parse(c.req.param());
-    const body = createAddOnSchema.parse(await c.req.json());
+    const { spaceId } = getValidated<{ spaceId: string }>(c, "param");
+    const body = getValidated<CreateAddOnRequest>(c, "json");
     const addOn = await this.service.createAddOn(spaceId, toActor(c), body);
     return ok(c, addOn, "Add-on created", 201);
   };
 
   updateVendorAddOn = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
-    const body = updateAddOnSchema.parse(await c.req.json());
+    const { id } = getValidated<{ id: string }>(c, "param");
+    const body = getValidated<UpdateAddOnRequest>(c, "json");
     const addOn = await this.service.updateAddOn(id, toActor(c), body);
     return ok(c, addOn, "Add-on updated");
   };
 
   deleteVendorAddOn = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const deleted = await this.service.deleteAddOn(id, toActor(c));
     return ok(c, deleted, "Add-on deleted");
   };
 
   getVendorMaintenance = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { spaceId } = maintenanceQuerySchema.parse(c.req.query());
+    const { spaceId } = getValidated<{ spaceId?: string }>(c, "query");
     const slots = await this.service.listMaintenanceSlots(user.id, spaceId);
     return ok(c, slots, "Maintenance slots fetched");
   };
 
   createVendorMaintenance = async (c: AuthContext): Promise<Response> => {
-    const body = createMaintenanceSchema.parse(await c.req.json());
+    const body = getValidated<CreateMaintenanceSlotRequest>(c, "json");
     const slot = await this.service.createMaintenanceSlot(toActor(c), body);
     return ok(c, slot, "Maintenance slot created", 201);
   };
 
   deleteVendorMaintenance = async (c: AuthContext): Promise<Response> => {
-    const { id } = idParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const deleted = await this.service.deleteMaintenanceSlot(id, toActor(c));
     return ok(c, deleted, "Maintenance slot deleted");
   };
 
   getVendorBookings = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { status } = vendorBookingsQuerySchema.parse(c.req.query());
+    const { status } = getValidated<{ status?: BookingStatus }>(c, "query");
     const bookings = await this.service.listBookings(user.id, status);
     return ok(c, bookings, "Vendor bookings fetched");
   };
 
   verifyVendorTicket = async (c: AuthContext): Promise<Response> => {
-    const body = verifyTicketSchema.parse(await c.req.json());
+    const body = getValidated<VerifyTicketRequest>(c, "json");
     const ticket = await this.service.verifyTicket(
       body.bookingCode,
       toActor(c),
@@ -144,7 +142,7 @@ export class VendorHandler implements IVendorHandler {
   };
 
   presignVendorSpaceImage = async (c: AuthContext): Promise<Response> => {
-    const body = presignSpaceImageSchema.parse(await c.req.json());
+    const body = getValidated<PresignSpaceImageRequest>(c, "json");
     const presigned = await this.storage.presignSpaceImageUpload(
       toActor(c),
       body,

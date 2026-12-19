@@ -26,6 +26,7 @@ import type {
 } from "../types";
 import { assertOwnership } from "../utils/auth";
 import { expireStaleLockedBookings } from "../utils/bookingExpiry";
+import { formatDateOnly } from "../utils/date";
 import { normalizeIndonesianPhone } from "../utils/phone";
 import { buildETicketDto } from "../utils/ticket";
 import { whatsappAdapter } from "./whatsapp";
@@ -66,7 +67,7 @@ function mapPaymentStatusDto(
           venueName: booking.space.venue.name,
           address: booking.space.venue.address,
           city: booking.space.venue.city,
-          bookingDate: booking.bookingDate.toISOString().slice(0, 10),
+          bookingDate: formatDateOnly(booking.bookingDate),
           slots: booking.slots,
           customerName: booking.user.name,
           customerEmail: booking.user.email,

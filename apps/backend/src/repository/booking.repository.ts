@@ -1,7 +1,6 @@
 import {
   BookingStatus,
   PaymentStatus,
-  prisma,
   SpaceStatus,
   type Prisma,
 } from "@aurora/database";
@@ -13,6 +12,7 @@ import type {
   CreateReviewData,
   DbClient,
 } from "../types";
+import { BaseRepository } from "./base.repository";
 import type { IBookingRepository } from "./IBookingRepository";
 
 const bookingDetailInclude = {
@@ -72,9 +72,10 @@ const bookingDetailInclude = {
 /**
  * Prisma-backed repository for booking and review operations.
  */
-export class BookingRepository implements IBookingRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
-
+export class BookingRepository
+  extends BaseRepository
+  implements IBookingRepository
+{
   async findApprovedSpaceForBooking(
     spaceId: string,
     db: DbClient = this.db,

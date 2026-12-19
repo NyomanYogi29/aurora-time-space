@@ -46,6 +46,8 @@ function createMockContext(options: {
     req: {
       query: () => options.query ?? {},
       param: () => options.param ?? {},
+      valid: (target: "query" | "param") =>
+        target === "param" ? (options.param ?? {}) : (options.query ?? {}),
     },
     json: (body: unknown, status = 200) =>
       new Response(JSON.stringify(body), {

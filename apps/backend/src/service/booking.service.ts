@@ -278,11 +278,7 @@ export class BookingService implements IBookingService {
     return bookings.map(mapBookingDto);
   }
 
-  async getMyBookingDetail(
-    bookingId: string,
-    userId: string,
-  ): Promise<BookingDetailDto> {
-    await this.expireStaleBookings();
+  private async requireOwnedBooking(bookingId: string, userId: string) {
     const booking = await this.bookingRepo.findBookingById(bookingId);
     if (!booking) {
       throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
@@ -291,6 +287,16 @@ export class BookingService implements IBookingService {
     if (booking.userId !== userId) {
       throw new ApiError(403, "Forbidden", "FORBIDDEN");
     }
+
+    return booking;
+  }
+
+  async getMyBookingDetail(
+    bookingId: string,
+    userId: string,
+  ): Promise<BookingDetailDto> {
+    await this.expireStaleBookings();
+    const booking = await this.requireOwnedBooking(bookingId, userId);
 
     return mapBookingDetailDto(booking);
   }
@@ -299,14 +305,7 @@ export class BookingService implements IBookingService {
     bookingId: string,
     userId: string,
   ): Promise<BookingDetailDto> {
-    const booking = await this.bookingRepo.findBookingById(bookingId);
-    if (!booking) {
-      throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
-    }
-
-    if (booking.userId !== userId) {
-      throw new ApiError(403, "Forbidden", "FORBIDDEN");
-    }
+    const booking = await this.requireOwnedBooking(bookingId, userId);
 
     if (
       booking.status !== BookingStatus.LOCKED &&
@@ -327,14 +326,7 @@ export class BookingService implements IBookingService {
     userId: string,
     input: CreateReviewRequest,
   ): Promise<ReviewDto> {
-    const booking = await this.bookingRepo.findBookingById(input.bookingId);
-    if (!booking) {
-      throw new ApiError(404, "Booking not found", "BOOKING_NOT_FOUND");
-    }
-
-    if (booking.userId !== userId) {
-      throw new ApiError(403, "Forbidden", "FORBIDDEN");
-    }
+    const booking = await this.requireOwnedBooking(input.bookingId, userId);
 
     if (
       booking.status !== BookingStatus.CONFIRMED &&

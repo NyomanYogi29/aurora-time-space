@@ -1,6 +1,5 @@
 import {
   BookingStatus,
-  prisma,
   SpaceStatus,
   type Prisma,
 } from "@aurora/database";
@@ -13,13 +12,16 @@ import type {
   UpdateSpaceData,
   UpdateVenueData,
 } from "../types";
+import { BaseRepository } from "./base.repository";
 import type { IVendorRepository } from "./IVendorRepository";
 
 /**
  * Prisma-backed repository for vendor-owned venues, spaces, add-ons, maintenance slots, and bookings.
  */
-export class VendorRepository implements IVendorRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
+export class VendorRepository
+  extends BaseRepository
+  implements IVendorRepository
+{
   async getDashboardAggregates(vendorId: string) {
     const [
       totalVenues,

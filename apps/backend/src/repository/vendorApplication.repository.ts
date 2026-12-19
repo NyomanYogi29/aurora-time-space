@@ -1,15 +1,14 @@
-import { prisma } from "@aurora/database";
 import type { CreateVendorApplicationData } from "../types";
+import { BaseRepository } from "./base.repository";
 import type { IVendorApplicationRepository } from "./IVendorApplicationRepository";
 
 /**
  * Prisma-backed repository for vendor applications.
  */
 export class VendorApplicationRepository
+  extends BaseRepository
   implements IVendorApplicationRepository
 {
-  constructor(private readonly db: typeof prisma = prisma) {}
-
   async findLatestByUserId(userId: string) {
     return this.db.vendorApplication.findFirst({
       where: { userId },

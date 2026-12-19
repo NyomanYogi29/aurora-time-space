@@ -1,6 +1,5 @@
 import {
   BookingStatus,
-  prisma,
   SpaceCategory,
   SpaceStatus,
   type Prisma,
@@ -13,6 +12,7 @@ import type {
   ApprovedSpacesResult,
   SpaceAvailabilitySlotsResult,
 } from "../types";
+import { BaseRepository } from "./base.repository";
 import type { ISpaceRepository } from "./ISpaceRepository";
 
 function buildOrderBy(
@@ -36,9 +36,10 @@ function buildOrderBy(
 /**
  * Prisma-backed repository for querying approved spaces and slot availability.
  */
-export class SpaceRepository implements ISpaceRepository {
-  constructor(private readonly db: typeof prisma = prisma) {}
-
+export class SpaceRepository
+  extends BaseRepository
+  implements ISpaceRepository
+{
   async findApprovedSpaces(
     query: SpaceListQuery,
   ): Promise<ApprovedSpacesResult> {

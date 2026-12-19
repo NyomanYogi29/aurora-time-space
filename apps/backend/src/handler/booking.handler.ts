@@ -1,11 +1,8 @@
-import {
-  bookingIdParamSchema,
-  createBookingSchema,
-  createReviewSchema,
-  myBookingsQuerySchema,
-} from "@aurora/types";
+import type { BookingStatus } from "@aurora/database";
+import type { CreateBookingRequest, CreateReviewRequest } from "@aurora/types";
 import { ok } from "../lib/response";
 import type { AuthContext } from "../middleware/authMiddleware";
+import { getValidated } from "../middleware/validateMiddleware";
 import type { IBookingService } from "../service/IBookingService";
 import { bookingService } from "../service/booking.service";
 import type { IBookingHandler } from "./IBookingHandler";
@@ -18,7 +15,7 @@ export class BookingHandler implements IBookingHandler {
 
   createBooking = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const body = createBookingSchema.parse(await c.req.json());
+    const body = getValidated<CreateBookingRequest>(c, "json");
     const booking = await this.service.createBooking(
       {
         id: user.id,
@@ -34,28 +31,28 @@ export class BookingHandler implements IBookingHandler {
 
   getMyBookings = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { status } = myBookingsQuerySchema.parse(c.req.query());
+    const { status } = getValidated<{ status?: BookingStatus }>(c, "query");
     const bookings = await this.service.listMyBookings(user.id, status);
     return ok(c, bookings, "Bookings fetched");
   };
 
   getBookingDetail = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { id } = bookingIdParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const booking = await this.service.getMyBookingDetail(id, user.id);
     return ok(c, booking, "Booking detail fetched");
   };
 
   cancelBooking = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const { id } = bookingIdParamSchema.parse(c.req.param());
+    const { id } = getValidated<{ id: string }>(c, "param");
     const booking = await this.service.cancelMyBooking(id, user.id);
     return ok(c, booking, "Booking cancelled");
   };
 
   createReview = async (c: AuthContext): Promise<Response> => {
     const user = c.get("user");
-    const body = createReviewSchema.parse(await c.req.json());
+    const body = getValidated<CreateReviewRequest>(c, "json");
     const review = await this.service.createReview(user.id, body);
     return ok(c, review, "Review submitted", 201);
   };
