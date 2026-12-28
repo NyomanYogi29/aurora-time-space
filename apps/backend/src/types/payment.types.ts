@@ -54,7 +54,6 @@ export type PaymentBookingRecord = Prisma.BookingGetPayload<{
         name: true;
         email: true;
         phoneNumber: true;
-        whatsappVerified: true;
       };
     };
     space: {

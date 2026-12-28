@@ -75,8 +75,7 @@ export default function AdminUsersPage() {
           Mitra &amp; Manajemen Pengguna
         </h1>
         <p className="text-[13px] text-(--text-muted) mt-1">
-          Kelola role pengguna (USER, VENDOR, ADMIN) dan status verifikasi
-          WhatsApp.
+          Kelola role pengguna (USER, VENDOR, ADMIN) dan nomor telepon.
         </p>
       </div>
 
@@ -141,7 +140,7 @@ export default function AdminUsersPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Nama &amp; Email</TableHead>
-                    <TableHead>WhatsApp</TableHead>
+                    <TableHead>Nomor HP</TableHead>
                     <TableHead>Email Verified</TableHead>
                     <TableHead>Terdaftar</TableHead>
                     <TableHead>Role</TableHead>
@@ -158,14 +157,7 @@ export default function AdminUsersPage() {
                       </TableCell>
                       <TableCell className="text-xs font-mono-tabular">
                         {u.phoneNumber ? (
-                          <span>
-                            {u.phoneNumber}{" "}
-                            {u.whatsappVerified ? (
-                              <Badge variant="success" className="ml-1">
-                                Verified
-                              </Badge>
-                            ) : null}
-                          </span>
+                          <span>{u.phoneNumber}</span>
                         ) : (
                           <span className="text-(--text-muted)">-</span>
                         )}

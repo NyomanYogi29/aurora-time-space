@@ -35,7 +35,6 @@ export class ProfileService implements IProfileService {
       image: user.image,
       role: user.role,
       phoneNumber: user.phoneNumber,
-      whatsappVerified: user.whatsappVerified,
       hasPassword,
       createdAt: user.createdAt.toISOString(),
     };
@@ -54,11 +53,6 @@ export class ProfileService implements IProfileService {
       );
     }
 
-    const current = await this.profileRepo.findUserProfileById(userId);
-    if (!current) {
-      throw new ApiError(404, "Pengguna tidak ditemukan", "USER_NOT_FOUND");
-    }
-
     const existingOwner =
       await this.profileRepo.findUserByPhoneNumber(normalized);
     if (existingOwner && existingOwner.id !== userId) {
@@ -69,12 +63,7 @@ export class ProfileService implements IProfileService {
       );
     }
 
-    const isUnchanged = current.phoneNumber === normalized;
-    await this.profileRepo.updateUserPhone(
-      userId,
-      normalized,
-      isUnchanged ? current.whatsappVerified : false,
-    );
+    await this.profileRepo.updateUserPhone(userId, normalized);
 
     return this.getMyProfile(userId);
   }

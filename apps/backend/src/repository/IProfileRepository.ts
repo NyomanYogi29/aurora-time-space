@@ -15,7 +15,6 @@ export interface IProfileRepository {
   updateUserPhone(
     userId: string,
     phoneNumber: string,
-    whatsappVerified: boolean,
   ): Promise<UpdatedUserPhoneRecord>;
   upsertChangeEmailOtp(
     userId: string,

@@ -69,12 +69,6 @@ export const auth = betterAuth({
         required: false,
         input: false,
       },
-      whatsappVerified: {
-        type: "boolean",
-        required: false,
-        defaultValue: false,
-        input: false,
-      },
     },
   },
   ...(isHttps

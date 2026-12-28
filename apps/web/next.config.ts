@@ -16,10 +16,6 @@ const nextConfig: NextConfig = {
       "NEXT_PUBLIC_MIDTRANS_CLIENT_KEY",
       "",
     ),
-    NEXT_PUBLIC_WHATSAPP_BOT_NUMBER: getEnvOrDefault(
-      "NEXT_PUBLIC_WHATSAPP_BOT_NUMBER",
-      getEnvOrDefault("WHATSAPP_BOT_NUMBER", ""),
-    ),
     NEXT_PUBLIC_DEMO_MODE: getEnvOrDefault("NEXT_PUBLIC_DEMO_MODE", "true"),
   },
   cacheComponents: true,

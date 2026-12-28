@@ -53,17 +53,6 @@ export class AiRepository extends BaseRepository implements IAiRepository {
     });
   }
 
-  async findLatestWhatsAppConversation(userId: string, externalChatId: string) {
-    return this.db.aiConversation.findFirst({
-      where: {
-        userId,
-        channel: ChatChannel.WHATSAPP,
-        externalChatId,
-      },
-      orderBy: { updatedAt: "desc" },
-    });
-  }
-
   async createConversation(data: {
     userId: string;
     channel: ChatChannel;

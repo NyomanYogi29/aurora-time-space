@@ -168,7 +168,6 @@ export class AdminRepository extends BaseRepository {
           role: true,
           emailVerified: true,
           phoneNumber: true,
-          whatsappVerified: true,
           createdAt: true,
         },
       }),
@@ -193,7 +192,6 @@ export class AdminRepository extends BaseRepository {
         role: true,
         emailVerified: true,
         phoneNumber: true,
-        whatsappVerified: true,
         createdAt: true,
       },
     });

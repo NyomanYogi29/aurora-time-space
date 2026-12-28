@@ -10,7 +10,6 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isVerified = searchParams.get("verified") === "1";
-  const waToken = searchParams.get("wa_token")?.trim() || null;
   const rawRedirect = searchParams.get("redirect")?.trim() || null;
   const safeRedirect =
     rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
@@ -97,11 +96,7 @@ function LoginContent() {
     }
 
     setWarningMessage(null);
-    router.push(
-      waToken
-        ? `/register?wa_token=${encodeURIComponent(waToken)}`
-        : (safeRedirect ?? "/"),
-    );
+    router.push(safeRedirect ?? "/");
     router.refresh();
   }
 
@@ -133,11 +128,7 @@ function LoginContent() {
     }
 
     setWarningMessage(null);
-    router.push(
-      waToken
-        ? `/register?wa_token=${encodeURIComponent(waToken)}`
-        : (safeRedirect ?? account.defaultRedirect),
-    );
+    router.push(safeRedirect ?? account.defaultRedirect);
     router.refresh();
   }
 
@@ -146,9 +137,7 @@ function LoginContent() {
     setShowVerifiedBanner(false);
     const { error } = await signIn.social({
       provider: "google",
-      callbackURL: waToken
-        ? `${window.location.origin}/register?wa_token=${encodeURIComponent(waToken)}`
-        : `${window.location.origin}${safeRedirect ?? "/"}`,
+      callbackURL: `${window.location.origin}${safeRedirect ?? "/"}`,
     });
 
     if (error) {
@@ -167,16 +156,10 @@ function LoginContent() {
       successMessage={
         showVerifiedBanner && !errorMessage
           ? "Email berhasil diverifikasi. Silakan masuk dengan akun Anda."
-          : waToken && !errorMessage
-            ? "Masuk untuk menghubungkan akun Anda dengan WhatsApp."
-            : null
+          : null
       }
       forgotPasswordHref="#"
-      registerHref={
-        waToken
-          ? `/register?wa_token=${encodeURIComponent(waToken)}`
-          : "/register"
-      }
+      registerHref="/register"
     />
   );
 }

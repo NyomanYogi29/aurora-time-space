@@ -17,7 +17,6 @@ import {
   createSpaceSchema,
   createVenueSchema,
   idParamSchema,
-  linkWhatsAppAccountSchema,
   listSpacesQuerySchema,
   maintenanceQuerySchema,
   midtransWebhookSchema,
@@ -40,7 +39,6 @@ import {
   updateVenueSchema,
   vendorBookingsQuerySchema,
   verifyTicketSchema,
-  whatsappTokenParamSchema,
 } from "@aurora/types";
 import { z, type ZodType } from "zod";
 
@@ -184,7 +182,6 @@ export function getOpenApiDocument(): JsonSchemaObject {
       { name: "Vendor", description: "Vendor portal (VENDOR / ADMIN)" },
       { name: "Admin", description: "Admin portal (ADMIN)" },
       { name: "Webhooks", description: "Third-party webhook receivers" },
-      { name: "WhatsApp", description: "WhatsApp account linking" },
     ],
     components: {
       securitySchemes: {
@@ -768,31 +765,6 @@ export function getOpenApiDocument(): JsonSchemaObject {
           tags: ["Webhooks"],
           summary: "Midtrans payment notification webhook",
           body: midtransWebhookSchema,
-        }),
-      },
-      "/api/webhooks/whatsapp": {
-        get: buildOperation({
-          tags: ["Webhooks"],
-          summary: "WhatsApp webhook challenge verification",
-        }),
-        post: buildOperation({
-          tags: ["Webhooks"],
-          summary: "WhatsApp incoming message webhook",
-        }),
-      },
-      "/api/whatsapp/token/{token}": {
-        get: buildOperation({
-          tags: ["WhatsApp"],
-          summary: "Get WhatsApp linking token info",
-          params: whatsappTokenParamSchema,
-        }),
-      },
-      "/api/whatsapp/link-account": {
-        post: buildOperation({
-          tags: ["WhatsApp"],
-          summary: "Link WhatsApp account",
-          auth: true,
-          body: linkWhatsAppAccountSchema,
         }),
       },
     },

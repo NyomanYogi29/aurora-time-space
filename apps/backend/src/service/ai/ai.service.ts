@@ -143,11 +143,6 @@ export class AiService {
         params.conversationId,
         params.userId,
       );
-    } else if (channel === ChatChannel.WHATSAPP && params.externalChatId) {
-      conversation = await this.aiRepo.findLatestWhatsAppConversation(
-        params.userId,
-        params.externalChatId,
-      );
     }
 
     if (!conversation) {
@@ -277,13 +272,6 @@ export class AiService {
           params.userId,
         )
       : null;
-
-    if (!conversation && channel === ChatChannel.WHATSAPP && params.externalChatId) {
-      conversation = await this.aiRepo.findLatestWhatsAppConversation(
-        params.userId,
-        params.externalChatId,
-      );
-    }
 
     if (!conversation) {
       conversation = await this.aiRepo.createConversation({

@@ -1,9 +1,6 @@
 export type UserRole = "USER" | "VENDOR" | "ADMIN";
 
-export type SpaceCategory =
-  | "MEETING_ROOM"
-  | "COWORKING_SPACE"
-  | "MUSIC_STUDIO";
+export type SpaceCategory = "MEETING_ROOM" | "COWORKING_SPACE" | "MUSIC_STUDIO";
 
 export type SpaceStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED";
 
@@ -26,3 +23,9 @@ export type ChatMessageRole = "USER" | "ASSISTANT" | "TOOL";
 export type VendorApplicationStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export type VendorOwnershipType = "OWNER" | "MANAGER";
+
+export interface ImageItem {
+  src: string;
+  alt: string;
+  label: string;
+}

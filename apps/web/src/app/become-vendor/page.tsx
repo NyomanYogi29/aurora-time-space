@@ -353,7 +353,7 @@ export default function BecomeVendorPage() {
                   </div>
                   <div>
                     <p className="text-xs text-(--text-muted)">
-                      Telepon / WhatsApp
+                      Nomor Telepon
                     </p>
                     <p className="font-medium text-(--text-primary)">
                       {app.phoneNumber}
@@ -581,7 +581,7 @@ export default function BecomeVendorPage() {
                         htmlFor="phoneNumber"
                         className="text-xs font-semibold text-(--text-primary)"
                       >
-                        Nomor Telepon / WhatsApp *
+                        Nomor Telepon *
                       </label>
                       <Input
                         id="phoneNumber"

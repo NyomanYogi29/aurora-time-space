@@ -35,7 +35,6 @@ export interface AdminUserDto {
   role: UserRole;
   emailVerified: boolean;
   phoneNumber: string | null;
-  whatsappVerified: boolean;
   createdAt: string;
 }
 

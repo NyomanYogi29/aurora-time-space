@@ -515,11 +515,6 @@ export default function UserProfilePage() {
                       <span className="font-mono-tabular font-medium text-(--text-primary)">
                         {profile.phoneNumber ?? "Belum ditambahkan"}
                       </span>
-                      {profile.whatsappVerified ? (
-                        <Badge variant="success" className="text-[11px]">
-                          Terverifikasi
-                        </Badge>
-                      ) : null}
                       <button
                         type="button"
                         onClick={() => {
@@ -722,7 +717,7 @@ export default function UserProfilePage() {
             <DialogHeader>
               <DialogTitle>Ubah Nomor HP</DialogTitle>
               <DialogDescription>
-                Masukkan nomor WhatsApp aktif Anda (contoh: 081234567890).
+                Masukkan nomor HP aktif Anda (contoh: 081234567890).
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
@@ -730,7 +725,7 @@ export default function UserProfilePage() {
                 htmlFor="profile-phone-input"
                 className="block text-xs font-medium text-(--text-primary)"
               >
-                Nomor HP / WhatsApp
+                Nomor HP
               </label>
               <Input
                 id="profile-phone-input"

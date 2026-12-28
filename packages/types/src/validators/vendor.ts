@@ -160,8 +160,8 @@ export const submitVendorApplicationSchema = z.object({
   phoneNumber: z
     .string()
     .trim()
-    .min(8, "Nomor telepon/WhatsApp minimal 8 digit")
-    .max(20, "Nomor telepon/WhatsApp maksimal 20 digit"),
+    .min(8, "Nomor telepon minimal 8 digit")
+    .max(20, "Nomor telepon maksimal 20 digit"),
   description: z
     .string()
     .trim()
