@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@aurora/ui/lib/utils";
 
 type PasswordInputProps = Omit<ComponentProps<"input">, "type">;
@@ -44,6 +45,7 @@ function EyeOffIcon() {
 }
 
 export function PasswordInput({ className, ...props }: PasswordInputProps) {
+  const t = useTranslations("auth.password");
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -59,7 +61,7 @@ export function PasswordInput({ className, ...props }: PasswordInputProps) {
       <button
         type="button"
         onClick={() => setShowPassword((prev) => !prev)}
-        aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+        aria-label={showPassword ? t("hide") : t("show")}
         aria-pressed={showPassword}
         className="absolute inset-y-0 right-1.5 my-auto flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >

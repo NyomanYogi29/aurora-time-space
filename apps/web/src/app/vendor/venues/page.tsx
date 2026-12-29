@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type {
   CreateVenueRequest,
   UpdateVenueRequest,
@@ -15,10 +16,12 @@ import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { AddNewVenue } from "@/components/vendor/AddNewVenue";
-import { formatDateId } from "@/lib/constants";
+import { formatLocalizedDate } from "@/lib/format";
 import { vendorService } from "@/service/vendor.service";
 
 export default function VendorVenuesPage() {
+  const locale = useLocale();
+  const t = useTranslations("vendorVenues");
   const queryClient = useQueryClient();
   const [isAddVenueOpen, setIsAddVenueOpen] = useState(false);
   const [editingVenue, setEditingVenue] = useState<VenueDto | null>(null);
@@ -37,12 +40,12 @@ export default function VendorVenuesPage() {
     mutationFn: (payload: CreateVenueRequest) =>
       vendorService.createVenue(payload),
     onSuccess: (created) => {
-      toast.success(`Venue "${created.name}" berhasil ditambahkan.`);
+      toast.success(t("toasts.created", { name: created.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menambahkan venue.",
+        err instanceof Error ? err.message : t("toasts.createError"),
       );
     },
   });
@@ -56,13 +59,13 @@ export default function VendorVenuesPage() {
       payload: UpdateVenueRequest;
     }) => vendorService.updateVenue(venueId, payload),
     onSuccess: (updated) => {
-      toast.success(`Venue "${updated.name}" berhasil diperbarui.`);
+      toast.success(t("toasts.updated", { name: updated.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
       void queryClient.invalidateQueries({ queryKey: ["spaces"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui venue.",
+        err instanceof Error ? err.message : t("toasts.updateError"),
       );
     },
   });
@@ -70,13 +73,13 @@ export default function VendorVenuesPage() {
   const deleteVenueMutation = useMutation({
     mutationFn: (venueId: string) => vendorService.deleteVenue(venueId),
     onSuccess: () => {
-      toast.success("Venue berhasil dihapus.");
+      toast.success(t("toasts.deleted"));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
       void queryClient.invalidateQueries({ queryKey: ["spaces"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menghapus venue.",
+        err instanceof Error ? err.message : t("toasts.deleteError"),
       );
     },
   });
@@ -95,11 +98,10 @@ export default function VendorVenuesPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-            Manajemen Lokasi &amp; Venue
+            {t("title")}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Kelola seluruh lokasi atau gedung usaha yang Anda miliki. Satu akun
-            vendor dapat mengelola banyak venue.
+            {t("subtitle")}
           </p>
         </div>
         <Button
@@ -108,7 +110,7 @@ export default function VendorVenuesPage() {
           className="min-h-10 px-4 text-xs font-semibold self-start md:self-auto"
         >
           <Plus className="size-3.5" aria-hidden="true" />
-          Tambah Venue
+          {t("addVenue")}
         </Button>
       </div>
 
@@ -129,8 +131,8 @@ export default function VendorVenuesPage() {
         emptyFallback={
           <EmptyState
             icon={<Building2 className="size-6" />}
-            title="Belum ada venue terdaftar."
-            description="Tambahkan venue pertama Anda agar dapat mengajukan unit ruangan."
+            title={t("emptyTitle")}
+            description={t("emptyDesc")}
             action={
               <Button
                 type="button"
@@ -138,7 +140,7 @@ export default function VendorVenuesPage() {
                 className="min-h-10 px-4 text-xs font-semibold"
               >
                 <Plus className="size-3.5" aria-hidden="true" />
-                Tambah Venue
+                {t("addVenue")}
               </Button>
             }
           />
@@ -159,7 +161,7 @@ export default function VendorVenuesPage() {
                         {venue.name}
                       </h2>
                       <Badge variant={venue.isVerified ? "success" : "warning"}>
-                        {venue.isVerified ? "Terverifikasi" : "Pending"}
+                        {venue.isVerified ? t("verified") : t("pending")}
                       </Badge>
                     </div>
 
@@ -185,7 +187,8 @@ export default function VendorVenuesPage() {
                       <span className="font-mono-tabular font-semibold text-(--text-primary)">
                         {totalSpaces}
                       </span>{" "}
-                      unit ruang • {formatDateId(venue.createdAt)}
+                      {t("spaceUnits")} •{" "}
+                      {formatLocalizedDate(venue.createdAt, locale)}
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -193,7 +196,7 @@ export default function VendorVenuesPage() {
                         type="button"
                         size="icon-sm"
                         variant="outline"
-                        aria-label={`Edit ${venue.name}`}
+                        aria-label={t("editAria", { name: venue.name })}
                         onClick={() => setEditingVenue(venue)}
                       >
                         <Pencil className="size-3.5" aria-hidden="true" />
@@ -202,12 +205,12 @@ export default function VendorVenuesPage() {
                         type="button"
                         size="icon-sm"
                         variant="ghost"
-                        aria-label={`Hapus ${venue.name}`}
+                        aria-label={t("deleteAria", { name: venue.name })}
                         disabled={deleteVenueMutation.isPending}
                         onClick={() => {
                           if (
                             window.confirm(
-                              `Hapus venue "${venue.name}"? Semua unit ruangan di venue ini juga akan terhapus.`,
+                              t("deleteConfirm", { name: venue.name }),
                             )
                           ) {
                             deleteVenueMutation.mutate(venue.id);

@@ -2,26 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useChatStore } from "@/stores/useChatStore";
 import type { ImageItem } from "@aurora/types";
 
-const HERO_IMAGES: [ImageItem, ImageItem, ImageItem] = [
-  {
-    src: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=80",
-    alt: "Interior Bima Executive Boardroom",
-    label: "Meeting Room",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1606836576983-8b458e75221d?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D", // Masukkan path lokal (mis. "/hero-2.jpg") atau URL gambar
-    alt: "Coworking Space",
-    label: "Slot Gambar 2",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1760780567530-389d8a3fba75?q=80&w=2204&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D", // Masukkan path lokal (mis. "/hero-3.jpg") atau URL gambar
-    alt: "Studio Musik",
-    label: "Slot Gambar 3",
-  },
-];
+const HERO_IMAGE_URLS = [
+  "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=80",
+  "https://images.unsplash.com/photo-1606836576983-8b458e75221d?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+  "https://images.unsplash.com/photo-1760780567530-389d8a3fba75?q=80&w=2204&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+] as const;
 
 function HeroImageCard({
   image,
@@ -55,7 +44,26 @@ function HeroImageCard({
 }
 
 export function Hero() {
+  const t = useTranslations("landing.hero");
   const openChat = useChatStore((s) => s.openChat);
+
+  const heroImages: [ImageItem, ImageItem, ImageItem] = [
+    {
+      src: HERO_IMAGE_URLS[0],
+      alt: t("imageAlt1"),
+      label: t("slotLabel1"),
+    },
+    {
+      src: HERO_IMAGE_URLS[1],
+      alt: t("imageAlt2"),
+      label: t("slotLabel2"),
+    },
+    {
+      src: HERO_IMAGE_URLS[2],
+      alt: t("imageAlt3"),
+      label: t("slotLabel3"),
+    },
+  ];
 
   return (
     <section className="relative overflow-hidden pt-16">
@@ -72,8 +80,8 @@ export function Hero() {
       {/* Mobile: full-bleed background image starting behind Header with dark scrim */}
       <div aria-hidden="true" className="md:hidden absolute inset-0">
         <Image
-          src={HERO_IMAGES[0].src}
-          alt={HERO_IMAGES[0].alt}
+          src={heroImages[0].src}
+          alt={heroImages[0].alt}
           fill
           priority
           sizes="(max-width: 767px) 100vw, 1px"
@@ -86,8 +94,7 @@ export function Hero() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
           <div className="md:col-span-6 flex flex-col items-start text-left gap-8">
             <h1 className="max-w-xs sm:max-w-md md:max-w-none text-[32px] sm:text-[40px] lg:text-[52px] font-extrabold tracking-[-0.02em] leading-[1.15] text-white md:text-(--text-primary)">
-              Pesan Meeting Room, Coworking Space, dan Studio Musik dalam 2
-              Menit.
+              {t("title")}
             </h1>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -95,14 +102,14 @@ export function Hero() {
                 href="/spaces"
                 className="px-5 py-2.5 rounded-md bg-(--text-primary) hover:bg-(--text-secondary) text-white text-[15px] font-bold transition"
               >
-                Eksplorasi Ruangan
+                {t("exploreCta")}
               </Link>
               <button
                 type="button"
                 onClick={openChat}
                 className="px-5 py-2.5 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-[15px] font-semibold text-(--text-primary) transition cursor-pointer"
               >
-                Tanya Aura AI
+                {t("askAiCta")}
               </button>
             </div>
           </div>
@@ -110,16 +117,16 @@ export function Hero() {
           <div className="hidden md:block md:col-span-6">
             <div className="relative h-[340px] lg:h-[420px] w-full">
               <HeroImageCard
-                image={HERO_IMAGES[0]}
+                image={heroImages[0]}
                 priority
                 className="absolute top-0 left-0 w-[70%] aspect-[4/3] z-10"
               />
               <HeroImageCard
-                image={HERO_IMAGES[1]}
+                image={heroImages[1]}
                 className="absolute top-[28%] -right-6 lg:-right-8 w-[56%] aspect-[4/3] z-20"
               />
               <HeroImageCard
-                image={HERO_IMAGES[2]}
+                image={heroImages[2]}
                 className="absolute -bottom-6 lg:-bottom-8 left-[6%] w-[62%] aspect-[16/10] z-0"
               />
             </div>

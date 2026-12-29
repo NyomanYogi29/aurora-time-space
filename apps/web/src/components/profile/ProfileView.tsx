@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { AllowedSpaceImageMime } from "@aurora/types";
 import { DataState, EmptyState } from "@aurora/ui/components/data-state";
 import { Badge } from "@aurora/ui/components/ui/badge";
@@ -45,6 +46,8 @@ function DefaultProfileAvatar() {
 }
 
 export function ProfileView() {
+  const t = useTranslations("profile");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isLoading: authLoading, isAuthenticated, refreshSession } = useAuth();
@@ -107,11 +110,11 @@ export function ProfileView() {
     if (!file) return;
 
     if (!ALLOWED_MIME.has(file.type as AllowedSpaceImageMime)) {
-      toast.error("Format foto harus .JPG, .JPEG, .PNG, atau .WEBP.");
+      toast.error(t("toasts.avatarFormatError"));
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
-      toast.error("Ukuran foto maksimal 5 MB.");
+      toast.error(t("toasts.avatarSizeError"));
       return;
     }
 
@@ -130,21 +133,21 @@ export function ProfileView() {
       });
 
       if (!uploadRes.ok) {
-        throw new Error(`Upload foto gagal (HTTP ${uploadRes.status})`);
+        throw new Error(t("toasts.avatarUploadError", { status: uploadRes.status }));
       }
 
       const { error } = await authClient.updateUser({
         image: presigned.publicUrl,
       });
       if (error) {
-        throw new Error(error.message || "Gagal memperbarui foto profil.");
+        throw new Error(error.message || t("toasts.avatarUpdateError"));
       }
 
       await syncProfile();
-      toast.success("Foto profil berhasil diperbarui.");
+      toast.success(t("toasts.avatarUpdated"));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal mengunggah foto profil.",
+        err instanceof Error ? err.message : t("toasts.avatarUpdateError"),
       );
     } finally {
       setIsUploadingAvatar(false);
@@ -156,13 +159,13 @@ export function ProfileView() {
     try {
       const { error } = await authClient.updateUser({ image: null });
       if (error) {
-        throw new Error(error.message || "Gagal menghapus foto profil.");
+        throw new Error(error.message || t("toasts.avatarRemoveError"));
       }
       await syncProfile();
-      toast.success("Foto profil dikembalikan ke default.");
+      toast.success(t("toasts.avatarReset"));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menghapus foto profil.",
+        err instanceof Error ? err.message : t("toasts.avatarRemoveError"),
       );
     } finally {
       setIsUploadingAvatar(false);
@@ -178,14 +181,14 @@ export function ProfileView() {
     try {
       const { error } = await authClient.updateUser({ name: trimmed });
       if (error) {
-        throw new Error(error.message || "Gagal memperbarui nama.");
+        throw new Error(error.message || t("toasts.nameUpdateError"));
       }
       await syncProfile();
       setNameModalOpen(false);
-      toast.success("Nama berhasil diperbarui.");
+      toast.success(t("toasts.nameUpdated"));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui nama.",
+        err instanceof Error ? err.message : t("toasts.nameUpdateError"),
       );
     } finally {
       setIsSavingName(false);
@@ -197,12 +200,10 @@ export function ProfileView() {
     try {
       const res = await profileService.sendChangeEmailOtp();
       setEmailStep("verify_otp");
-      toast.success(
-        `Kode verifikasi 6 digit dikirim ke ${res.sentTo} (cek console/inbox).`,
-      );
+      toast.success(t("toasts.otpSent", { email: res.sentTo }));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal mengirim kode verifikasi.",
+        err instanceof Error ? err.message : t("toasts.otpSendError"),
       );
     } finally {
       setIsEmailSubmitting(false);
@@ -224,10 +225,10 @@ export function ProfileView() {
       setEmailStep("send_otp");
       setEmailOtp("");
       setNewEmailInput("");
-      toast.success("Email berhasil diperbarui.");
+      toast.success(t("toasts.emailUpdated"));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal mengubah email.",
+        err instanceof Error ? err.message : t("toasts.emailUpdateError"),
       );
     } finally {
       setIsEmailSubmitting(false);
@@ -243,10 +244,10 @@ export function ProfileView() {
       await profileService.updatePhone({ phoneNumber: phoneInput.trim() });
       await syncProfile();
       setPhoneModalOpen(false);
-      toast.success("Nomor HP berhasil diperbarui.");
+      toast.success(t("toasts.phoneUpdated"));
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui nomor HP.",
+        err instanceof Error ? err.message : t("toasts.phoneUpdateError"),
       );
     } finally {
       setIsSavingPhone(false);
@@ -258,11 +259,11 @@ export function ProfileView() {
     if (isSavingPassword) return;
 
     if (newPassword.length < 8) {
-      toast.error("Password baru minimal 8 karakter.");
+      toast.error(t("toasts.passwordMin"));
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("Konfirmasi password tidak cocok.");
+      toast.error(t("toasts.passwordMismatch"));
       return;
     }
 
@@ -275,12 +276,12 @@ export function ProfileView() {
           revokeOtherSessions: false,
         });
         if (error) {
-          throw new Error(error.message || "Gagal mengubah password.");
+          throw new Error(error.message || t("toasts.passwordChangeError"));
         }
-        toast.success("Password berhasil diubah.");
+        toast.success(t("toasts.passwordChanged"));
       } else {
         await profileService.setInitialPassword({ newPassword });
-        toast.success("Kata sandi berhasil dibuat.");
+        toast.success(t("toasts.passwordCreated"));
       }
 
       await syncProfile();
@@ -290,7 +291,7 @@ export function ProfileView() {
       setConfirmPassword("");
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menyimpan password.",
+        err instanceof Error ? err.message : t("toasts.passwordSaveError"),
       );
     } finally {
       setIsSavingPassword(false);
@@ -300,7 +301,7 @@ export function ProfileView() {
   const handleFinalDeleteAccount = async (e: FormEvent) => {
     e.preventDefault();
     if (deleteConfirmText.trim().toUpperCase() !== "HAPUS") {
-      toast.error('Ketik "HAPUS" untuk mengonfirmasi penghapusan akun.');
+      toast.error(t("toasts.deleteConfirmError"));
       return;
     }
 
@@ -312,17 +313,17 @@ export function ProfileView() {
           : {}),
       });
       if (error) {
-        throw new Error(error.message || "Gagal menghapus akun.");
+        throw new Error(error.message || t("toasts.deleteError"));
       }
 
       setDeleteStep(0);
       await refreshSession();
-      toast.success("Akun Anda telah dihapus secara permanen.");
+      toast.success(t("toasts.deleteSuccess"));
       router.push("/");
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menghapus akun.",
+        err instanceof Error ? err.message : t("toasts.deleteError"),
       );
     } finally {
       setIsDeletingAccount(false);
@@ -342,11 +343,9 @@ export function ProfileView() {
     <main className="max-w-5xl mx-auto px-6 py-10 space-y-8">
       <div className="pb-5 border-b border-(--border-subtle)">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-          Profil Pengguna
+          {t("title")}
         </h1>
-        <p className="text-[13px] text-(--text-muted) mt-1">
-          Kelola biodata diri, kontak, keamanan kata sandi, dan pengaturan akun.
-        </p>
+        <p className="text-[13px] text-(--text-muted) mt-1">{t("subtitle")}</p>
       </div>
 
       <DataState
@@ -363,8 +362,8 @@ export function ProfileView() {
         }
         emptyFallback={
           <EmptyState
-            title="Profil tidak ditemukan"
-            description="Silakan login ulang untuk memuat data profil Anda."
+            title={t("emptyTitle")}
+            description={t("emptyDesc")}
           />
         }
       >
@@ -403,7 +402,7 @@ export function ProfileView() {
                     className="w-full min-h-10 text-xs font-semibold"
                   >
                     <Upload className="size-3.5" aria-hidden="true" />
-                    {isUploadingAvatar ? "Memproses..." : "Pilih Foto"}
+                    {isUploadingAvatar ? tCommon("processing") : t("choosePhoto")}
                   </Button>
 
                   {profile.image ? (
@@ -415,14 +414,13 @@ export function ProfileView() {
                       className="w-full min-h-9 text-xs font-medium text-(--text-secondary)"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
-                      Hapus Foto ke Default
+                      {t("removePhoto")}
                     </Button>
                   ) : null}
                 </div>
 
                 <p className="text-[11px] leading-relaxed text-(--text-muted)">
-                  Besar file: maksimum 5 Megabytes. Ekstensi file yang
-                  diperbolehkan: .JPG .JPEG .PNG .WEBP
+                  {t("photoHint")}
                 </p>
               </Card>
 
@@ -438,7 +436,7 @@ export function ProfileView() {
                 className="w-full min-h-10 text-xs font-semibold"
               >
                 <KeyRound className="size-3.5" aria-hidden="true" />
-                {profile.hasPassword ? "Ubah Password" : "Buat Sandi"}
+                {profile.hasPassword ? t("changePassword") : t("createPassword")}
               </Button>
             </div>
 
@@ -448,12 +446,12 @@ export function ProfileView() {
                 {/* Ubah Biodata Diri */}
                 <section className="space-y-4">
                   <h2 className="text-sm font-bold text-(--text-primary)">
-                    Ubah Biodata Diri
+                    {t("bioTitle")}
                   </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 text-sm">
                     <span className="sm:col-span-4 text-(--text-muted)">
-                      Nama
+                      {t("nameLabel")}
                     </span>
                     <div className="sm:col-span-8 flex flex-wrap items-center gap-3">
                       <span className="font-medium text-(--text-primary)">
@@ -467,7 +465,7 @@ export function ProfileView() {
                         }}
                         className="text-xs font-semibold text-(--accent-primary) hover:text-(--accent-hover) hover:underline underline-offset-4 cursor-pointer"
                       >
-                        Ubah
+                        {t("edit")}
                       </button>
                     </div>
                   </div>
@@ -476,12 +474,12 @@ export function ProfileView() {
                 {/* Ubah Kontak */}
                 <section className="pt-5 border-t border-(--border-subtle) space-y-4">
                   <h2 className="text-sm font-bold text-(--text-primary)">
-                    Ubah Kontak
+                    {t("contactTitle")}
                   </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 text-sm">
                     <span className="sm:col-span-4 text-(--text-muted)">
-                      Email
+                      {t("emailLabel")}
                     </span>
                     <div className="sm:col-span-8 flex flex-wrap items-center gap-2.5">
                       <span className="font-medium text-(--text-primary)">
@@ -489,7 +487,7 @@ export function ProfileView() {
                       </span>
                       {profile.emailVerified ? (
                         <Badge variant="success" className="text-[11px]">
-                          Terverifikasi
+                          {t("verified")}
                         </Badge>
                       ) : null}
                       <button
@@ -502,18 +500,18 @@ export function ProfileView() {
                         }}
                         className="text-xs font-semibold text-(--accent-primary) hover:text-(--accent-hover) hover:underline underline-offset-4 cursor-pointer"
                       >
-                        Ubah
+                        {t("edit")}
                       </button>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 text-sm">
                     <span className="sm:col-span-4 text-(--text-muted)">
-                      Nomor HP
+                      {t("phoneLabel")}
                     </span>
                     <div className="sm:col-span-8 flex flex-wrap items-center gap-2.5">
                       <span className="font-mono-tabular font-medium text-(--text-primary)">
-                        {profile.phoneNumber ?? "Belum ditambahkan"}
+                        {profile.phoneNumber ?? t("phoneEmpty")}
                       </span>
                       <button
                         type="button"
@@ -523,7 +521,7 @@ export function ProfileView() {
                         }}
                         className="text-xs font-semibold text-(--accent-primary) hover:text-(--accent-hover) hover:underline underline-offset-4 cursor-pointer"
                       >
-                        Ubah
+                        {t("edit")}
                       </button>
                     </div>
                   </div>
@@ -534,12 +532,10 @@ export function ProfileView() {
               <section className="rounded-lg border border-destructive/40 bg-destructive/5 p-6 space-y-3">
                 <div className="flex items-center gap-2 text-destructive">
                   <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
-                  <h2 className="text-sm font-bold">Red Zone — Hapus Akun</h2>
+                  <h2 className="text-sm font-bold">{t("redZoneTitle")}</h2>
                 </div>
                 <p className="text-xs leading-relaxed text-(--text-secondary)">
-                  Menghapus akun akan menghapus seluruh data profil, riwayat
-                  percakapan Aura AI, dan akses booking Anda secara permanen.
-                  Tindakan ini tidak dapat dibatalkan.
+                  {t("redZoneDesc")}
                 </p>
                 <div className="pt-1">
                   <Button
@@ -552,7 +548,7 @@ export function ProfileView() {
                     }}
                     className="min-h-10 px-4 text-xs font-semibold"
                   >
-                    Hapus Akun
+                    {t("deleteAccount")}
                   </Button>
                 </div>
               </section>
@@ -566,17 +562,15 @@ export function ProfileView() {
         <DialogContent className="max-w-md">
           <form onSubmit={handleSaveName} className="space-y-4">
             <DialogHeader>
-              <DialogTitle>Ubah Nama</DialogTitle>
-              <DialogDescription>
-                Pastikan nama sesuai agar memudahkan proses check-in di lokasi.
-              </DialogDescription>
+              <DialogTitle>{t("nameModal.title")}</DialogTitle>
+              <DialogDescription>{t("nameModal.desc")}</DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
               <label
                 htmlFor="profile-name-input"
                 className="block text-xs font-medium text-(--text-primary)"
               >
-                Nama Lengkap
+                {t("nameModal.label")}
               </label>
               <Input
                 id="profile-name-input"
@@ -592,14 +586,14 @@ export function ProfileView() {
                 onClick={() => setNameModalOpen(false)}
                 className="text-xs"
               >
-                Batal
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={isSavingName}
                 className="text-xs font-semibold"
               >
-                {isSavingName ? "Menyimpan..." : "Simpan"}
+                {isSavingName ? t("nameModal.saving") : tCommon("save")}
               </Button>
             </DialogFooter>
           </form>
@@ -612,10 +606,11 @@ export function ProfileView() {
           {emailStep === "send_otp" ? (
             <div className="space-y-4">
               <DialogHeader>
-                <DialogTitle>Verifikasi Email Lama</DialogTitle>
+                <DialogTitle>{t("emailModal.step1Title")}</DialogTitle>
                 <DialogDescription>
-                  Untuk keamanan, kami akan mengirim kode verifikasi 6 digit ke
-                  email Anda saat ini ({profileQuery.data?.email}).
+                  {t("emailModal.step1Desc", {
+                    email: profileQuery.data?.email ?? "",
+                  })}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
@@ -625,7 +620,7 @@ export function ProfileView() {
                   onClick={() => setEmailModalOpen(false)}
                   className="text-xs"
                 >
-                  Batal
+                  {tCommon("cancel")}
                 </Button>
                 <Button
                   type="button"
@@ -634,19 +629,19 @@ export function ProfileView() {
                   className="text-xs font-semibold"
                 >
                   {isEmailSubmitting
-                    ? "Mengirim Kode..."
-                    : "Kirim Kode Verifikasi"}
+                    ? t("emailModal.sendingOtp")
+                    : t("emailModal.sendOtp")}
                 </Button>
               </DialogFooter>
             </div>
           ) : (
             <form onSubmit={handleConfirmChangeEmail} className="space-y-4">
               <DialogHeader>
-                <DialogTitle>Masukkan Kode &amp; Email Baru</DialogTitle>
+                <DialogTitle>{t("emailModal.step2Title")}</DialogTitle>
                 <DialogDescription>
-                  Masukkan kode 6 digit yang dikirim ke{" "}
-                  {profileQuery.data?.email}, lalu masukkan alamat email baru
-                  Anda.
+                  {t("emailModal.step2Desc", {
+                    email: profileQuery.data?.email ?? "",
+                  })}
                 </DialogDescription>
               </DialogHeader>
 
@@ -656,7 +651,7 @@ export function ProfileView() {
                     htmlFor="change-email-otp"
                     className="block text-xs font-medium text-(--text-primary)"
                   >
-                    Kode Verifikasi (6 Digit)
+                    {t("emailModal.otpLabel")}
                   </label>
                   <Input
                     id="change-email-otp"
@@ -675,7 +670,7 @@ export function ProfileView() {
                     htmlFor="change-email-new"
                     className="block text-xs font-medium text-(--text-primary)"
                   >
-                    Email Baru
+                    {t("emailModal.newEmailLabel")}
                   </label>
                   <Input
                     id="change-email-new"
@@ -695,14 +690,16 @@ export function ProfileView() {
                   onClick={() => setEmailStep("send_otp")}
                   className="text-xs"
                 >
-                  Kirim Ulang Kode
+                  {t("emailModal.resendOtp")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isEmailSubmitting}
                   className="text-xs font-semibold"
                 >
-                  {isEmailSubmitting ? "Memproses..." : "Simpan Email Baru"}
+                  {isEmailSubmitting
+                    ? tCommon("processing")
+                    : t("emailModal.saveNewEmail")}
                 </Button>
               </DialogFooter>
             </form>
@@ -715,17 +712,15 @@ export function ProfileView() {
         <DialogContent className="max-w-md">
           <form onSubmit={handleSavePhone} className="space-y-4">
             <DialogHeader>
-              <DialogTitle>Ubah Nomor HP</DialogTitle>
-              <DialogDescription>
-                Masukkan nomor HP aktif Anda (contoh: 081234567890).
-              </DialogDescription>
+              <DialogTitle>{t("phoneModal.title")}</DialogTitle>
+              <DialogDescription>{t("phoneModal.desc")}</DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
               <label
                 htmlFor="profile-phone-input"
                 className="block text-xs font-medium text-(--text-primary)"
               >
-                Nomor HP
+                {t("phoneModal.label")}
               </label>
               <Input
                 id="profile-phone-input"
@@ -744,14 +739,14 @@ export function ProfileView() {
                 onClick={() => setPhoneModalOpen(false)}
                 className="text-xs"
               >
-                Batal
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={isSavingPhone}
                 className="text-xs font-semibold"
               >
-                {isSavingPhone ? "Menyimpan..." : "Simpan"}
+                {isSavingPhone ? t("phoneModal.saving") : tCommon("save")}
               </Button>
             </DialogFooter>
           </form>
@@ -765,13 +760,13 @@ export function ProfileView() {
             <DialogHeader>
               <DialogTitle>
                 {profileQuery.data?.hasPassword
-                  ? "Ubah Password"
-                  : "Buat Sandi Baru"}
+                  ? t("passwordModal.changeTitle")
+                  : t("passwordModal.createTitle")}
               </DialogTitle>
               <DialogDescription>
                 {profileQuery.data?.hasPassword
-                  ? "Masukkan password saat ini dan password baru minimal 8 karakter."
-                  : "Anda login menggunakan Google. Buat kata sandi agar juga dapat masuk menggunakan email."}
+                  ? t("passwordModal.changeDesc")
+                  : t("passwordModal.createDesc")}
               </DialogDescription>
             </DialogHeader>
 
@@ -782,7 +777,7 @@ export function ProfileView() {
                     htmlFor="current-password"
                     className="block text-xs font-medium text-(--text-primary)"
                   >
-                    Password Saat Ini
+                    {t("passwordModal.currentLabel")}
                   </label>
                   <Input
                     id="current-password"
@@ -799,7 +794,7 @@ export function ProfileView() {
                   htmlFor="new-password"
                   className="block text-xs font-medium text-(--text-primary)"
                 >
-                  Password Baru
+                  {t("passwordModal.newLabel")}
                 </label>
                 <Input
                   id="new-password"
@@ -816,7 +811,7 @@ export function ProfileView() {
                   htmlFor="confirm-password"
                   className="block text-xs font-medium text-(--text-primary)"
                 >
-                  Konfirmasi Password Baru
+                  {t("passwordModal.confirmLabel")}
                 </label>
                 <Input
                   id="confirm-password"
@@ -836,14 +831,16 @@ export function ProfileView() {
                 onClick={() => setPasswordModalOpen(false)}
                 className="text-xs"
               >
-                Batal
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={isSavingPassword}
                 className="text-xs font-semibold"
               >
-                {isSavingPassword ? "Menyimpan..." : "Simpan Password"}
+                {isSavingPassword
+                  ? t("passwordModal.saving")
+                  : t("passwordModal.save")}
               </Button>
             </DialogFooter>
           </form>
@@ -860,11 +857,10 @@ export function ProfileView() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-destructive">
-              Hapus Akun Secara Permanen?
+              {t("deleteModal.step1Title")}
             </DialogTitle>
             <DialogDescription>
-              Semua data akun, riwayat booking, dan percakapan Aura AI Anda akan
-              dihapus permanen dan tidak bisa dikembalikan.
+              {t("deleteModal.step1Desc")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -874,7 +870,7 @@ export function ProfileView() {
               onClick={() => setDeleteStep(0)}
               className="text-xs"
             >
-              Batalkan
+              {tCommon("cancel")}
             </Button>
             <Button
               type="button"
@@ -882,7 +878,7 @@ export function ProfileView() {
               onClick={() => setDeleteStep(2)}
               className="text-xs font-semibold"
             >
-              Lanjutkan
+              {t("deleteModal.continue")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -899,11 +895,10 @@ export function ProfileView() {
           <form onSubmit={handleFinalDeleteAccount} className="space-y-4">
             <DialogHeader>
               <DialogTitle className="text-destructive">
-                Peringatan terakhir! Apakah anda yakin ingin menghapus akun anda?
+                {t("deleteModal.step2Title")}
               </DialogTitle>
               <DialogDescription>
-                Ketik <strong>HAPUS</strong> di bawah ini untuk mengonfirmasi
-                penghapusan akun permanen.
+                {t("deleteModal.step2Desc")}
               </DialogDescription>
             </DialogHeader>
 
@@ -913,7 +908,7 @@ export function ProfileView() {
                   htmlFor="delete-confirm-text"
                   className="block text-xs font-medium text-(--text-primary)"
                 >
-                  Ketik HAPUS
+                  {t("deleteModal.confirmLabel")}
                 </label>
                 <Input
                   id="delete-confirm-text"
@@ -930,7 +925,7 @@ export function ProfileView() {
                     htmlFor="delete-account-password"
                     className="block text-xs font-medium text-(--text-primary)"
                   >
-                    Password Akun
+                    {t("deleteModal.passwordLabel")}
                   </label>
                   <Input
                     id="delete-account-password"
@@ -950,7 +945,7 @@ export function ProfileView() {
                 onClick={() => setDeleteStep(0)}
                 className="text-xs"
               >
-                Batal
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
@@ -961,7 +956,9 @@ export function ProfileView() {
                 }
                 className="text-xs font-semibold"
               >
-                {isDeletingAccount ? "Menghapus..." : "Ya, Hapus Akun Permanen"}
+                {isDeletingAccount
+                  ? t("deleteModal.deleting")
+                  : t("deleteModal.confirmDelete")}
               </Button>
             </DialogFooter>
           </form>

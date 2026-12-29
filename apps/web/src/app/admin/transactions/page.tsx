@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type { BookingStatus } from "@aurora/types";
 import {
   DataState,
@@ -22,12 +23,14 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
-import { formatDateId, formatRupiah } from "@/lib/constants";
+import { formatCurrencyRp, formatLocalizedDate } from "@/lib/format";
 import { adminService } from "@/service/admin.service";
 
 type StatusFilter = "ALL" | BookingStatus;
 
 export default function AdminTransactionsPage() {
+  const locale = useLocale();
+  const t = useTranslations("admin.transactions");
   const [bookingStatus, setBookingStatus] = useState<StatusFilter>("ALL");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -55,11 +58,9 @@ export default function AdminTransactionsPage() {
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-6">
       <div className="pb-6 border-b border-(--border-subtle)">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-          Transaksi Midtrans Platform
+          {t("title")}
         </h1>
-        <p className="text-[13px] text-(--text-muted) mt-1">
-          Audit seluruh transaksi pembayaran booking dan status settlement.
-        </p>
+        <p className="text-[13px] text-(--text-muted) mt-1">{t("subtitle")}</p>
       </div>
 
       <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -87,7 +88,7 @@ export default function AdminTransactionsPage() {
                   : "bg-(--bg-subtle) text-(--text-secondary)"
               }`}
             >
-              {st === "ALL" ? "Semua" : st}
+              {st === "ALL" ? t("filterAll") : st}
             </button>
           ))}
         </div>
@@ -104,7 +105,7 @@ export default function AdminTransactionsPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari kode / penyewa..."
+            placeholder={t("searchPlaceholder")}
             className="pl-9"
           />
         </div>
@@ -119,10 +120,7 @@ export default function AdminTransactionsPage() {
         onRetry={() => void transactionsQuery.refetch()}
         loadingFallback={<Skeleton className="h-64 w-full rounded-lg" />}
         emptyFallback={
-          <EmptyState
-            title="Belum ada transaksi"
-            description="Transaksi booking akan muncul di sini."
-          />
+          <EmptyState title={t("emptyTitle")} description={t("emptyDesc")} />
         }
       >
         {(items) => (
@@ -131,13 +129,13 @@ export default function AdminTransactionsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Kode Booking</TableHead>
-                    <TableHead>Penyewa</TableHead>
-                    <TableHead>Ruangan &amp; Venue</TableHead>
-                    <TableHead>Total</TableHead>
-                    <TableHead>Status Booking</TableHead>
-                    <TableHead>Pembayaran</TableHead>
-                    <TableHead>Tanggal</TableHead>
+                    <TableHead>{t("table.code")}</TableHead>
+                    <TableHead>{t("table.customer")}</TableHead>
+                    <TableHead>{t("table.spaceVenue")}</TableHead>
+                    <TableHead>{t("table.total")}</TableHead>
+                    <TableHead>{t("table.bookingStatus")}</TableHead>
+                    <TableHead>{t("table.payment")}</TableHead>
+                    <TableHead>{t("table.date")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -147,19 +145,23 @@ export default function AdminTransactionsPage() {
                         #{tx.bookingCode}
                       </TableCell>
                       <TableCell>
-                        <div className="text-xs font-medium">{tx.customerName}</div>
+                        <div className="text-xs font-medium">
+                          {tx.customerName}
+                        </div>
                         <div className="text-[11px] text-(--text-muted)">
                           {tx.customerEmail}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="text-xs font-medium">{tx.spaceName}</div>
+                        <div className="text-xs font-medium">
+                          {tx.spaceName}
+                        </div>
                         <div className="text-[11px] text-(--text-muted)">
                           {tx.venueName}
                         </div>
                       </TableCell>
                       <TableCell className="font-mono-tabular font-semibold">
-                        {formatRupiah(tx.grandTotal)}
+                        {formatCurrencyRp(tx.grandTotal, locale)}
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -179,7 +181,7 @@ export default function AdminTransactionsPage() {
                         {tx.paymentType ? ` (${tx.paymentType})` : ""}
                       </TableCell>
                       <TableCell className="text-xs text-(--text-muted)">
-                        {formatDateId(tx.createdAt)}
+                        {formatLocalizedDate(tx.createdAt, locale)}
                       </TableCell>
                     </TableRow>
                   ))}

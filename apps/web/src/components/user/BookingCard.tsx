@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { BookingDto, BookingStatus } from "@aurora/types";
 import { Badge } from "@aurora/ui/components/ui/badge";
 import { Card } from "@aurora/ui/components/ui/card";
-import { formatDateId, formatRupiah } from "@/lib/constants";
+import { formatCurrencyRp, formatLocalizedDate } from "@/lib/format";
 
 function formatCountdown(totalSeconds: number) {
   const safe = Math.max(0, totalSeconds);
@@ -13,15 +14,6 @@ function formatCountdown(totalSeconds: number) {
   const secs = safe % 60;
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
-
-const STATUS_LABELS: Record<BookingStatus, string> = {
-  LOCKED: "Terkunci",
-  CONFIRMED: "Tiket Aktif",
-  PENDING_PAYMENT: "Menunggu Pembayaran",
-  COMPLETED: "Selesai",
-  CANCELLED: "Dibatalkan",
-  EXPIRED: "Kedaluwarsa",
-};
 
 const STATUS_VARIANT: Record<
   BookingStatus,
@@ -56,6 +48,10 @@ export function BookingCard({
   onCancel,
   onOpenReview,
 }: BookingCardProps) {
+  const locale = useLocale();
+  const t = useTranslations("userDashboard.card");
+  const tStatus = useTranslations("userDashboard.status");
+
   const sortedSlots = [...booking.slots].sort((a, b) =>
     a.startTime.localeCompare(b.startTime),
   );
@@ -90,7 +86,7 @@ export function BookingCard({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={STATUS_VARIANT[booking.status]}>
-              {STATUS_LABELS[booking.status]}
+              {tStatus(booking.status)}
             </Badge>
             <span className="font-mono-tabular text-xs font-semibold text-(--text-muted)">
               #{booking.bookingCode}
@@ -107,17 +103,17 @@ export function BookingCard({
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--text-muted) pt-0.5">
             <span>
-              Jadwal:{" "}
+              {t("schedule")}{" "}
               <strong className="text-(--text-primary)">
-                {formatDateId(booking.bookingDate)}
+                {formatLocalizedDate(booking.bookingDate, locale)}
               </strong>
             </span>
             <span className="font-mono-tabular">
-              Jam:{" "}
+              {t("time")}{" "}
               <strong className="text-(--text-primary)">
                 {startTime} – {endTime}
               </strong>{" "}
-              ({durationHours} jam)
+              {t("hours", { count: durationHours })}
             </span>
           </div>
         </div>
@@ -126,10 +122,10 @@ export function BookingCard({
       <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-(--border-subtle) shrink-0">
         <div className="lg:text-right font-mono-tabular">
           <div className="text-[11px] text-(--text-muted)">
-            Total Pembayaran
+            {t("totalPayment")}
           </div>
           <div className="text-base font-bold text-(--text-primary)">
-            {formatRupiah(booking.grandTotal)}
+            {formatCurrencyRp(booking.grandTotal, locale)}
           </div>
         </div>
 
@@ -140,15 +136,18 @@ export function BookingCard({
               onClick={() => onViewTicket(booking)}
               className="min-h-11 px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             >
-              Lihat E-Ticket
+              {t("viewTicket")}
             </button>
           )}
 
           {isPending && (
             <>
               {remainingSeconds > 0 && (
-                <Badge variant="warning" className="font-mono-tabular px-2.5 py-1.5">
-                  Sisa {formatCountdown(remainingSeconds)}
+                <Badge
+                  variant="warning"
+                  className="font-mono-tabular px-2.5 py-1.5"
+                >
+                  {t("remaining", { time: formatCountdown(remainingSeconds) })}
                 </Badge>
               )}
               <button
@@ -156,7 +155,7 @@ export function BookingCard({
                 onClick={() => onPayNow(booking)}
                 className="min-h-11 px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               >
-                Lanjutkan Bayar (Midtrans)
+                {t("continuePay")}
               </button>
               <button
                 type="button"
@@ -164,7 +163,7 @@ export function BookingCard({
                 onClick={() => onCancel(booking)}
                 className="min-h-11 px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) disabled:opacity-50 text-xs font-medium text-(--text-primary) transition cursor-pointer"
               >
-                Batalkan
+                {t("cancel")}
               </button>
             </>
           )}
@@ -173,7 +172,7 @@ export function BookingCard({
             <>
               {hasReviewed ? (
                 <Badge variant="success" className="px-3 py-2">
-                  Sudah Diulas
+                  {t("reviewed")}
                 </Badge>
               ) : (
                 <button
@@ -181,14 +180,14 @@ export function BookingCard({
                   onClick={() => onOpenReview(booking)}
                   className="min-h-11 px-3.5 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                 >
-                  Beri Ulasan
+                  {t("writeReview")}
                 </button>
               )}
               <Link
                 href={`/spaces/${booking.spaceSlug}`}
                 className="min-h-11 inline-flex items-center px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
               >
-                Pesan Lagi
+                {t("bookAgain")}
               </Link>
             </>
           )}
@@ -198,7 +197,7 @@ export function BookingCard({
               href={`/spaces/${booking.spaceSlug}`}
               className="min-h-11 inline-flex items-center px-3.5 py-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) hover:bg-(--bg-subtle) text-xs font-medium text-(--text-primary) transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             >
-              Pesan Lagi
+              {t("bookAgain")}
             </Link>
           )}
         </div>

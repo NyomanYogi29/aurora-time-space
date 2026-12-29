@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import type { SpaceSlotDto } from "@aurora/types";
 import { DataState, EmptyState } from "@aurora/ui/components/data-state";
 import { Card } from "@aurora/ui/components/ui/card";
@@ -11,10 +12,11 @@ import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock, Unlock } from "lucide-react";
 import { useSpaceAvailability } from "@/hooks/useSpaceAvailability";
-import { CATEGORY_LABELS } from "@/lib/constants";
 import { vendorService } from "@/service/vendor.service";
 
 export default function VendorSchedulePage() {
+  const t = useTranslations("vendorSchedule");
+  const tCategory = useTranslations("enums.spaceCategory");
   const queryClient = useQueryClient();
   const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<string>(() =>
@@ -57,17 +59,19 @@ export default function VendorSchedulePage() {
         date: selectedDate,
         startTime: slot.startTime,
         endTime: slot.endTime,
-        reason: "Perawatan ruangan",
+        reason: t("defaultReason"),
       }),
     onSuccess: () => {
-      toast.success("Slot berhasil diblokir untuk maintenance.");
-      void queryClient.invalidateQueries({ queryKey: ["vendor", "maintenance"] });
-      void queryClient.invalidateQueries({ queryKey: ["spaces", "availability"] });
+      toast.success(t("toasts.blocked"));
+      void queryClient.invalidateQueries({
+        queryKey: ["vendor", "maintenance"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["spaces", "availability"],
+      });
     },
     onError: (err) => {
-      toast.error(
-        err instanceof Error ? err.message : "Gagal memblokir slot.",
-      );
+      toast.error(err instanceof Error ? err.message : t("toasts.blockError"));
     },
   });
 
@@ -75,13 +79,17 @@ export default function VendorSchedulePage() {
     mutationFn: (maintenanceId: string) =>
       vendorService.deleteMaintenance(maintenanceId),
     onSuccess: () => {
-      toast.success("Blokir maintenance dibuka.");
-      void queryClient.invalidateQueries({ queryKey: ["vendor", "maintenance"] });
-      void queryClient.invalidateQueries({ queryKey: ["spaces", "availability"] });
+      toast.success(t("toasts.unblocked"));
+      void queryClient.invalidateQueries({
+        queryKey: ["vendor", "maintenance"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["spaces", "availability"],
+      });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal membuka blokir slot.",
+        err instanceof Error ? err.message : t("toasts.unblockError"),
       );
     },
   });
@@ -104,24 +112,23 @@ export default function VendorSchedulePage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-            Kalender Okupansi &amp; Blokir Maintenance
+            {t("title")}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Pantau jadwal terisi penyewa dan kunci slot jam tertentu untuk
-            kebutuhan perawatan ruangan.
+            {t("subtitle")}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-full sm:w-64">
             <Select
-              aria-label="Pilih ruangan"
+              aria-label={t("pickSpaceAria")}
               value={activeSpace?.slug ?? ""}
               onChange={(e) => setSelectedSlug(e.target.value)}
             >
               {spaces.map((space) => (
                 <option key={space.slug} value={space.slug}>
-                  {space.name} ({CATEGORY_LABELS[space.category]})
+                  {space.name} ({tCategory(space.category)})
                 </option>
               ))}
             </Select>
@@ -130,7 +137,7 @@ export default function VendorSchedulePage() {
           <div className="w-full sm:w-44">
             <Input
               type="date"
-              aria-label="Pilih tanggal"
+              aria-label={t("pickDateAria")}
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               className="font-mono-tabular font-medium"
@@ -149,10 +156,7 @@ export default function VendorSchedulePage() {
         loadingFallback={<Skeleton className="h-56 w-full rounded-lg" />}
         emptyFallback={
           <Card className="p-4">
-            <EmptyState
-              title="Data ruangan belum tersedia."
-              description="Tambahkan unit ruangan terlebih dahulu untuk mengelola jadwal okupansi."
-            />
+            <EmptyState title={t("emptyTitle")} description={t("emptyDesc")} />
           </Card>
         }
       >
@@ -161,15 +165,15 @@ export default function VendorSchedulePage() {
             <div className="flex flex-wrap items-center gap-5 text-xs text-(--text-secondary)">
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-xs border border-(--border-subtle) bg-(--bg-surface)" />
-                Kosong (klik untuk blokir)
+                {t("legendAvailable")}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-xs bg-(--status-danger-bg)" />
-                Maintenance (klik untuk buka)
+                {t("legendMaintenance")}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-xs bg-(--bg-subtle)" />
-                Terisi / Dikunci Penyewa
+                {t("legendOccupied")}
               </span>
             </div>
 
@@ -203,18 +207,18 @@ export default function VendorSchedulePage() {
                       {isMaint ? (
                         <>
                           <Lock className="size-3" aria-hidden="true" />
-                          Maintenance
+                          {t("statusMaintenance")}
                         </>
                       ) : isOccupied ? (
                         slot.status === "LOCKED" ? (
-                          "Dikunci"
+                          t("statusLocked")
                         ) : (
-                          "Terisi"
+                          t("statusBooked")
                         )
                       ) : (
                         <>
                           <Unlock className="size-3" aria-hidden="true" />
-                          Kosong
+                          {t("statusAvailable")}
                         </>
                       )}
                     </span>

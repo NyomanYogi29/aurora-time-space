@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { BookingDto } from "@aurora/types";
 import { DataState, EmptyState } from "@aurora/ui/components/data-state";
 import { Button, buttonVariants } from "@aurora/ui/components/ui/button";
@@ -29,6 +30,7 @@ const VALID_TABS = new Set<TabFilter>([
 ]);
 
 function CustomerDashboardContent() {
+  const t = useTranslations("userDashboard");
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -96,12 +98,12 @@ function CustomerDashboardContent() {
     onSuccess: (_res, variables) => {
       setReviewedIds((prev) => ({ ...prev, [variables.bookingId]: true }));
       setReviewTarget(null);
-      toast.success("Ulasan Anda berhasil disimpan. Terima kasih!");
+      toast.success(t("review.savedToast"));
       void queryClient.invalidateQueries({ queryKey: ["bookings"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menyimpan ulasan.",
+        err instanceof Error ? err.message : t("review.errorToast"),
       );
     },
   });
@@ -134,13 +136,11 @@ function CustomerDashboardContent() {
 
     if (booking.paymentUrl) {
       window.open(booking.paymentUrl, "_blank", "noopener,noreferrer");
-      toast.info(
-        `Silakan selesaikan pembayaran #${booking.bookingCode} di tab Midtrans.`,
-      );
+      toast.info(t("payment.openedTab", { code: booking.bookingCode }));
       return;
     }
 
-    toast.error("Tautan pembayaran Midtrans tidak tersedia untuk booking ini.");
+    toast.error(t("payment.linkMissing"));
   };
 
   const handleCancelBooking = async (booking: BookingDto) => {
@@ -184,7 +184,7 @@ function CustomerDashboardContent() {
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
-          Hi, {user?.name ?? "Pengguna"}
+          {t("greeting", { name: user?.name ?? t("defaultName") })}
         </h1>
 
         <Link
@@ -196,7 +196,7 @@ function CustomerDashboardContent() {
           })}
         >
           <Plus className="size-4" aria-hidden="true" />
-          Pesan Baru
+          {t("newBooking")}
         </Link>
       </div>
 
@@ -211,13 +211,19 @@ function CustomerDashboardContent() {
         <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
           {(
             [
-              { id: "ALL", label: `Semua (${bookings.length})` },
-              { id: "CONFIRMED", label: `Tiket Aktif (${activeCount})` },
+              { id: "ALL", label: t("tabs.all", { count: bookings.length }) },
+              {
+                id: "CONFIRMED",
+                label: t("tabs.confirmed", { count: activeCount }),
+              },
               {
                 id: "PENDING_PAYMENT",
-                label: `Menunggu Bayar (${pendingCount})`,
+                label: t("tabs.pending", { count: pendingCount }),
               },
-              { id: "HISTORY", label: `Riwayat (${completedCount})` },
+              {
+                id: "HISTORY",
+                label: t("tabs.history", { count: completedCount }),
+              },
             ] as const
           ).map((tab) => {
             const isActive = activeTab === tab.id;
@@ -256,14 +262,14 @@ function CustomerDashboardContent() {
           }
           emptyFallback={
             <EmptyState
-              title="Belum ada pesanan pada kategori ini"
-              description="Jelajahi katalog ruang rapat, coworking space, dan studio musik yang tersedia."
+              title={t("emptyTitle")}
+              description={t("emptyDesc")}
               action={
                 <Link
                   href="/spaces"
                   className="min-h-11 inline-flex items-center px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                 >
-                  Cari Ruangan Sekarang
+                  {t("findSpaces")}
                 </Link>
               }
             />
@@ -291,7 +297,7 @@ function CustomerDashboardContent() {
 
       <ETicketDialog
         ticket={selectedTicket}
-        customerName={user?.name ?? "Penyewa"}
+        customerName={user?.name ?? t("defaultTenant")}
         onOpenChange={(open) => {
           if (!open) setSelectedTicket(null);
         }}

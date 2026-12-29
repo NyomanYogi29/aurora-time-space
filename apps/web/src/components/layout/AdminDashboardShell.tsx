@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   BadgeCheck,
   Bot,
@@ -17,80 +18,82 @@ import {
   type DashboardNavItem,
 } from "@/components/layout/DashboardShell";
 
-const ADMIN_NAV_ITEMS: DashboardNavItem[] = [
-  {
-    label: "Overview & Moderasi",
-    href: "/admin",
-    icon: LayoutDashboard,
-    isActive: (pathname) => pathname === "/admin",
-  },
-  {
-    label: "Pengajuan Vendor",
-    href: "/admin/vendor-applications",
-    icon: Store,
-    isActive: (pathname) => pathname.startsWith("/admin/vendor-applications"),
-  },
-  {
-    label: "Verifikasi Mitra",
-    href: "/admin/venues",
-    icon: BadgeCheck,
-    isActive: (pathname) => pathname.startsWith("/admin/venues"),
-  },
-  {
-    label: "Audit Katalog Ruang",
-    href: "/admin/spaces",
-    icon: Building2,
-    isActive: (pathname) => pathname.startsWith("/admin/spaces"),
-  },
-  {
-    label: "Transaksi Mitra",
-    href: "/admin/transactions",
-    icon: ReceiptText,
-    isActive: (pathname) => pathname.startsWith("/admin/transactions"),
-  },
-  {
-    label: "Pengguna & Mitra",
-    href: "/admin/users",
-    icon: Users,
-    isActive: (pathname) => pathname.startsWith("/admin/users"),
-  },
-  {
-    label: "Pengaturan Agen AI",
-    href: "/admin/ai",
-    icon: Bot,
-    isActive: (pathname) => pathname.startsWith("/admin/ai"),
-  },
-  {
-    label: "Profile",
-    href: "/admin/profile",
-    icon: User,
-    isActive: (pathname) => pathname.startsWith("/admin/profile"),
-  },
-];
-
-const ADMIN_HEADER_ACTIONS: DashboardHeaderAction[] = [
-  {
-    href: "/dashboard",
-    icon: User,
-    tooltip: "Dashboard Pengguna",
-    className: "text-muted-foreground hover:bg-muted hover:text-foreground",
-  },
-  {
-    href: "/vendor",
-    icon: Store,
-    tooltip: "Dashboard Vendor",
-    className: "text-primary hover:bg-primary/10",
-  },
-];
-
 export function AdminDashboardShell({ children }: { children: ReactNode }) {
+  const t = useTranslations("dashboardNav.admin");
+
+  const navItems: DashboardNavItem[] = [
+    {
+      label: t("overview"),
+      href: "/admin",
+      icon: LayoutDashboard,
+      isActive: (pathname) => pathname === "/admin",
+    },
+    {
+      label: t("vendorApplications"),
+      href: "/admin/vendor-applications",
+      icon: Store,
+      isActive: (pathname) => pathname.startsWith("/admin/vendor-applications"),
+    },
+    {
+      label: t("venues"),
+      href: "/admin/venues",
+      icon: BadgeCheck,
+      isActive: (pathname) => pathname.startsWith("/admin/venues"),
+    },
+    {
+      label: t("spaces"),
+      href: "/admin/spaces",
+      icon: Building2,
+      isActive: (pathname) => pathname.startsWith("/admin/spaces"),
+    },
+    {
+      label: t("transactions"),
+      href: "/admin/transactions",
+      icon: ReceiptText,
+      isActive: (pathname) => pathname.startsWith("/admin/transactions"),
+    },
+    {
+      label: t("users"),
+      href: "/admin/users",
+      icon: Users,
+      isActive: (pathname) => pathname.startsWith("/admin/users"),
+    },
+    {
+      label: t("ai"),
+      href: "/admin/ai",
+      icon: Bot,
+      isActive: (pathname) => pathname.startsWith("/admin/ai"),
+    },
+    {
+      label: t("profile"),
+      href: "/admin/profile",
+      icon: User,
+      isActive: (pathname) => pathname.startsWith("/admin/profile"),
+    },
+  ];
+
+  const headerActions: DashboardHeaderAction[] = [
+    {
+      href: "/dashboard",
+      icon: User,
+      tooltip: t("userTooltip"),
+      className: "text-muted-foreground hover:bg-muted hover:text-foreground",
+    },
+    {
+      href: "/vendor",
+      icon: Store,
+      tooltip: t("vendorTooltip"),
+      className: "text-primary hover:bg-primary/10",
+    },
+  ];
+
   return (
     <DashboardShell
-      title="Dashboard Admin"
-      navAriaLabel="Navigasi dashboard admin"
-      navItems={ADMIN_NAV_ITEMS}
+      title={t("title")}
+      navAriaLabel={t("ariaLabel")}
+      navItems={navItems}
       profileHref="/admin/profile"
-      headerActions={ADMIN_HEADER_ACTIONS}
+      headerActions={headerActions}
     >
       {children}
     </DashboardShell>

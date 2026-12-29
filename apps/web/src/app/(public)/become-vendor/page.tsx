@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   MAX_VENDOR_DOCUMENT_BYTES,
   submitVendorApplicationSchema,
@@ -36,8 +37,8 @@ import {
   useMyVendorApplication,
   useSubmitVendorApplication,
 } from "@/hooks/useVendorApplication";
-import { formatDateId } from "@/lib/constants";
 import { ApiClientError } from "@/lib/errors";
+import { formatLocalizedDate } from "@/lib/format";
 import { vendorApplicationService } from "@/service/vendorApplication.service";
 
 const ALLOWED_PROOF_MIMES = new Set<AllowedVendorDocumentMime>([
@@ -47,11 +48,12 @@ const ALLOWED_PROOF_MIMES = new Set<AllowedVendorDocumentMime>([
   "image/webp",
 ]);
 
-function ownershipLabel(type: VendorOwnershipType): string {
-  return type === "OWNER" ? "Pemilik Langsung" : "Pengelola Resmi (Sewa/Kuasa)";
-}
-
 export default function BecomeVendorPage() {
+  const locale = useLocale();
+  const t = useTranslations("becomeVendor");
+  const tCommon = useTranslations("common");
+  const tValidation = useTranslations("validation");
+  const tOwnership = useTranslations("enums.vendorOwnershipType");
   const router = useRouter();
   const {
     user,
@@ -118,7 +120,7 @@ export default function BecomeVendorPage() {
     if (!file) return;
 
     if (documentType === "PROPOSAL_PDF" && file.type !== "application/pdf") {
-      toast.error("Proposal venue wajib berformat PDF (.pdf).");
+      toast.error(t("toasts.proposalTypeError"));
       return;
     }
 
@@ -126,14 +128,12 @@ export default function BecomeVendorPage() {
       documentType === "OWNERSHIP_PROOF" &&
       !ALLOWED_PROOF_MIMES.has(file.type as AllowedVendorDocumentMime)
     ) {
-      toast.error(
-        "Bukti kepemilikan harus berformat PDF, JPG, PNG, atau WEBP.",
-      );
+      toast.error(t("toasts.proofTypeError"));
       return;
     }
 
     if (file.size > MAX_VENDOR_DOCUMENT_BYTES) {
-      toast.error("Ukuran dokumen maksimal 10 MB.");
+      toast.error(t("toasts.fileSizeError"));
       return;
     }
 
@@ -154,17 +154,17 @@ export default function BecomeVendorPage() {
       });
 
       if (!uploadRes.ok) {
-        throw new Error(`Upload dokumen gagal (HTTP ${uploadRes.status})`);
+        throw new Error(t("toasts.uploadHttpError", { status: uploadRes.status }));
       }
 
       if (documentType === "PROPOSAL_PDF") {
         setProposalPdfUrl(presigned.publicUrl);
         setProposalFileName(file.name);
-        toast.success("Proposal PDF berhasil diunggah.");
+        toast.success(t("toasts.proposalSuccess"));
       } else {
         setOwnershipProofUrl(presigned.publicUrl);
         setProofFileName(file.name);
-        toast.success("Bukti kepemilikan berhasil diunggah.");
+        toast.success(t("toasts.proofSuccess"));
       }
     } catch (err) {
       const msg =
@@ -172,7 +172,7 @@ export default function BecomeVendorPage() {
           ? err.message
           : err instanceof Error
             ? err.message
-            : "Gagal mengunggah dokumen.";
+            : t("toasts.uploadError");
       toast.error(msg);
     } finally {
       setUploadingDoc(null);
@@ -185,11 +185,9 @@ export default function BecomeVendorPage() {
       const result = await applicationQuery.refetch();
       await refreshSession();
       if (result.data?.status === "APPROVED") {
-        toast.success(
-          "Pengajuan Anda telah disetujui! Akun Anda kini berstatus Vendor.",
-        );
+        toast.success(t("pending.approvedToast"));
       } else {
-        toast.info("Status pengajuan masih menunggu peninjauan admin.");
+        toast.info(t("pending.stillPending"));
       }
     } finally {
       setIsCheckingStatus(false);
@@ -216,20 +214,16 @@ export default function BecomeVendorPage() {
 
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];
-      setFormError(firstIssue?.message ?? "Periksa kembali data form Anda.");
+      setFormError(firstIssue?.message ?? tValidation("checkForm"));
       return;
     }
 
     try {
       await submitMutation.mutateAsync(parsed.data);
-      toast.success(
-        "Pengajuan vendor berhasil dikirim dan sedang menunggu persetujuan admin.",
-      );
+      toast.success(t("toasts.submitSuccess"));
     } catch (err) {
       const message =
-        err instanceof ApiClientError
-          ? err.message
-          : "Gagal mengirim pengajuan vendor.";
+        err instanceof ApiClientError ? err.message : t("toasts.submitError");
       setFormError(message);
       toast.error(message);
     }
@@ -252,18 +246,17 @@ export default function BecomeVendorPage() {
             <CheckCircle2 className="size-6" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-bold text-(--text-primary)">
-            Akun Anda Sudah Terdaftar sebagai Vendor
+            {t("alreadyVendor.title")}
           </h1>
           <p className="text-sm text-(--text-muted)">
-            Dashboard Vendor sudah terbuka. Anda dapat mengelola venue, ruangan,
-            jadwal, serta booking pelanggan langsung dari Portal Vendor.
+            {t("alreadyVendor.desc")}
           </p>
           <div className="pt-2">
             <Link
               href="/vendor"
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-(--accent-primary) px-5 py-2.5 text-sm font-semibold text-(--accent-contrast) hover:bg-(--accent-hover) transition"
             >
-              <span>Buka Dashboard Vendor</span>
+              <span>{t("alreadyVendor.cta")}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
@@ -277,16 +270,12 @@ export default function BecomeVendorPage() {
       <div className="space-y-2">
         <div className="inline-flex items-center gap-2 rounded-full bg-(--accent-primary)/10 px-3 py-1 text-xs font-semibold text-(--accent-primary)">
           <Store className="size-3.5" aria-hidden="true" />
-          <span>Kemitraan Aurora Time Space</span>
+          <span>{t("badge")}</span>
         </div>
         <h1 className="text-2xl font-bold text-(--text-primary)">
-          Jadi Vendor &amp; Buka Venue
+          {t("title")}
         </h1>
-        <p className="text-sm text-(--text-muted)">
-          Lengkapi profil bisnis, lokasi venue, serta unggah proposal dan bukti
-          kepemilikan/hak kelola. Setelah ditinjau dan disetujui admin, akun
-          Anda akan otomatis menjadi Vendor.
-        </p>
+        <p className="text-sm text-(--text-muted)">{t("subtitle")}</p>
       </div>
 
       <DataState
@@ -318,55 +307,61 @@ export default function BecomeVendorPage() {
                     </div>
                     <div className="space-y-1">
                       <h2 className="text-lg font-bold text-(--text-primary)">
-                        Pengajuan Sedang Ditinjau
+                        {t("pending.title")}
                       </h2>
                       <p className="text-sm text-(--text-muted)">
-                        Tim admin sedang memverifikasi data dan dokumen
-                        legalitas venue Anda. Dashboard Vendor akan otomatis
-                        terbuka setelah disetujui.
+                        {t("pending.desc")}
                       </p>
                     </div>
                   </div>
-                  <Badge variant="warning">Menunggu Persetujuan</Badge>
+                  <Badge variant="warning">{t("pending.badge")}</Badge>
                 </div>
 
                 <div className="rounded-lg border border-(--border-subtle) bg-(--bg-subtle)/40 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-xs text-(--text-muted)">Nama Bisnis</p>
+                    <p className="text-xs text-(--text-muted)">
+                      {t("fields.businessName")}
+                    </p>
                     <p className="font-semibold text-(--text-primary)">
                       {app.businessName}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-(--text-muted)">Nama Venue</p>
+                    <p className="text-xs text-(--text-muted)">
+                      {t("fields.venueName")}
+                    </p>
                     <p className="font-semibold text-(--text-primary)">
                       {app.venueName}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-(--text-muted)">
-                      Status Kepemilikan
+                      {t("fields.ownershipType")}
                     </p>
                     <p className="font-medium text-(--text-primary)">
-                      {ownershipLabel(app.ownershipType)}
+                      {tOwnership(app.ownershipType)}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-(--text-muted)">
-                      Nomor Telepon
+                      {t("fields.phoneNumber")}
                     </p>
                     <p className="font-medium text-(--text-primary)">
                       {app.phoneNumber}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-(--text-muted)">Kota</p>
+                    <p className="text-xs text-(--text-muted)">
+                      {t("fields.city")}
+                    </p>
                     <p className="font-medium text-(--text-primary)">
                       {app.city}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-(--text-muted)">Google Maps</p>
+                    <p className="text-xs text-(--text-muted)">
+                      {t("fields.googleMaps")}
+                    </p>
                     {app.googleMapsUrl ? (
                       <a
                         href={app.googleMapsUrl}
@@ -374,7 +369,7 @@ export default function BecomeVendorPage() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-semibold text-(--accent-primary) hover:underline"
                       >
-                        <span>Lihat Lokasi</span>
+                        <span>{t("pending.viewLocation")}</span>
                         <ExternalLink className="size-3" aria-hidden="true" />
                       </a>
                     ) : (
@@ -382,14 +377,18 @@ export default function BecomeVendorPage() {
                     )}
                   </div>
                   <div className="sm:col-span-2">
-                    <p className="text-xs text-(--text-muted)">Alamat Venue</p>
+                    <p className="text-xs text-(--text-muted)">
+                      {t("fields.address")}
+                    </p>
                     <p className="font-medium text-(--text-primary)">
                       {app.address}
                     </p>
                   </div>
                   {app.description && (
                     <div className="sm:col-span-2">
-                      <p className="text-xs text-(--text-muted)">Deskripsi</p>
+                      <p className="text-xs text-(--text-muted)">
+                        {t("fields.description")}
+                      </p>
                       <p className="text-(--text-secondary)">
                         {app.description}
                       </p>
@@ -404,7 +403,7 @@ export default function BecomeVendorPage() {
                         className="inline-flex items-center gap-1.5 rounded-md border border-(--border-subtle) bg-(--bg-surface) px-3 py-1.5 text-xs font-medium text-(--text-primary) hover:bg-(--bg-subtle)"
                       >
                         <FileText className="size-3.5 text-(--accent-primary)" />
-                        <span>Proposal Venue (PDF)</span>
+                        <span>{t("pending.proposalDoc")}</span>
                         <ExternalLink className="size-3 text-(--text-muted)" />
                       </a>
                     )}
@@ -416,13 +415,15 @@ export default function BecomeVendorPage() {
                         className="inline-flex items-center gap-1.5 rounded-md border border-(--border-subtle) bg-(--bg-surface) px-3 py-1.5 text-xs font-medium text-(--text-primary) hover:bg-(--bg-subtle)"
                       >
                         <ShieldCheck className="size-3.5 text-emerald-600" />
-                        <span>Bukti Kepemilikan / Hak Kelola</span>
+                        <span>{t("pending.proofDoc")}</span>
                         <ExternalLink className="size-3 text-(--text-muted)" />
                       </a>
                     )}
                   </div>
                   <div className="sm:col-span-2 pt-2 border-t border-(--border-subtle) text-xs text-(--text-muted)">
-                    Diajukan pada {formatDateId(app.createdAt)}
+                    {t("pending.submittedAt", {
+                      date: formatLocalizedDate(app.createdAt, locale),
+                    })}
                   </div>
                 </div>
 
@@ -431,7 +432,7 @@ export default function BecomeVendorPage() {
                     href="/spaces"
                     className="text-xs font-medium text-(--text-muted) hover:text-(--text-primary) underline underline-offset-4"
                   >
-                    Kembali ke Eksplorasi Ruang
+                    {t("pending.backToSpaces")}
                   </Link>
                   <Button
                     type="button"
@@ -443,7 +444,7 @@ export default function BecomeVendorPage() {
                       className={`size-4 ${isCheckingStatus ? "animate-spin" : ""}`}
                       aria-hidden="true"
                     />
-                    <span>Periksa Status Terbaru</span>
+                    <span>{t("pending.checkStatus")}</span>
                   </Button>
                 </div>
               </Card>
@@ -457,14 +458,14 @@ export default function BecomeVendorPage() {
                   <CheckCircle2 className="size-6" aria-hidden="true" />
                 </div>
                 <h2 className="text-xl font-bold text-(--text-primary)">
-                  Pengajuan Vendor Disetujui!
+                  {t("approved.title")}
                 </h2>
                 <p className="text-sm text-(--text-muted)">
-                  Akun Anda telah aktif sebagai Vendor dan venue{" "}
+                  {t("approved.descBefore")}{" "}
                   <strong className="text-(--text-primary)">
                     {app.venueName}
                   </strong>{" "}
-                  telah dibuat.
+                  {t("approved.descAfter")}
                 </p>
                 <div className="pt-2">
                   <Button
@@ -474,7 +475,7 @@ export default function BecomeVendorPage() {
                       router.push("/vendor");
                     }}
                   >
-                    <span>Buka Dashboard Vendor</span>
+                    <span>{t("approved.cta")}</span>
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Button>
                 </div>
@@ -492,11 +493,10 @@ export default function BecomeVendorPage() {
                   />
                   <div className="space-y-1 text-sm">
                     <p className="font-semibold text-rose-800">
-                      Pengajuan Sebelumnya Ditolak
+                      {t("rejected.title")}
                     </p>
                     <p className="text-rose-700">
-                      {app.rejectionReason ||
-                        "Silakan perbaiki data atau dokumen Anda lalu ajukan kembali."}
+                      {app.rejectionReason || t("rejected.defaultReason")}
                     </p>
                   </div>
                 </Card>
@@ -510,7 +510,7 @@ export default function BecomeVendorPage() {
                       aria-hidden="true"
                     />
                     <h2 className="text-base font-bold text-(--text-primary)">
-                      Formulir Pengajuan Vendor &amp; Venue
+                      {t("form.title")}
                     </h2>
                   </div>
 
@@ -526,11 +526,11 @@ export default function BecomeVendorPage() {
                         htmlFor="businessName"
                         className="text-xs font-semibold text-(--text-primary)"
                       >
-                        Nama Bisnis / Badan Usaha *
+                        {t("form.businessNameLabel")}
                       </label>
                       <Input
                         id="businessName"
-                        placeholder="Contoh: PT Aurora Ruang Kreatif"
+                        placeholder={t("form.businessNamePlaceholder")}
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
                         required
@@ -542,11 +542,11 @@ export default function BecomeVendorPage() {
                         htmlFor="venueName"
                         className="text-xs font-semibold text-(--text-primary)"
                       >
-                        Nama Venue Pertama *
+                        {t("form.venueNameLabel")}
                       </label>
                       <Input
                         id="venueName"
-                        placeholder="Contoh: Aurora Hub Kemang"
+                        placeholder={t("form.venueNamePlaceholder")}
                         value={venueName}
                         onChange={(e) => setVenueName(e.target.value)}
                         required
@@ -558,7 +558,7 @@ export default function BecomeVendorPage() {
                         htmlFor="ownershipType"
                         className="text-xs font-semibold text-(--text-primary)"
                       >
-                        Status Kepemilikan / Pengelolaan *
+                        {t("form.ownershipTypeLabel")}
                       </label>
                       <Select
                         id="ownershipType"
@@ -569,9 +569,11 @@ export default function BecomeVendorPage() {
                           )
                         }
                       >
-                        <option value="OWNER">Pemilik Langsung</option>
+                        <option value="OWNER">
+                          {t("form.ownershipOwner")}
+                        </option>
                         <option value="MANAGER">
-                          Pengelola Resmi (Sewa / Kuasa)
+                          {t("form.ownershipManager")}
                         </option>
                       </Select>
                     </div>
@@ -581,12 +583,12 @@ export default function BecomeVendorPage() {
                         htmlFor="phoneNumber"
                         className="text-xs font-semibold text-(--text-primary)"
                       >
-                        Nomor Telepon *
+                        {t("form.phoneLabel")}
                       </label>
                       <Input
                         id="phoneNumber"
                         placeholder={
-                          user?.phoneNumber || "Contoh: 081234567890"
+                          user?.phoneNumber || t("form.phonePlaceholder")
                         }
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
@@ -599,11 +601,11 @@ export default function BecomeVendorPage() {
                         htmlFor="city"
                         className="text-xs font-semibold text-(--text-primary)"
                       >
-                        Kota *
+                        {t("form.cityLabel")}
                       </label>
                       <Input
                         id="city"
-                        placeholder="Contoh: Jakarta Selatan"
+                        placeholder={t("form.cityPlaceholder")}
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         required
@@ -615,7 +617,7 @@ export default function BecomeVendorPage() {
                         htmlFor="googleMapsUrl"
                         className="text-xs font-semibold text-(--text-primary)"
                       >
-                        Link Google Maps Venue *
+                        {t("form.googleMapsLabel")}
                       </label>
                       <Input
                         id="googleMapsUrl"
@@ -633,11 +635,11 @@ export default function BecomeVendorPage() {
                       htmlFor="address"
                       className="text-xs font-semibold text-(--text-primary)"
                     >
-                      Alamat Lengkap Venue *
+                      {t("form.addressLabel")}
                     </label>
                     <Input
                       id="address"
-                      placeholder="Contoh: Jl. Kemang Raya No. 12, Jakarta Selatan"
+                      placeholder={t("form.addressPlaceholder")}
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       required
@@ -649,12 +651,12 @@ export default function BecomeVendorPage() {
                       htmlFor="description"
                       className="text-xs font-semibold text-(--text-primary)"
                     >
-                      Deskripsi Singkat Venue (Opsional)
+                      {t("form.descriptionLabel")}
                     </label>
                     <textarea
                       id="description"
                       rows={3}
-                      placeholder="Ceritakan fasilitas utama, jenis ruangan yang tersedia, atau keunggulan venue Anda..."
+                      placeholder={t("form.descriptionPlaceholder")}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       className="w-full rounded-md border border-(--border-subtle) bg-(--bg-surface) px-3 py-2 text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:outline-none focus:ring-2 focus:ring-(--accent-primary)/30"
@@ -664,12 +666,10 @@ export default function BecomeVendorPage() {
                   <div className="space-y-4 pt-2 border-t border-(--border-subtle)">
                     <div>
                       <h3 className="text-sm font-bold text-(--text-primary)">
-                        Dokumen Verifikasi (Maks. 10 MB / file)
+                        {t("form.documentsTitle")}
                       </h3>
                       <p className="text-xs text-(--text-muted)">
-                        Unggah proposal profil venue dan bukti kepemilikan atau
-                        surat izin pengelolaan agar admin dapat memverifikasi
-                        pengajuan Anda.
+                        {t("form.documentsSubtitle")}
                       </p>
                     </div>
 
@@ -677,24 +677,25 @@ export default function BecomeVendorPage() {
                       <div className="rounded-lg border border-dashed border-(--border-subtle) p-4 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-(--text-primary)">
-                            Proposal Venue (PDF) *
+                            {t("form.proposalTitle")}
                           </span>
                           {proposalPdfUrl && (
-                            <Badge variant="success">Terunggah</Badge>
+                            <Badge variant="success">
+                              {t("form.uploadedBadge")}
+                            </Badge>
                           )}
                         </div>
                         <p className="text-[11px] text-(--text-muted)">
-                          Format: .PDF (maks. 10 MB). Berisi profil venue, foto
-                          ruangan, &amp; daftar fasilitas.
+                          {t("form.proposalHint")}
                         </p>
                         <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) px-3 py-2 text-xs font-semibold text-(--text-primary) hover:bg-(--bg-subtle) transition">
                           <Upload className="size-3.5" aria-hidden="true" />
                           <span>
                             {uploadingDoc === "PROPOSAL_PDF"
-                              ? "Mengunggah..."
+                              ? t("form.uploading")
                               : proposalPdfUrl
-                                ? "Ganti File Proposal"
-                                : "Pilih File PDF"}
+                                ? t("form.proposalReplace")
+                                : t("form.proposalChoose")}
                           </span>
                           <input
                             type="file"
@@ -715,7 +716,7 @@ export default function BecomeVendorPage() {
                           >
                             <FileText className="size-3 shrink-0" />
                             <span className="truncate">
-                              {proposalFileName || "Lihat Proposal PDF"}
+                              {proposalFileName || t("form.proposalView")}
                             </span>
                             <ExternalLink className="size-3 shrink-0" />
                           </a>
@@ -725,24 +726,25 @@ export default function BecomeVendorPage() {
                       <div className="rounded-lg border border-dashed border-(--border-subtle) p-4 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-(--text-primary)">
-                            Bukti Kepemilikan / Hak Kelola *
+                            {t("form.proofTitle")}
                           </span>
                           {ownershipProofUrl && (
-                            <Badge variant="success">Terunggah</Badge>
+                            <Badge variant="success">
+                              {t("form.uploadedBadge")}
+                            </Badge>
                           )}
                         </div>
                         <p className="text-[11px] text-(--text-muted)">
-                          Format: .PDF, .JPG, .PNG, .WEBP (maks. 10 MB). Misal:
-                          sertifikat, PBB, atau surat kontrak sewa.
+                          {t("form.proofHint")}
                         </p>
                         <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-(--border-subtle) bg-(--bg-surface) px-3 py-2 text-xs font-semibold text-(--text-primary) hover:bg-(--bg-subtle) transition">
                           <Upload className="size-3.5" aria-hidden="true" />
                           <span>
                             {uploadingDoc === "OWNERSHIP_PROOF"
-                              ? "Mengunggah..."
+                              ? t("form.uploading")
                               : ownershipProofUrl
-                                ? "Ganti Bukti Kepemilikan"
-                                : "Pilih Dokumen"}
+                                ? t("form.proofReplace")
+                                : t("form.proofChoose")}
                           </span>
                           <input
                             type="file"
@@ -763,7 +765,7 @@ export default function BecomeVendorPage() {
                           >
                             <ShieldCheck className="size-3 shrink-0" />
                             <span className="truncate">
-                              {proofFileName || "Lihat Bukti Kepemilikan"}
+                              {proofFileName || t("form.proofView")}
                             </span>
                             <ExternalLink className="size-3 shrink-0" />
                           </a>
@@ -780,9 +782,7 @@ export default function BecomeVendorPage() {
                       className="mt-0.5 size-4 rounded border-(--border-subtle) accent-(--accent-primary)"
                     />
                     <span className="text-xs text-(--text-secondary) leading-relaxed">
-                      Saya menyatakan bahwa seluruh data dan dokumen yang
-                      diunggah adalah benar dan sah, serta menyetujui ketentuan
-                      kemitraan dan verifikasi Aurora Time Space.
+                      {t("form.termsLabel")}
                     </span>
                   </label>
 
@@ -791,7 +791,7 @@ export default function BecomeVendorPage() {
                       href="/spaces"
                       className="inline-flex min-h-10 items-center justify-center rounded-md px-4 text-xs font-medium text-(--text-muted) hover:text-(--text-primary)"
                     >
-                      Batal
+                      {tCommon("cancel")}
                     </Link>
                     <Button
                       type="submit"
@@ -800,8 +800,8 @@ export default function BecomeVendorPage() {
                       }
                     >
                       {submitMutation.isPending
-                        ? "Mengirim Pengajuan..."
-                        : "Kirim Pengajuan Vendor"}
+                        ? t("form.submitting")
+                        : t("form.submit")}
                     </Button>
                   </div>
                 </form>

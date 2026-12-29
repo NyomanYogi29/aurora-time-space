@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type {
   CreateAddOnRequest,
   CreateSpaceRequest,
@@ -22,15 +23,9 @@ import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
 import { AddNewAddOn } from "@/components/vendor/AddNewAddOn";
 import { AddNewSpace } from "@/components/vendor/AddNewSpace";
 import { AddNewVenue } from "@/components/vendor/AddNewVenue";
-import { CATEGORY_LABELS, formatRupiah } from "@/lib/constants";
+import { formatCurrencyRp } from "@/lib/format";
 import { spacesService } from "@/service/spaces.service";
 import { vendorService } from "@/service/vendor.service";
-
-const SPACE_STATUS_LABELS: Record<SpaceStatus, string> = {
-  APPROVED: "Aktif / Tayang",
-  PENDING_REVIEW: "Menunggu Verifikasi",
-  REJECTED: "Ditolak",
-};
 
 const SPACE_STATUS_VARIANT: Record<
   SpaceStatus,
@@ -42,6 +37,9 @@ const SPACE_STATUS_VARIANT: Record<
 };
 
 export default function VendorSpacesPage() {
+  const locale = useLocale();
+  const t = useTranslations("vendorSpaces");
+  const tCategory = useTranslations("enums.spaceCategory");
   const queryClient = useQueryClient();
   const [selectedSpaceId, setSelectedSpaceId] = useState<string>("");
   const [isAddSpaceOpen, setIsAddSpaceOpen] = useState(false);
@@ -77,12 +75,12 @@ export default function VendorSpacesPage() {
     mutationFn: (payload: CreateVenueRequest) =>
       vendorService.createVenue(payload),
     onSuccess: (created) => {
-      toast.success(`Venue "${created.name}" berhasil ditambahkan.`);
+      toast.success(t("toasts.venueCreated", { name: created.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menambahkan venue.",
+        err instanceof Error ? err.message : t("toasts.venueCreateError"),
       );
     },
   });
@@ -96,12 +94,12 @@ export default function VendorSpacesPage() {
       payload: UpdateVenueRequest;
     }) => vendorService.updateVenue(venueId, payload),
     onSuccess: (updated) => {
-      toast.success(`Venue "${updated.name}" berhasil diperbarui.`);
+      toast.success(t("toasts.venueUpdated", { name: updated.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui venue.",
+        err instanceof Error ? err.message : t("toasts.venueUpdateError"),
       );
     },
   });
@@ -111,12 +109,12 @@ export default function VendorSpacesPage() {
       vendorService.createSpace(payload),
     onSuccess: (created) => {
       setSelectedSpaceId(created.id);
-      toast.success(`Ruangan "${created.name}" berhasil ditambahkan.`);
+      toast.success(t("toasts.spaceCreated", { name: created.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menambahkan ruangan.",
+        err instanceof Error ? err.message : t("toasts.spaceCreateError"),
       );
     },
   });
@@ -130,13 +128,13 @@ export default function VendorSpacesPage() {
       payload: UpdateSpaceRequest;
     }) => vendorService.updateSpace(spaceId, payload),
     onSuccess: (updated) => {
-      toast.success(`Ruangan "${updated.name}" berhasil diperbarui.`);
+      toast.success(t("toasts.spaceUpdated", { name: updated.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
       void queryClient.invalidateQueries({ queryKey: ["spaces"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui ruangan.",
+        err instanceof Error ? err.message : t("toasts.spaceUpdateError"),
       );
     },
   });
@@ -150,12 +148,12 @@ export default function VendorSpacesPage() {
       payload: CreateAddOnRequest;
     }) => vendorService.createAddOn(spaceId, payload),
     onSuccess: () => {
-      toast.success("Alat tambahan berhasil disimpan.");
+      toast.success(t("toasts.addonSaved"));
       void queryClient.invalidateQueries({ queryKey: ["spaces", "detail"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menambah alat tambahan.",
+        err instanceof Error ? err.message : t("toasts.addonSaveError"),
       );
     },
   });
@@ -163,12 +161,12 @@ export default function VendorSpacesPage() {
   const removeAddonMutation = useMutation({
     mutationFn: (addonId: string) => vendorService.deleteAddOn(addonId),
     onSuccess: () => {
-      toast.success("Alat tambahan dihapus.");
+      toast.success(t("toasts.addonDeleted"));
       void queryClient.invalidateQueries({ queryKey: ["spaces", "detail"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menghapus alat tambahan.",
+        err instanceof Error ? err.message : t("toasts.addonDeleteError"),
       );
     },
   });
@@ -178,11 +176,10 @@ export default function VendorSpacesPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-            Manajemen Unit Ruangan &amp; Alat Tambahan
+            {t("title")}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Kelola daftar ruangan venue beserta katalog perlengkapan sewa
-            tambahan (Additional Items).
+            {t("subtitle")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
@@ -193,7 +190,7 @@ export default function VendorSpacesPage() {
             className="min-h-10 px-4 text-xs font-semibold"
           >
             <Building2 className="size-3.5" aria-hidden="true" />
-            Tambah Venue
+            {t("addVenue")}
           </Button>
           <Button
             type="button"
@@ -202,7 +199,7 @@ export default function VendorSpacesPage() {
             className="min-h-10 px-4 text-xs font-semibold"
           >
             <Plus className="size-3.5" aria-hidden="true" />
-            Tambah Unit Ruang
+            {t("addSpace")}
           </Button>
         </div>
       </div>
@@ -211,10 +208,10 @@ export default function VendorSpacesPage() {
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-(--text-primary)">
-              Venue Terdaftar
+              {t("registeredVenuesTitle")}
             </h2>
             <p className="text-xs text-(--text-muted)">
-              Buat minimal satu venue sebelum menambahkan unit ruangan.
+              {t("registeredVenuesSubtitle")}
             </p>
           </div>
           <Button
@@ -225,14 +222,13 @@ export default function VendorSpacesPage() {
             className="text-xs font-semibold"
           >
             <Plus className="size-3.5" aria-hidden="true" />
-            Tambah Venue
+            {t("addVenue")}
           </Button>
         </div>
 
         {(venuesQuery.data?.length ?? 0) === 0 ? (
           <p className="text-xs text-(--text-muted) py-2">
-            Belum ada venue. Klik &quot;Tambah Venue&quot; untuk membuat lokasi
-            pertama Anda.
+            {t("noVenuesHint")}
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -279,8 +275,8 @@ export default function VendorSpacesPage() {
         }
         emptyFallback={
           <EmptyState
-            title="Belum ada unit ruangan terdaftar."
-            description="Tambahkan unit ruangan pertama Anda untuk mulai menerima booking."
+            title={t("emptyTitle")}
+            description={t("emptyDesc")}
           />
         }
       >
@@ -306,13 +302,14 @@ export default function VendorSpacesPage() {
                             {space.name}
                           </span>
                           <Badge variant={SPACE_STATUS_VARIANT[space.status]}>
-                            {SPACE_STATUS_LABELS[space.status]}
+                            {t(`status.${space.status}`)}
                           </Badge>
                         </div>
                         <p className="text-xs text-(--text-muted) mt-1">
-                          {CATEGORY_LABELS[space.category]} • Maks.{" "}
-                          {space.capacity} org •{" "}
-                          {formatRupiah(space.pricePerHour)}/jam
+                          {tCategory(space.category)} •{" "}
+                          {t("maxCapacity", { count: space.capacity })} •{" "}
+                          {formatCurrencyRp(space.pricePerHour, locale)}
+                          {t("perHour")}
                         </p>
                       </div>
                       <Button
@@ -337,11 +334,10 @@ export default function VendorSpacesPage() {
                 <>
                   <div className="pb-4 border-b border-(--border-subtle)">
                     <h2 className="text-base font-semibold text-(--text-primary)">
-                      Alat &amp; Layanan Tambahan — {selectedSpace.name}
+                      {t("addonsHeading", { name: selectedSpace.name })}
                     </h2>
                     <p className="text-xs text-(--text-muted) mt-0.5">
-                      Item di bawah ini akan tampil sebagai add-on opsional saat
-                      penyewa memesan ruangan.
+                      {t("addonsSubtitle")}
                     </p>
                   </div>
 
@@ -349,7 +345,7 @@ export default function VendorSpacesPage() {
                     <Skeleton className="h-24 w-full rounded" />
                   ) : currentAddons.length === 0 ? (
                     <p className="text-xs text-(--text-muted)">
-                      Belum ada alat tambahan untuk ruangan ini.
+                      {t("noAddons")}
                     </p>
                   ) : (
                     <div className="divide-y divide-(--border-subtle)">
@@ -363,11 +359,11 @@ export default function VendorSpacesPage() {
                               {item.name}
                             </div>
                             <div className="text-xs text-(--text-muted)">
-                              {formatRupiah(item.price)} /{" "}
+                              {formatCurrencyRp(item.price, locale)} /{" "}
                               {item.pricingUnit === "PER_HOUR"
-                                ? "jam"
-                                : "sesi"}{" "}
-                              • Maks. {item.maxQty} unit
+                                ? t("unitHour")
+                                : t("unitSession")}{" "}
+                              • {t("maxQty", { count: item.maxQty })}
                             </div>
                           </div>
                           <Button

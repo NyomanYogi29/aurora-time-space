@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import type {
   CreateVenueRequest,
   UpdateVenueRequest,
@@ -35,6 +36,8 @@ export function AddNewVenue({
   onUpdateVenue,
   initialVenue = null,
 }: AddNewVenueProps) {
+  const t = useTranslations("vendorModals.venue");
+  const tCommon = useTranslations("common");
   const isEditMode = Boolean(initialVenue);
   const syncKey = `${open ? "open" : "closed"}-${initialVenue?.id ?? "new"}`;
   const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
@@ -93,12 +96,9 @@ export function AddNewVenue({
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
-              {isEditMode ? "Edit Data Venue" : "Tambah Venue Baru"}
+              {isEditMode ? t("editTitle") : t("createTitle")}
             </DialogTitle>
-            <DialogDescription>
-              Venue adalah lokasi gedung/properti tempat unit ruangan Anda
-              berada.
-            </DialogDescription>
+            <DialogDescription>{t("desc")}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-1.5">
@@ -106,7 +106,7 @@ export function AddNewVenue({
               htmlFor="modal-venue-name"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Nama Venue
+              {t("nameLabel")}
             </label>
             <Input
               id="modal-venue-name"
@@ -115,7 +115,7 @@ export function AddNewVenue({
               minLength={2}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Aurora Creative Hub"
+              placeholder={t("namePlaceholder")}
             />
           </div>
 
@@ -124,7 +124,7 @@ export function AddNewVenue({
               htmlFor="modal-venue-city"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Kota
+              {t("cityLabel")}
             </label>
             <Input
               id="modal-venue-city"
@@ -133,7 +133,7 @@ export function AddNewVenue({
               minLength={2}
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              placeholder="Contoh: Jakarta Selatan"
+              placeholder={t("cityPlaceholder")}
             />
           </div>
 
@@ -142,7 +142,7 @@ export function AddNewVenue({
               htmlFor="modal-venue-address"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Alamat Lengkap
+              {t("addressLabel")}
             </label>
             <Input
               id="modal-venue-address"
@@ -151,7 +151,7 @@ export function AddNewVenue({
               minLength={5}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Contoh: Jl. Kemang Raya No. 45, Jakarta Selatan"
+              placeholder={t("addressPlaceholder")}
             />
           </div>
 
@@ -160,14 +160,14 @@ export function AddNewVenue({
               htmlFor="modal-venue-desc"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Deskripsi Venue (Opsional)
+              {t("descLabel")}
             </label>
             <textarea
               id="modal-venue-desc"
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Informasi singkat tentang lokasi, akses parkir, atau fasilitas gedung..."
+              placeholder={t("descPlaceholder")}
               className="w-full px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             />
           </div>
@@ -179,7 +179,7 @@ export function AddNewVenue({
               onClick={() => onOpenChange(false)}
               className="flex-1 min-h-10 text-xs font-medium"
             >
-              Batal
+              {tCommon("cancel")}
             </Button>
             <Button
               type="submit"
@@ -187,10 +187,10 @@ export function AddNewVenue({
               className="flex-1 min-h-10 text-xs font-semibold"
             >
               {isSubmitting
-                ? "Menyimpan..."
+                ? t("saving")
                 : isEditMode
-                  ? "Simpan Perubahan"
-                  : "Simpan Venue"}
+                  ? t("saveChanges")
+                  : t("saveNew")}
             </Button>
           </DialogFooter>
         </form>

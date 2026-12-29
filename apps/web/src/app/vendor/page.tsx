@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type {
   CreateSpaceRequest,
   CreateVenueRequest,
@@ -17,14 +18,8 @@ import { Building2, Plus } from "lucide-react";
 import { AddNewSpace } from "@/components/vendor/AddNewSpace";
 import { AddNewVenue } from "@/components/vendor/AddNewVenue";
 import { ETicketSubmissionForm } from "@/components/vendor/eTicketSubmissionForm";
-import { formatDateId, formatRupiah } from "@/lib/constants";
+import { formatCurrencyRp, formatLocalizedDate } from "@/lib/format";
 import { vendorService } from "@/service/vendor.service";
-
-const SUBMISSION_STATUS_LABELS: Record<SpaceStatus, string> = {
-  APPROVED: "Tayang",
-  PENDING_REVIEW: "Menunggu Review",
-  REJECTED: "Ditolak",
-};
 
 const SUBMISSION_STATUS_VARIANT: Record<
   SpaceStatus,
@@ -36,6 +31,8 @@ const SUBMISSION_STATUS_VARIANT: Record<
 };
 
 export default function VendorDashboardPage() {
+  const locale = useLocale();
+  const t = useTranslations("vendorOverview");
   const queryClient = useQueryClient();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAddVenueOpen, setIsAddVenueOpen] = useState(false);
@@ -65,12 +62,12 @@ export default function VendorDashboardPage() {
     mutationFn: (payload: CreateVenueRequest) =>
       vendorService.createVenue(payload),
     onSuccess: (created) => {
-      toast.success(`Venue "${created.name}" berhasil ditambahkan.`);
+      toast.success(t("toasts.venueAdded", { name: created.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menambahkan venue.",
+        err instanceof Error ? err.message : t("toasts.venueAddError"),
       );
     },
   });
@@ -79,14 +76,12 @@ export default function VendorDashboardPage() {
     mutationFn: (payload: CreateSpaceRequest) =>
       vendorService.createSpace(payload),
     onSuccess: (created) => {
-      toast.success(
-        `Ruangan "${created.name}" berhasil diajukan dan menunggu verifikasi Admin.`,
-      );
+      toast.success(t("toasts.spaceSubmitted", { name: created.name }));
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal mengajukan ruangan.",
+        err instanceof Error ? err.message : t("toasts.spaceSubmitError"),
       );
     },
   });
@@ -94,9 +89,7 @@ export default function VendorDashboardPage() {
   const handleVerifyCode = async (code: string): Promise<boolean> => {
     const cleaned = code.trim().toUpperCase();
     if (!cleaned) {
-      toast.error(
-        "Masukkan kode booking terlebih dahulu sebelum melakukan verifikasi.",
-      );
+      toast.error(t("toasts.enterCodeFirst"));
       return false;
     }
 
@@ -105,13 +98,16 @@ export default function VendorDashboardPage() {
         bookingCode: cleaned,
       });
       toast.success(
-        `Check-in berhasil! Kode ${verified.bookingCode} (${verified.spaceName}) telah diverifikasi.`,
+        t("toasts.checkInSuccess", {
+          code: verified.bookingCode,
+          spaceName: verified.spaceName,
+        }),
       );
       void queryClient.invalidateQueries({ queryKey: ["vendor"] });
       return true;
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Verifikasi tiket gagal.",
+        err instanceof Error ? err.message : t("toasts.checkInError"),
       );
       return false;
     }
@@ -127,12 +123,14 @@ export default function VendorDashboardPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-            Operasional &amp; Check-in Lokasi
+            {t("title")}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
             {venues.length > 0
-              ? `Venue aktif: ${venues.map((v) => v.name).join(", ")}`
-              : "Kelola verifikasi E-Ticket penyewa dan unit ruangan Anda."}
+              ? t("activeVenues", {
+                  names: venues.map((v) => v.name).join(", "),
+                })
+              : t("subtitleFallback")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
@@ -143,7 +141,7 @@ export default function VendorDashboardPage() {
             className="min-h-10 px-4 text-xs font-semibold"
           >
             <Building2 className="size-3.5" aria-hidden="true" />
-            Tambah Venue
+            {t("addVenue")}
           </Button>
           <Button
             type="button"
@@ -152,7 +150,7 @@ export default function VendorDashboardPage() {
             className="min-h-10 px-4 text-xs font-semibold"
           >
             <Plus className="size-3.5" aria-hidden="true" />
-            Tambah Unit Ruang
+            {t("addSpace")}
           </Button>
         </div>
       </div>
@@ -160,33 +158,33 @@ export default function VendorDashboardPage() {
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="p-5 border-2 border-(--text-primary)">
           <div className="text-xs font-semibold text-(--text-primary)">
-            Booking Aktif
+            {t("stats.activeBookings")}
           </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
             {stats?.activeBookings ?? confirmedBookings.length}{" "}
             <span className="text-xs font-normal text-(--text-muted)">
-              sesi terkonfirmasi
+              {t("stats.confirmedSessions")}
             </span>
           </div>
         </Card>
 
         <Card className="p-5 bg-(--bg-subtle)/50">
           <div className="text-xs text-(--text-muted)">
-            Pendapatan Terkonfirmasi
+            {t("stats.confirmedRevenue")}
           </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
-            {formatRupiah(stats?.confirmedRevenue ?? 0)}
+            {formatCurrencyRp(stats?.confirmedRevenue ?? 0, locale)}
           </div>
         </Card>
 
         <Card className="p-5 bg-(--bg-subtle)/50">
           <div className="text-xs text-(--text-muted)">
-            Unit Ruangan Terdaftar
+            {t("stats.registeredSpaces")}
           </div>
           <div className="text-2xl font-bold font-mono-tabular text-(--text-primary) mt-1">
             {stats?.totalSpaces ?? spaces.length}{" "}
             <span className="text-xs font-normal text-(--text-muted)">
-              ruangan ({stats?.approvedSpaces ?? 0} tayang)
+              {t("stats.liveSpaces", { count: stats?.approvedSpaces ?? 0 })}
             </span>
           </div>
         </Card>
@@ -196,7 +194,7 @@ export default function VendorDashboardPage() {
 
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-(--text-primary)">
-          Booking Terkonfirmasi (Siap Check-in)
+          {t("checkInSectionTitle")}
         </h2>
 
         <DataState
@@ -215,8 +213,8 @@ export default function VendorDashboardPage() {
           emptyFallback={
             <Card className="p-4">
               <EmptyState
-                title="Belum ada jadwal check-in aktif."
-                description="Pesanan penyewa yang sudah dibayar akan muncul di daftar ini."
+                title={t("emptyCheckInTitle")}
+                description={t("emptyCheckInDesc")}
               />
             </Card>
           }
@@ -238,20 +236,21 @@ export default function VendorDashboardPage() {
                         <span className="font-mono-tabular text-xs font-bold text-(--text-primary)">
                           #{item.bookingCode}
                         </span>
-                        <Badge variant="success">Terkonfirmasi</Badge>
+                        <Badge variant="success">{t("confirmedBadge")}</Badge>
                       </div>
                       <h3 className="text-sm font-semibold text-(--text-primary)">
                         {item.spaceName}
                       </h3>
                       <p className="text-xs text-(--text-muted)">
-                        {formatDateId(item.bookingDate)} • {firstSlot} –{" "}
-                        {lastSlot} ({item.slots.length} jam)
+                        {formatLocalizedDate(item.bookingDate, locale)} •{" "}
+                        {firstSlot} – {lastSlot}{" "}
+                        {t("hours", { count: item.slots.length })}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <span className="font-mono-tabular text-sm font-bold text-(--text-primary)">
-                        {formatRupiah(item.grandTotal)}
+                        {formatCurrencyRp(item.grandTotal, locale)}
                       </span>
                       <Button
                         type="button"
@@ -259,7 +258,7 @@ export default function VendorDashboardPage() {
                         onClick={() => void handleVerifyCode(item.bookingCode)}
                         className="min-h-10 text-xs font-semibold"
                       >
-                        Check-in Sekarang
+                        {t("checkInNow")}
                       </Button>
                     </div>
                   </Card>
@@ -273,7 +272,7 @@ export default function VendorDashboardPage() {
       {spaces.length > 0 && (
         <section className="space-y-4">
           <h2 className="text-base font-semibold text-(--text-primary)">
-            Status Pengajuan Ruangan
+            {t("spaceStatusTitle")}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {spaces.map((space) => (
@@ -283,11 +282,13 @@ export default function VendorDashboardPage() {
                     {space.name}
                   </span>
                   <Badge variant={SUBMISSION_STATUS_VARIANT[space.status]}>
-                    {SUBMISSION_STATUS_LABELS[space.status]}
+                    {t(`status.${space.status}`)}
                   </Badge>
                 </div>
                 <p className="text-xs text-(--text-muted)">
-                  {space.venue.name} • {formatRupiah(space.pricePerHour)}/jam
+                  {space.venue.name} •{" "}
+                  {formatCurrencyRp(space.pricePerHour, locale)}
+                  {t("perHour")}
                 </p>
               </Card>
             ))}

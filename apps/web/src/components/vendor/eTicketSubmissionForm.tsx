@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { TicketCheck } from "lucide-react";
 import { Button } from "@aurora/ui/components/ui/button";
 import { Card } from "@aurora/ui/components/ui/card";
@@ -13,6 +14,7 @@ interface ETicketSubmissionFormProps {
 export function ETicketSubmissionForm({
   onVerifyCode,
 }: ETicketSubmissionFormProps) {
+  const t = useTranslations("vendorOverview.ticketForm");
   const [ticketCodeInput, setTicketCodeInput] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
 
@@ -35,10 +37,10 @@ export function ETicketSubmissionForm({
     <Card className="p-6 space-y-4">
       <div>
         <h2 className="text-base font-semibold text-(--text-primary)">
-          Validasi Check-in E-Ticket Penyewa
+          {t("title")}
         </h2>
         <p className="text-xs text-(--text-muted) mt-0.5">
-          Masukkan kode booking yang ditunjukkan penyewa (contoh:{" "}
+          {t("subtitle")}{" "}
           <code className="font-mono-tabular">ATS-2026-8841</code>).
         </p>
       </div>
@@ -49,10 +51,10 @@ export function ETicketSubmissionForm({
       >
         <Input
           type="text"
-          aria-label="Kode booking penyewa"
+          aria-label={t("ariaLabel")}
           value={ticketCodeInput}
           onChange={(e) => setTicketCodeInput(e.target.value)}
-          placeholder="Ketik kode booking (ATS-2026-...)"
+          placeholder={t("placeholder")}
           className="flex-1 font-mono-tabular uppercase"
         />
         <Button
@@ -61,7 +63,7 @@ export function ETicketSubmissionForm({
           className="min-h-10 px-4 bg-(--text-primary) text-(--bg-surface) hover:bg-(--text-primary)/90 text-xs font-semibold"
         >
           <TicketCheck className="size-3.5" aria-hidden="true" />
-          {isVerifying ? "Memverifikasi..." : "Verifikasi Tiket"}
+          {isVerifying ? t("verifying") : t("verify")}
         </Button>
       </form>
     </Card>

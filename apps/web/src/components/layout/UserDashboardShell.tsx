@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   Compass,
   LayoutDashboard,
@@ -15,31 +16,32 @@ import {
 } from "@/components/layout/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
 
-const USER_NAV_ITEMS: DashboardNavItem[] = [
-  {
-    label: "Dashboard",
-    href: "/dashboard",
-    icon: LayoutDashboard,
-    isActive: (pathname) => pathname === "/dashboard",
-  },
-  {
-    label: "Eksplorasi Ruang",
-    href: "/spaces",
-    icon: Compass,
-    isActive: (pathname) => pathname.startsWith("/spaces"),
-  },
-  {
-    label: "Profile",
-    href: "/profile",
-    icon: User,
-    isActive: (pathname) => pathname.startsWith("/profile"),
-  },
-];
-
 export function UserDashboardShell({ children }: { children: ReactNode }) {
+  const t = useTranslations("dashboardNav.user");
   const { isAuthenticated, isVendor, isAdmin } = useAuth();
   const canAccessVendor = isAuthenticated && (isVendor || isAdmin);
   const canAccessAdmin = isAuthenticated && isAdmin;
+
+  const navItems: DashboardNavItem[] = [
+    {
+      label: t("dashboard"),
+      href: "/dashboard",
+      icon: LayoutDashboard,
+      isActive: (pathname) => pathname === "/dashboard",
+    },
+    {
+      label: t("exploreSpaces"),
+      href: "/spaces",
+      icon: Compass,
+      isActive: (pathname) => pathname.startsWith("/spaces"),
+    },
+    {
+      label: t("profile"),
+      href: "/profile",
+      icon: User,
+      isActive: (pathname) => pathname.startsWith("/profile"),
+    },
+  ];
 
   const headerActions: DashboardHeaderAction[] = [];
 
@@ -47,7 +49,7 @@ export function UserDashboardShell({ children }: { children: ReactNode }) {
     headerActions.push({
       href: "/admin",
       icon: ShieldCheck,
-      tooltip: "Dashboard Admin",
+      tooltip: t("adminTooltip"),
       className: "text-primary hover:bg-primary/10",
     });
   }
@@ -56,8 +58,8 @@ export function UserDashboardShell({ children }: { children: ReactNode }) {
     href: canAccessVendor ? "/vendor" : "/become-vendor",
     icon: Store,
     tooltip: canAccessVendor
-      ? "Portal Vendor"
-      : "Promosikan tempatmu! Jadilah salah satu vendor kami!",
+      ? t("vendorPortalTooltip")
+      : t("becomeVendorTooltip"),
     className: canAccessVendor
       ? "text-primary hover:bg-primary/10"
       : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -65,9 +67,9 @@ export function UserDashboardShell({ children }: { children: ReactNode }) {
 
   return (
     <DashboardShell
-      title="Dashboard Pengguna"
-      navAriaLabel="Navigasi dashboard pengguna"
-      navItems={USER_NAV_ITEMS}
+      title={t("title")}
+      navAriaLabel={t("ariaLabel")}
+      navItems={navItems}
       headerActions={headerActions}
     >
       {children}

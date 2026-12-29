@@ -1,0 +1,1056 @@
+{
+  "metadata": {
+    "title": "Aurora Time Space — Sewa Meeting Room, Coworking & Studio Musik",
+    "description": "Bandingkan jadwal real-time, kunci slot 15 menit, dan pesan ruang rapat, coworking space, atau studio musik per jam dengan pembayaran Midtrans & asisten Aura AI."
+  },
+  "common": {
+    "brandName": "Aurora Time Space",
+    "login": "Masuk",
+    "register": "Daftar",
+    "logout": "Keluar",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "retry": "Coba lagi",
+    "loading": "Memuat...",
+    "processing": "Memproses...",
+    "optional": "Opsional",
+    "back": "Kembali",
+    "language": "Bahasa",
+    "switchLanguage": "Ganti bahasa"
+  },
+  "enums": {
+    "spaceCategory": {
+      "MEETING_ROOM": "Meeting Room",
+      "COWORKING_SPACE": "Coworking Space",
+      "MUSIC_STUDIO": "Studio Musik"
+    },
+    "bookingStatus": {
+      "LOCKED": "Terkunci",
+      "PENDING": "Menunggu Pembayaran",
+      "PAID": "Lunas",
+      "CHECKED_IN": "Check-In",
+      "COMPLETED": "Selesai",
+      "CANCELLED": "Dibatalkan",
+      "EXPIRED": "Kedaluwarsa"
+    },
+    "vendorOwnershipType": {
+      "OWNER": "Pemilik Langsung",
+      "MANAGER": "Pengelola Resmi (Sewa/Kuasa)"
+    }
+  },
+  "toast": {
+    "genericError": "Terjadi kesalahan. Silakan coba lagi.",
+    "savedSuccess": "Perubahan berhasil disimpan."
+  },
+  "validation": {
+    "required": "Wajib diisi.",
+    "invalidEmail": "Format email tidak valid.",
+    "checkForm": "Periksa kembali data form Anda."
+  },
+  "nav": {
+    "login": "Login",
+    "register": "Daftar",
+    "catalog": "Katalog Ruang",
+    "signIn": "Masuk",
+    "createAccount": "Daftar Akun",
+    "footerCopyright": "© 2026 Aurora Time Space. Marketplace Sewa Ruang & Studio Per Jam."
+  },
+  "dashboardShell": {
+    "navAriaLabel": "Navigasi dashboard",
+    "openMenu": "Buka menu navigasi",
+    "closeMenu": "Tutup menu navigasi",
+    "userMenu": "Menu profil pengguna",
+    "profilePhoto": "Foto profil",
+    "profileSettings": "Pengaturan Profil",
+    "loadingMenu": "Memuat menu...",
+    "logoutConfirmTitle": "Konfirmasi Keluar",
+    "logoutConfirmDesc": "Apakah Anda yakin ingin keluar dari akun Aurora Time Space?",
+    "loggingOut": "Keluar...",
+    "confirmLogout": "Ya, Keluar"
+  },
+  "landing": {
+    "hero": {
+      "title": "Pesan Meeting Room, Coworking Space, dan Studio Musik dalam 2 Menit.",
+      "exploreCta": "Eksplorasi Ruangan",
+      "askAiCta": "Tanya Aura AI",
+      "imageAlt1": "Interior Bima Executive Boardroom",
+      "imageAlt2": "Coworking Space",
+      "imageAlt3": "Studio Musik",
+      "slotLabel1": "Meeting Room",
+      "slotLabel2": "Slot Gambar 2",
+      "slotLabel3": "Slot Gambar 3"
+    },
+    "features": {
+      "title": "Fitur Andalan",
+      "subtitle": "Dirancang untuk alur pemesanan ruangan yang cepat, transparan, dan tanpa bentrok.",
+      "items": {
+        "aiBooking": {
+          "title": "Asisten AI Booking",
+          "desc": "Cari ruangan, cek ketersediaan jadwal, hingga langsung kunci slot lewat percakapan natural bersama Aura AI."
+        },
+        "slotLock": {
+          "title": "Kunci Slot Otomatis Anti Bentrok",
+          "desc": "Setiap jadwal yang dipilih otomatis terkunci sementara selama 15 menit saat checkout, dan dilepas kembali bila tidak dibayar."
+        },
+        "eTicket": {
+          "title": "E-Ticket & Verifikasi Kode Booking",
+          "desc": "Proses check-in lebih ringkas cukup dengan menunjukkan kode booking yang diverifikasi langsung di dashboard vendor."
+        },
+        "addonReview": {
+          "title": "Add-On Fleksibel & Ulasan Terverifikasi",
+          "desc": "Tambahkan kebutuhan fasilitas seperti proyektor atau konsumsi saat memesan, serta baca ulasan asli dari penyewa sebelumnya."
+        }
+      },
+      "previews": {
+        "aiPrompt": "Meeting room 6 org, besok 14:00?",
+        "aiReady": "Siap Kunci",
+        "slotStatus": "Status Slot",
+        "slotRemaining": "Tersisa 14:58",
+        "slotLocked": "Terkunci",
+        "slotAutoRelease": "Rilis otomatis jika pembayaran kedaluwarsa",
+        "eTicketLabel": "Kode E-Ticket",
+        "verified": "Terverifikasi",
+        "eTicketMeta": "Studio Akustik • 19:00 WIB",
+        "checkIn": "Check-In",
+        "addonProjector": "Proyektor 4K",
+        "addonCoffee": "Kopi & Snack",
+        "reviewCount": "({count} ulasan tamu)"
+      }
+    },
+    "catalogs": {
+      "title": "Kategori Ruangan",
+      "subtitle": "Pilih tipe ruangan sesuai kebutuhan kerja, rapat tim, atau latihan musik Anda.",
+      "startingFrom": "Mulai {price}/jam",
+      "viewSchedule": "Lihat Jadwal",
+      "items": {
+        "MEETING_ROOM": {
+          "title": "Meeting Room",
+          "desc": "Ruang rapat tertutup dengan layar presentasi 4K, papan tulis kaca, dan koneksi HDMI.",
+          "alt": "Interior Meeting Room modern dengan layar presentasi"
+        },
+        "COWORKING_SPACE": {
+          "title": "Coworking Space",
+          "desc": "Meja kerja ergonomis dengan Wi-Fi fiber simetris, stopkontak di tiap meja, dan ruang tenang.",
+          "alt": "Interior Coworking Space dengan meja kerja ergonomis"
+        },
+        "MUSIC_STUDIO": {
+          "title": "Music Studio",
+          "desc": "Ruang akustik kedap suara lengkap dengan set drum, ampli gitar/bass, dan mixer audio.",
+          "alt": "Interior Music Studio akustik kedap suara"
+        }
+      }
+    }
+  },
+  "auth": {
+    "password": {
+      "show": "Lihat password",
+      "hide": "Sembunyikan password"
+    },
+    "login": {
+      "title": "Aurora",
+      "subtitle": "Masuk ke akun anda untuk melanjutkan.",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "forgotPassword": "Lupa password anda?",
+      "submit": "Masuk",
+      "submitting": "Memproses...",
+      "divider": "Atau lanjutkan dengan",
+      "google": "Google",
+      "demoTitle": "Quick Demo Login",
+      "demoBadge": "1-klik masuk",
+      "noAccount": "Belum punya akun?",
+      "createAccount": "Buat akun",
+      "verifiedBanner": "Email berhasil diverifikasi. Silakan masuk dengan akun Anda.",
+      "emailNotVerified": "Email Anda belum diverifikasi. Silakan verifikasi kode OTP terlebih dahulu.",
+      "invalidCredentials": "Email atau password salah.",
+      "googleError": "Gagal masuk menggunakan Google.",
+      "demoError": "Gagal masuk sebagai Demo {label}. Pastikan seed database sudah dijalankan.",
+      "rateLimitError": "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {seconds} detik.",
+      "rateLimitWarningRemaining": "Sisa {remaining} percobaan lagi sebelum akses masuk dijeda sementara.",
+      "rateLimitWarningExhausted": "Batas percobaan tercapai. Percobaan berikutnya akan dijeda sementara."
+    },
+    "register": {
+      "title": "Buat Akun",
+      "subtitle": "Daftar untuk mulai mengeksplorasi fitur lebih lanjut",
+      "nameLabel": "Nama",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submit": "Daftar",
+      "submitting": "Memproses...",
+      "divider": "Atau lanjutkan dengan",
+      "google": "Daftar dengan Google",
+      "hasAccount": "Sudah punya akun?",
+      "signIn": "Masuk",
+      "termsPrefix": "Dengan mendaftar, anda menyetujui",
+      "termsLink": "Syarat Layanan",
+      "termsAnd": "dan",
+      "privacyLink": "Kebijakan Privasi",
+      "registerError": "Pendaftaran gagal. Silakan coba lagi.",
+      "googleError": "Gagal daftar menggunakan Google.",
+      "otpSentInfo": "Kode verifikasi 6 digit telah dikirim. Cek console backend (mode development)."
+    },
+    "verifyEmail": {
+      "title": "Verifikasi Email",
+      "subtitlePrefix": "Masukkan kode verifikasi yang dikirim ke",
+      "otpLabel": "Kode Verifikasi (OTP)",
+      "submit": "Verifikasi",
+      "submitting": "Memverifikasi...",
+      "resend": "Kirim ulang kode",
+      "resending": "Mengirim...",
+      "changeEmail": "Ganti email",
+      "invalidOtp": "Kode verifikasi tidak valid.",
+      "resendError": "Gagal mengirim ulang kode.",
+      "resendSuccess": "Kode verifikasi baru telah dikirim."
+    }
+  },
+  "becomeVendor": {
+    "badge": "Kemitraan Aurora Time Space",
+    "title": "Jadi Vendor & Buka Venue",
+    "subtitle": "Lengkapi profil bisnis, lokasi venue, serta unggah proposal dan bukti kepemilikan/hak kelola. Setelah ditinjau dan disetujui admin, akun Anda akan otomatis menjadi Vendor.",
+    "alreadyVendor": {
+      "title": "Akun Anda Sudah Terdaftar sebagai Vendor",
+      "desc": "Dashboard Vendor sudah terbuka. Anda dapat mengelola venue, ruangan, jadwal, serta booking pelanggan langsung dari Portal Vendor.",
+      "cta": "Buka Dashboard Vendor"
+    },
+    "pending": {
+      "title": "Pengajuan Sedang Ditinjau",
+      "desc": "Tim admin sedang memverifikasi data dan dokumen legalitas venue Anda. Dashboard Vendor akan otomatis terbuka setelah disetujui.",
+      "badge": "Menunggu Persetujuan",
+      "viewLocation": "Lihat Lokasi",
+      "proposalDoc": "Proposal Venue (PDF)",
+      "proofDoc": "Bukti Kepemilikan / Hak Kelola",
+      "submittedAt": "Diajukan pada {date}",
+      "backToSpaces": "Kembali ke Eksplorasi Ruang",
+      "checkStatus": "Periksa Status Terbaru",
+      "stillPending": "Status pengajuan masih menunggu peninjauan admin.",
+      "approvedToast": "Pengajuan Anda telah disetujui! Akun Anda kini berstatus Vendor."
+    },
+    "approved": {
+      "title": "Pengajuan Vendor Disetujui!",
+      "descBefore": "Akun Anda telah aktif sebagai Vendor dan venue",
+      "descAfter": "telah dibuat.",
+      "cta": "Buka Dashboard Vendor"
+    },
+    "rejected": {
+      "title": "Pengajuan Sebelumnya Ditolak",
+      "defaultReason": "Silakan perbaiki data atau dokumen Anda lalu ajukan kembali."
+    },
+    "fields": {
+      "businessName": "Nama Bisnis",
+      "venueName": "Nama Venue",
+      "ownershipType": "Status Kepemilikan",
+      "phoneNumber": "Nomor Telepon",
+      "city": "Kota",
+      "googleMaps": "Google Maps",
+      "address": "Alamat Venue",
+      "description": "Deskripsi"
+    },
+    "form": {
+      "title": "Formulir Pengajuan Vendor & Venue",
+      "businessNameLabel": "Nama Bisnis / Badan Usaha *",
+      "businessNamePlaceholder": "Contoh: PT Aurora Ruang Kreatif",
+      "venueNameLabel": "Nama Venue Pertama *",
+      "venueNamePlaceholder": "Contoh: Aurora Hub Kemang",
+      "ownershipTypeLabel": "Status Kepemilikan / Pengelolaan *",
+      "ownershipOwner": "Pemilik Langsung",
+      "ownershipManager": "Pengelola Resmi (Sewa / Kuasa)",
+      "phoneLabel": "Nomor Telepon *",
+      "phonePlaceholder": "Contoh: 081234567890",
+      "cityLabel": "Kota *",
+      "cityPlaceholder": "Contoh: Jakarta Selatan",
+      "googleMapsLabel": "Link Google Maps Venue *",
+      "addressLabel": "Alamat Lengkap Venue *",
+      "addressPlaceholder": "Contoh: Jl. Kemang Raya No. 12, Jakarta Selatan",
+      "descriptionLabel": "Deskripsi Singkat Venue (Opsional)",
+      "descriptionPlaceholder": "Ceritakan fasilitas utama, jenis ruangan yang tersedia, atau keunggulan venue Anda...",
+      "documentsTitle": "Dokumen Verifikasi (Maks. 10 MB / file)",
+      "documentsSubtitle": "Unggah proposal profil venue dan bukti kepemilikan atau surat izin pengelolaan agar admin dapat memverifikasi pengajuan Anda.",
+      "uploadedBadge": "Terunggah",
+      "uploading": "Mengunggah...",
+      "proposalTitle": "Proposal Venue (PDF) *",
+      "proposalHint": "Format: .PDF (maks. 10 MB). Berisi profil venue, foto ruangan, & daftar fasilitas.",
+      "proposalChoose": "Pilih File PDF",
+      "proposalReplace": "Ganti File Proposal",
+      "proposalView": "Lihat Proposal PDF",
+      "proofTitle": "Bukti Kepemilikan / Hak Kelola *",
+      "proofHint": "Format: .PDF, .JPG, .PNG, .WEBP (maks. 10 MB). Misal: sertifikat, PBB, atau surat kontrak sewa.",
+      "proofChoose": "Pilih Dokumen",
+      "proofReplace": "Ganti Bukti Kepemilikan",
+      "proofView": "Lihat Bukti Kepemilikan",
+      "termsLabel": "Saya menyatakan bahwa seluruh data dan dokumen yang diunggah adalah benar dan sah, serta menyetujui ketentuan kemitraan dan verifikasi Aurora Time Space.",
+      "submit": "Kirim Pengajuan Vendor",
+      "submitting": "Mengirim Pengajuan..."
+    },
+    "toasts": {
+      "proposalTypeError": "Proposal venue wajib berformat PDF (.pdf).",
+      "proofTypeError": "Bukti kepemilikan harus berformat PDF, JPG, PNG, atau WEBP.",
+      "fileSizeError": "Ukuran dokumen maksimal 10 MB.",
+      "uploadHttpError": "Upload dokumen gagal (HTTP {status})",
+      "proposalSuccess": "Proposal PDF berhasil diunggah.",
+      "proofSuccess": "Bukti kepemilikan berhasil diunggah.",
+      "uploadError": "Gagal mengunggah dokumen.",
+      "submitSuccess": "Pengajuan vendor berhasil dikirim dan sedang menunggu persetujuan admin.",
+      "submitError": "Gagal mengirim pengajuan vendor."
+    }
+  },
+  "dashboardNav": {
+    "user": {
+      "title": "Dashboard Pengguna",
+      "ariaLabel": "Navigasi dashboard pengguna",
+      "dashboard": "Dashboard",
+      "exploreSpaces": "Eksplorasi Ruang",
+      "profile": "Profil",
+      "adminTooltip": "Dashboard Admin",
+      "vendorPortalTooltip": "Portal Vendor",
+      "becomeVendorTooltip": "Promosikan tempatmu! Jadilah salah satu vendor kami!"
+    },
+    "vendor": {
+      "title": "Dashboard Vendor",
+      "ariaLabel": "Navigasi dashboard vendor",
+      "overview": "Overview & Check-In",
+      "venues": "Venue & Lokasi",
+      "spaces": "Ruangan & Alat Tambahan",
+      "schedule": "Maintenance & Kalender",
+      "bookings": "Pendapatan & Pesanan",
+      "profile": "Profil",
+      "backToUserTooltip": "Kembali ke Dashboard Pengguna",
+      "adminTooltip": "Dashboard Admin"
+    },
+    "admin": {
+      "title": "Dashboard Admin",
+      "ariaLabel": "Navigasi dashboard admin",
+      "overview": "Overview & Moderasi",
+      "vendorApplications": "Pengajuan Vendor",
+      "venues": "Verifikasi Mitra",
+      "spaces": "Audit Katalog Ruang",
+      "transactions": "Transaksi Mitra",
+      "users": "Pengguna & Mitra",
+      "ai": "Pengaturan Agen AI",
+      "profile": "Profil",
+      "userTooltip": "Dashboard Pengguna",
+      "vendorTooltip": "Dashboard Vendor"
+    }
+  },
+  "ai": {
+    "openButton": "Tanya Aura AI",
+    "closeButton": "Tutup Aura AI",
+    "drawerAriaLabel": "Asisten Aura AI",
+    "headerTitle": "Aura AI • Asisten Ruang",
+    "headerSubtitle": "Database Grounded + Midtrans Booking",
+    "resetChat": "Mulai percakapan baru",
+    "closeChat": "Tutup chat",
+    "loginRequiredTitle": "Login Diperlukan untuk Konsultasi AI",
+    "loginRequiredDesc": "Silakan masuk atau daftarkan akun terlebih dahulu untuk mencari ruangan, cek jadwal kosong, dan booking via Aura AI.",
+    "welcomePrefix": "Halo! Saya",
+    "welcomeSuffix": ". Sebutkan kategori ruangan (Meeting Room, Coworking, atau Studio Musik), kota, kapasitas, dan jadwal yang Anda cari.",
+    "typing": "Aura AI sedang mengetik...",
+    "placeholder": "Tanya jadwal, harga, atau booking...",
+    "sendMessage": "Kirim pesan",
+    "quickPrompts": [
+      "Carikan meeting room di Denpasar",
+      "Studio musik kapasitas 6 orang",
+      "Coworking space termurah"
+    ],
+    "card": {
+      "maxCapacity": "Maks. {count} org",
+      "perHour": "/jam",
+      "paymentLinkMissing": "Tautan pembayaran Midtrans tidak tersedia.",
+      "remaining": "Sisa {time}",
+      "total": "Total",
+      "payNow": "Bayar Sekarang via Midtrans",
+      "eTicketConfirmed": "E-Ticket Terkonfirmasi",
+      "totalPaid": "Total Lunas: {amount}",
+      "guardrail": "Guardrail ({category}):"
+    }
+  },
+  "spaces": {
+    "catalog": {
+      "title": "Katalog Ruangan & Studio",
+      "subtitle": "Filter berdasarkan kategori, kota, dan batas tarif per jam.",
+      "totalAvailable": "Total {count} ruangan tersedia",
+      "showing": "Menampilkan {count} ruangan",
+      "emptyTitle": "Tidak ada ruangan yang sesuai dengan filter Anda",
+      "emptyDesc": "Coba naikkan batas tarif per jam atau kembalikan filter ke pengaturan awal untuk melihat semua ruangan tersedia.",
+      "resetAll": "Reset Semua Filter"
+    },
+    "filters": {
+      "title": "Filter Pencarian",
+      "reset": "Reset",
+      "searchLabel": "Cari Nama / Gedung",
+      "searchPlaceholder": "Contoh: Nakula, Bima...",
+      "categoryLabel": "Kategori",
+      "allCategories": "Semua Kategori",
+      "cityLabel": "Kota",
+      "allCities": "Semua Kota",
+      "maxBudgetLabel": "Maks. Tarif/Jam"
+    },
+    "card": {
+      "maxCapacity": "Maks. {count} org",
+      "newRating": "Baru",
+      "reviews": "({count} ulasan)",
+      "perHour": "/jam",
+      "viewDetail": "Lihat Detail"
+    },
+    "detail": {
+      "backToCatalog": "Kembali ke Katalog Ruang",
+      "home": "Beranda",
+      "catalog": "Katalog Ruang",
+      "verified": "Terverifikasi",
+      "reviewsCount": "({count} ulasan)",
+      "maxCapacity": "Maks. {count} Orang",
+      "rentalRate": "Tarif Sewa",
+      "perHour": "/ jam",
+      "facilitiesTitle": "Deskripsi & Spesifikasi Fasilitas",
+      "includedTitle": "Peralatan & Fasilitas Termasuk",
+      "addonsTitle": "Alat & Layanan Tambahan",
+      "addonsSubtitle": "Tambahkan perlengkapan pendukung sesuai kebutuhan acara atau sesi Anda.",
+      "addonsSelected": "{count} item dipilih",
+      "unitHour": "jam",
+      "unitSession": "sesi",
+      "decreaseItem": "Kurangi {name}",
+      "increaseItem": "Tambah {name}",
+      "reviewsTitle": "Ulasan Penyewa Terverifikasi",
+      "reviewsSubtitle": "Hanya pengguna dengan sesi selesai yang dapat memberikan ulasan.",
+      "reviewsSummary": "/ 5.0 ({count} ulasan)",
+      "noReviews": "Belum ada ulasan untuk ruangan ini.",
+      "verifiedSession": "Sesi Terverifikasi",
+      "ratingAria": "Rating {rating} dari 5"
+    },
+    "slots": {
+      "title": "Kalender Ketersediaan Slot",
+      "subtitle": "Periksa slot jam yang kosong secara real-time. Login diperlukan untuk mengunci jadwal.",
+      "pickDateAria": "Pilih tanggal sewa",
+      "legendAvailable": "Kosong",
+      "legendSelected": "Dipilih",
+      "legendLocked": "Dikunci User Lain (15m)",
+      "legendBooked": "Terisi / Maintenance",
+      "noSlots": "Tidak ada slot operasional yang tersedia untuk tanggal ini.",
+      "maintenanceMsg": "Slot {label} sedang dalam jadwal maintenance.",
+      "bookedMsg": "Slot {label} sudah terisi.",
+      "lockedMsg": "Slot {label} sedang dikunci pengguna lain (menunggu pembayaran 15 menit).",
+      "statusMaintenance": "Maintenance",
+      "statusBooked": "Terisi",
+      "statusHold": "Hold 15m",
+      "statusSelected": "Dipilih",
+      "statusAvailable": "Kosong"
+    },
+    "summary": {
+      "title": "Estimasi Biaya Sewa",
+      "date": "Tanggal",
+      "duration": "Durasi Sewa",
+      "hours": "{count} Jam",
+      "selectedSlots": "Slot Terpilih:",
+      "noSlotsSelected": "Belum ada slot dipilih",
+      "addonsLabel": "Alat Tambahan:",
+      "roomSubtotal": "Sewa Ruangan ({count} jam)",
+      "totalEstimate": "Total Estimasi",
+      "submitting": "Memproses Booking...",
+      "ctaLockAndPay": "Kunci Slot & Bayar",
+      "ctaLoginToBook": "Masuk untuk Kunci Slot",
+      "loggedInNote": "Masuk sebagai {name}. Slot akan dikunci selama 15 menit untuk menyelesaikan pembayaran Midtrans.",
+      "guestNote": "Anda sedang menjelajah sebagai Guest. Masuk atau daftar akun terlebih dahulu untuk mengunci jadwal selama 15 menit."
+    }
+  },
+  "userDashboard": {
+    "greeting": "Hi, {name}",
+    "defaultName": "Pengguna",
+    "defaultTenant": "Penyewa",
+    "newBooking": "Pesan Baru",
+    "summary": {
+      "pending": "Menunggu Pembayaran",
+      "active": "E-Ticket Siap Digunakan",
+      "completed": "Riwayat Sesi Selesai"
+    },
+    "tabs": {
+      "all": "Semua ({count})",
+      "confirmed": "Tiket Aktif ({count})",
+      "pending": "Menunggu Bayar ({count})",
+      "history": "Riwayat ({count})"
+    },
+    "emptyTitle": "Belum ada pesanan pada kategori ini",
+    "emptyDesc": "Jelajahi katalog ruang rapat, coworking space, dan studio musik yang tersedia.",
+    "findSpaces": "Cari Ruangan Sekarang",
+    "status": {
+      "LOCKED": "Terkunci",
+      "CONFIRMED": "Tiket Aktif",
+      "PENDING_PAYMENT": "Menunggu Pembayaran",
+      "COMPLETED": "Selesai",
+      "CANCELLED": "Dibatalkan",
+      "EXPIRED": "Kedaluwarsa"
+    },
+    "card": {
+      "schedule": "Jadwal:",
+      "time": "Jam:",
+      "hours": "({count} jam)",
+      "totalPayment": "Total Pembayaran",
+      "viewTicket": "Lihat E-Ticket",
+      "remaining": "Sisa {time}",
+      "continuePay": "Lanjutkan Bayar (Midtrans)",
+      "cancel": "Batalkan",
+      "reviewed": "Sudah Diulas",
+      "writeReview": "Beri Ulasan",
+      "bookAgain": "Pesan Lagi"
+    },
+    "eTicket": {
+      "confirmedBadge": "E-Ticket Terkonfirmasi",
+      "checkInCode": "Kode Check-in Lokasi",
+      "instruction": "Tunjukkan kode ini kepada petugas resepsionis saat tiba",
+      "tenantName": "Nama Penyewa",
+      "date": "Tanggal",
+      "time": "Waktu Sewa",
+      "city": "Kota",
+      "totalPaid": "Total Dibayar",
+      "paidBadge": "(Lunas)",
+      "done": "Selesai"
+    },
+    "review": {
+      "heading": "Ulasan Sesi #{code}",
+      "ratingLabel": "Penilaian Kualitas Ruangan & Fasilitas",
+      "starAria": "Beri {count} bintang",
+      "commentLabel": "Pengalaman Anda Menggunakan Ruangan",
+      "commentPlaceholder": "Ceritakan kebersihan ruangan, kestabilan Wi-Fi, atau kelengkapan alat tambahan yang Anda gunakan...",
+      "submit": "Kirim Ulasan",
+      "savedToast": "Ulasan Anda berhasil disimpan. Terima kasih!",
+      "errorToast": "Gagal menyimpan ulasan."
+    },
+    "payment": {
+      "openedTab": "Silakan selesaikan pembayaran #{code} di tab Midtrans.",
+      "linkMissing": "Tautan pembayaran Midtrans tidak tersedia untuk booking ini."
+    }
+  },
+  "profile": {
+    "title": "Profil Pengguna",
+    "subtitle": "Kelola biodata diri, kontak, keamanan kata sandi, dan pengaturan akun.",
+    "emptyTitle": "Profil tidak ditemukan",
+    "emptyDesc": "Silakan login ulang untuk memuat data profil Anda.",
+    "choosePhoto": "Pilih Foto",
+    "removePhoto": "Hapus Foto ke Default",
+    "photoHint": "Besar file: maksimum 5 Megabytes. Ekstensi file yang diperbolehkan: .JPG .JPEG .PNG .WEBP",
+    "changePassword": "Ubah Password",
+    "createPassword": "Buat Sandi",
+    "bioTitle": "Ubah Biodata Diri",
+    "nameLabel": "Nama",
+    "contactTitle": "Ubah Kontak",
+    "emailLabel": "Email",
+    "verified": "Terverifikasi",
+    "phoneLabel": "Nomor HP",
+    "phoneEmpty": "Belum ditambahkan",
+    "edit": "Ubah",
+    "redZoneTitle": "Red Zone — Hapus Akun",
+    "redZoneDesc": "Menghapus akun akan menghapus seluruh data profil, riwayat percakapan Aura AI, dan akses booking Anda secara permanen. Tindakan ini tidak dapat dibatalkan.",
+    "deleteAccount": "Hapus Akun",
+    "nameModal": {
+      "title": "Ubah Nama",
+      "desc": "Pastikan nama sesuai agar memudahkan proses check-in di lokasi.",
+      "label": "Nama Lengkap",
+      "saving": "Menyimpan..."
+    },
+    "emailModal": {
+      "step1Title": "Verifikasi Email Lama",
+      "step1Desc": "Untuk keamanan, kami akan mengirim kode verifikasi 6 digit ke email Anda saat ini ({email}).",
+      "sendOtp": "Kirim Kode Verifikasi",
+      "sendingOtp": "Mengirim Kode...",
+      "step2Title": "Masukkan Kode & Email Baru",
+      "step2Desc": "Masukkan kode 6 digit yang dikirim ke {email}, lalu masukkan alamat email baru Anda.",
+      "otpLabel": "Kode Verifikasi (6 Digit)",
+      "newEmailLabel": "Email Baru",
+      "resendOtp": "Kirim Ulang Kode",
+      "saveNewEmail": "Simpan Email Baru"
+    },
+    "phoneModal": {
+      "title": "Ubah Nomor HP",
+      "desc": "Masukkan nomor HP aktif Anda (contoh: 081234567890).",
+      "label": "Nomor HP",
+      "saving": "Menyimpan..."
+    },
+    "passwordModal": {
+      "changeTitle": "Ubah Password",
+      "createTitle": "Buat Sandi Baru",
+      "changeDesc": "Masukkan password saat ini dan password baru minimal 8 karakter.",
+      "createDesc": "Anda login menggunakan Google. Buat kata sandi agar juga dapat masuk menggunakan email.",
+      "currentLabel": "Password Saat Ini",
+      "newLabel": "Password Baru",
+      "confirmLabel": "Konfirmasi Password Baru",
+      "saving": "Menyimpan...",
+      "save": "Simpan Password"
+    },
+    "deleteModal": {
+      "step1Title": "Hapus Akun Secara Permanen?",
+      "step1Desc": "Semua data akun, riwayat booking, dan percakapan Aura AI Anda akan dihapus permanen dan tidak bisa dikembalikan.",
+      "continue": "Lanjutkan",
+      "step2Title": "Peringatan terakhir! Apakah anda yakin ingin menghapus akun anda?",
+      "step2Desc": "Ketik HAPUS di bawah ini untuk mengonfirmasi penghapusan akun permanen.",
+      "confirmLabel": "Ketik HAPUS",
+      "passwordLabel": "Password Akun",
+      "deleting": "Menghapus...",
+      "confirmDelete": "Ya, Hapus Akun Permanen"
+    },
+    "toasts": {
+      "avatarFormatError": "Format foto harus .JPG, .JPEG, .PNG, atau .WEBP.",
+      "avatarSizeError": "Ukuran foto maksimal 5 MB.",
+      "avatarUploadError": "Upload foto gagal (HTTP {status})",
+      "avatarUpdateError": "Gagal memperbarui foto profil.",
+      "avatarUpdated": "Foto profil berhasil diperbarui.",
+      "avatarRemoveError": "Gagal menghapus foto profil.",
+      "avatarReset": "Foto profil dikembalikan ke default.",
+      "nameUpdateError": "Gagal memperbarui nama.",
+      "nameUpdated": "Nama berhasil diperbarui.",
+      "otpSent": "Kode verifikasi 6 digit dikirim ke {email} (cek console/inbox).",
+      "otpSendError": "Gagal mengirim kode verifikasi.",
+      "emailUpdated": "Email berhasil diperbarui.",
+      "emailUpdateError": "Gagal mengubah email.",
+      "phoneUpdated": "Nomor HP berhasil diperbarui.",
+      "phoneUpdateError": "Gagal memperbarui nomor HP.",
+      "passwordMin": "Password baru minimal 8 karakter.",
+      "passwordMismatch": "Konfirmasi password tidak cocok.",
+      "passwordChanged": "Password berhasil diubah.",
+      "passwordChangeError": "Gagal mengubah password.",
+      "passwordCreated": "Kata sandi berhasil dibuat.",
+      "passwordSaveError": "Gagal menyimpan password.",
+      "deleteConfirmError": "Ketik \"HAPUS\" untuk mengonfirmasi penghapusan akun.",
+      "deleteSuccess": "Akun Anda telah dihapus secara permanen.",
+      "deleteError": "Gagal menghapus akun."
+    }
+  },
+  "vendorOverview": {
+    "title": "Operasional & Check-in Lokasi",
+    "activeVenues": "Venue aktif: {names}",
+    "subtitleFallback": "Kelola verifikasi E-Ticket penyewa dan unit ruangan Anda.",
+    "addVenue": "Tambah Venue",
+    "addSpace": "Tambah Unit Ruang",
+    "stats": {
+      "activeBookings": "Booking Aktif",
+      "confirmedSessions": "sesi terkonfirmasi",
+      "confirmedRevenue": "Pendapatan Terkonfirmasi",
+      "registeredSpaces": "Unit Ruangan Terdaftar",
+      "liveSpaces": "ruangan ({count} tayang)"
+    },
+    "checkInSectionTitle": "Booking Terkonfirmasi (Siap Check-in)",
+    "emptyCheckInTitle": "Belum ada jadwal check-in aktif.",
+    "emptyCheckInDesc": "Pesanan penyewa yang sudah dibayar akan muncul di daftar ini.",
+    "confirmedBadge": "Terkonfirmasi",
+    "hours": "({count} jam)",
+    "checkInNow": "Check-in Sekarang",
+    "spaceStatusTitle": "Status Pengajuan Ruangan",
+    "perHour": "/jam",
+    "status": {
+      "APPROVED": "Tayang",
+      "PENDING_REVIEW": "Menunggu Review",
+      "REJECTED": "Ditolak"
+    },
+    "ticketForm": {
+      "title": "Validasi Check-in E-Ticket Penyewa",
+      "subtitle": "Masukkan kode booking yang ditunjukkan penyewa (contoh:",
+      "ariaLabel": "Kode booking penyewa",
+      "placeholder": "Ketik kode booking (ATS-2026-...)",
+      "verifying": "Memverifikasi...",
+      "verify": "Verifikasi Tiket"
+    },
+    "toasts": {
+      "venueAdded": "Venue \"{name}\" berhasil ditambahkan.",
+      "venueAddError": "Gagal menambahkan venue.",
+      "spaceSubmitted": "Ruangan \"{name}\" berhasil diajukan dan menunggu verifikasi Admin.",
+      "spaceSubmitError": "Gagal mengajukan ruangan.",
+      "enterCodeFirst": "Masukkan kode booking terlebih dahulu sebelum melakukan verifikasi.",
+      "checkInSuccess": "Check-in berhasil! Kode {code} ({spaceName}) telah diverifikasi.",
+      "checkInError": "Verifikasi tiket gagal."
+    }
+  },
+  "vendorVenues": {
+    "title": "Manajemen Lokasi & Venue",
+    "subtitle": "Kelola seluruh lokasi atau gedung usaha yang Anda miliki. Satu akun vendor dapat mengelola banyak venue.",
+    "addVenue": "Tambah Venue",
+    "emptyTitle": "Belum ada venue terdaftar.",
+    "emptyDesc": "Tambahkan venue pertama Anda agar dapat mengajukan unit ruangan.",
+    "verified": "Terverifikasi",
+    "pending": "Pending",
+    "spaceUnits": "unit ruang",
+    "editAria": "Edit {name}",
+    "deleteAria": "Hapus {name}",
+    "deleteConfirm": "Hapus venue \"{name}\"? Semua unit ruangan di venue ini juga akan terhapus.",
+    "toasts": {
+      "created": "Venue \"{name}\" berhasil ditambahkan.",
+      "createError": "Gagal menambahkan venue.",
+      "updated": "Venue \"{name}\" berhasil diperbarui.",
+      "updateError": "Gagal memperbarui venue.",
+      "deleted": "Venue berhasil dihapus.",
+      "deleteError": "Gagal menghapus venue."
+    }
+  },
+  "vendorSpaces": {
+    "title": "Manajemen Unit Ruangan & Alat Tambahan",
+    "subtitle": "Kelola daftar ruangan venue beserta katalog perlengkapan sewa tambahan (Additional Items).",
+    "addVenue": "Tambah Venue",
+    "addSpace": "Tambah Unit Ruang",
+    "registeredVenuesTitle": "Venue Terdaftar",
+    "registeredVenuesSubtitle": "Buat minimal satu venue sebelum menambahkan unit ruangan.",
+    "noVenuesHint": "Belum ada venue. Klik \"Tambah Venue\" untuk membuat lokasi pertama Anda.",
+    "emptyTitle": "Belum ada unit ruangan terdaftar.",
+    "emptyDesc": "Tambahkan unit ruangan pertama Anda untuk mulai menerima booking.",
+    "maxCapacity": "Maks. {count} org",
+    "perHour": "/jam",
+    "addonsHeading": "Alat & Layanan Tambahan — {name}",
+    "addonsSubtitle": "Item di bawah ini akan tampil sebagai add-on opsional saat penyewa memesan ruangan.",
+    "noAddons": "Belum ada alat tambahan untuk ruangan ini.",
+    "unitHour": "jam",
+    "unitSession": "sesi",
+    "maxQty": "Maks. {count} unit",
+    "status": {
+      "APPROVED": "Aktif / Tayang",
+      "PENDING_REVIEW": "Menunggu Verifikasi",
+      "REJECTED": "Ditolak"
+    },
+    "toasts": {
+      "venueCreated": "Venue \"{name}\" berhasil ditambahkan.",
+      "venueCreateError": "Gagal menambahkan venue.",
+      "venueUpdated": "Venue \"{name}\" berhasil diperbarui.",
+      "venueUpdateError": "Gagal memperbarui venue.",
+      "spaceCreated": "Ruangan \"{name}\" berhasil ditambahkan.",
+      "spaceCreateError": "Gagal menambahkan ruangan.",
+      "spaceUpdated": "Ruangan \"{name}\" berhasil diperbarui.",
+      "spaceUpdateError": "Gagal memperbarui ruangan.",
+      "addonSaved": "Alat tambahan berhasil disimpan.",
+      "addonSaveError": "Gagal menambah alat tambahan.",
+      "addonDeleted": "Alat tambahan dihapus.",
+      "addonDeleteError": "Gagal menghapus alat tambahan."
+    }
+  },
+  "vendorSchedule": {
+    "title": "Kalender Okupansi & Blokir Maintenance",
+    "subtitle": "Pantau jadwal terisi penyewa dan kunci slot jam tertentu untuk kebutuhan perawatan ruangan.",
+    "pickSpaceAria": "Pilih ruangan",
+    "pickDateAria": "Pilih tanggal",
+    "emptyTitle": "Data ruangan belum tersedia.",
+    "emptyDesc": "Tambahkan unit ruangan terlebih dahulu untuk mengelola jadwal okupansi.",
+    "legendAvailable": "Kosong (klik untuk blokir)",
+    "legendMaintenance": "Maintenance (klik untuk buka)",
+    "legendOccupied": "Terisi / Dikunci Penyewa",
+    "statusMaintenance": "Maintenance",
+    "statusLocked": "Dikunci",
+    "statusBooked": "Terisi",
+    "statusAvailable": "Kosong",
+    "defaultReason": "Perawatan ruangan",
+    "toasts": {
+      "blocked": "Slot berhasil diblokir untuk maintenance.",
+      "blockError": "Gagal memblokir slot.",
+      "unblocked": "Blokir maintenance dibuka.",
+      "unblockError": "Gagal membuka blokir slot."
+    }
+  },
+  "vendorBookings": {
+    "title": "Riwayat Pesanan & Rekap Pendapatan",
+    "subtitle": "Laporan seluruh transaksi penyewaan ruangan dan estimasi pencairan dana venue.",
+    "stats": {
+      "grossRevenue": "Pendapatan Kotor (Lunas)",
+      "platformFee": "Biaya Layanan Platform (5%)",
+      "netPayout": "Pendapatan Bersih Mitra"
+    },
+    "filterAll": "Semua",
+    "searchPlaceholder": "Cari kode booking / ruang...",
+    "emptyTitle": "Tidak ada pesanan ditemukan",
+    "emptyDesc": "Belum ada transaksi yang sesuai dengan filter atau pencarian Anda.",
+    "table": {
+      "code": "Kode Booking",
+      "space": "Ruangan",
+      "schedule": "Jadwal",
+      "total": "Total",
+      "status": "Status"
+    },
+    "status": {
+      "LOCKED": "Terkunci",
+      "CONFIRMED": "Terkonfirmasi",
+      "PENDING_PAYMENT": "Menunggu Bayar",
+      "COMPLETED": "Selesai",
+      "CANCELLED": "Dibatalkan",
+      "EXPIRED": "Kedaluwarsa"
+    }
+  },
+  "vendorModals": {
+    "venue": {
+      "editTitle": "Edit Data Venue",
+      "createTitle": "Tambah Venue Baru",
+      "desc": "Venue adalah lokasi gedung/properti tempat unit ruangan Anda berada.",
+      "nameLabel": "Nama Venue",
+      "namePlaceholder": "Contoh: Aurora Creative Hub",
+      "cityLabel": "Kota",
+      "cityPlaceholder": "Contoh: Jakarta Selatan",
+      "addressLabel": "Alamat Lengkap",
+      "addressPlaceholder": "Contoh: Jl. Kemang Raya No. 45, Jakarta Selatan",
+      "descLabel": "Deskripsi Venue (Opsional)",
+      "descPlaceholder": "Informasi singkat tentang lokasi, akses parkir, atau fasilitas gedung...",
+      "saving": "Menyimpan...",
+      "saveChanges": "Simpan Perubahan",
+      "saveNew": "Simpan Venue"
+    },
+    "space": {
+      "editTitle": "Edit Unit Ruangan",
+      "createTitle": "Ajukan Unit Ruangan Baru",
+      "editDesc": "Perbarui detail ruangan, tarif sewa, kapasitas, dan foto ruangan.",
+      "createDesc": "Ruangan baru akan berstatus PENDING_REVIEW sebelum diverifikasi Admin.",
+      "venueLabel": "Pilih Venue",
+      "nameLabel": "Nama Ruangan",
+      "namePlaceholder": "Contoh: Arjuna Pod Meeting Room",
+      "descLabel": "Deskripsi Ruangan",
+      "descPlaceholder": "Jelaskan fasilitas utama dan keunggulan ruangan...",
+      "categoryLabel": "Kategori",
+      "priceLabel": "Tarif / Jam (Rp)",
+      "capacityLabel": "Kapasitas (Org)",
+      "photosLabel": "Foto Ruangan (Maks. {max} Gambar)",
+      "photosCount": "{count}/{max} terpasang",
+      "primaryBadge": "Utama",
+      "removePhotoAria": "Hapus {name}",
+      "uploading": "Mengunggah...",
+      "addPhoto": "Tambah Foto",
+      "defaultPhotoName": "Foto Utama",
+      "maxPhotosNotice": "Maksimal {max} gambar per ruangan sudah tercapai.",
+      "invalidFormatNotice": "Format gambar harus JPG, PNG, atau WebP.",
+      "maxSizeNotice": "Ukuran {name} melebihi batas 5 MB.",
+      "uploadHttpError": "Upload gagal (HTTP {status})",
+      "uploadError": "Gagal mengunggah gambar ke storage.",
+      "saving": "Menyimpan...",
+      "saveChanges": "Simpan Perubahan",
+      "submitNew": "Ajukan Ruangan"
+    },
+    "addon": {
+      "title": "Tambah Alat / Layanan Baru ke Ruangan Ini",
+      "nameLabel": "Nama Alat / Layanan",
+      "namePlaceholder": "Contoh: Wireless Clip-on Mic",
+      "priceLabel": "Tarif Sewa (Rp)",
+      "billingLabel": "Skema Hitung",
+      "perBooking": "Flat per Sesi",
+      "perHour": "Per Jam",
+      "maxQtyLabel": "Maksimal Unit per Booking",
+      "notesLabel": "Catatan Spesifikasi (Opsional)",
+      "notesPlaceholder": "Contoh: Sudah termasuk 2 baterai cadangan",
+      "saving": "Menyimpan...",
+      "save": "Simpan Alat Tambahan"
+    }
+  },
+  "admin": {
+    "overview": {
+      "title": "Ringkasan Platform & Antrean Moderasi",
+      "subtitle": "Pantau metrik GMV, pengguna, aktivitas Aura AI, dan verifikasi pengajuan ruangan baru.",
+      "manageAiCta": "Kelola Aura AI →",
+      "stats": {
+        "gmv": "Total GMV Platform",
+        "pendingSpaces": "Ruangan Menunggu Review",
+        "liveCount": "/ {count} tayang",
+        "usersAndPartners": "Pengguna & Mitra",
+        "vendorsCount": "({count} vendor)",
+        "aiConversations": "Percakapan & Guardrail AI",
+        "chatsAndBlocks": "chat ({count} blokir)"
+      },
+      "vendorAppBannerTitle": "Pengajuan Vendor Baru",
+      "vendorAppBannerPending": "Ada {count} pengajuan vendor yang menunggu peninjauan dokumen & persetujuan.",
+      "vendorAppBannerEmpty": "Tidak ada pengajuan vendor baru yang menunggu persetujuan saat ini.",
+      "reviewVendorAppsCta": "Tinjau Pengajuan Vendor →",
+      "queueTitle": "Antrean Moderasi Ruangan ({count})",
+      "allCatalogLink": "Semua Katalog Ruang →",
+      "emptyQueueTitle": "Tidak ada antrean moderasi.",
+      "emptyQueueDesc": "Seluruh pengajuan ruangan vendor sudah ditinjau.",
+      "pendingBadge": "Pending Review",
+      "perHour": "/jam",
+      "maxCapacity": "Maks. {count} org",
+      "approve": "Setujui",
+      "reject": "Tolak",
+      "defaultRejectReason": "Kelengkapan informasi belum memenuhi standar.",
+      "toasts": {
+        "moderated": "Ruangan \"{name}\" diubah menjadi {status}.",
+        "moderateError": "Gagal memoderasi ruangan."
+      }
+    },
+    "venues": {
+      "title": "Verifikasi & Manajemen Mitra Venue",
+      "subtitle": "Terima pengajuan venue mitra baru, perbarui detail lokasi, atau revoke/hapus venue yang bermasalah.",
+      "searchPlaceholder": "Cari nama venue, kota, atau email vendor...",
+      "filterAria": "Filter status verifikasi mitra",
+      "filterAll": "Semua Status",
+      "filterPending": "Menunggu Verifikasi",
+      "filterVerified": "Terverifikasi",
+      "emptyTitle": "Tidak ada pengajuan atau data mitra.",
+      "emptyDesc": "Coba ubah filter status atau kata kunci pencarian.",
+      "table": {
+        "venue": "Venue & Lokasi",
+        "owner": "Pemilik (Vendor)",
+        "spaces": "Unit Ruang",
+        "status": "Status",
+        "registered": "Terdaftar",
+        "actions": "Aksi"
+      },
+      "unitsCount": "{count} unit",
+      "approve": "Terima",
+      "revokeVerification": "Batalkan Verifikasi",
+      "editAria": "Edit {name}",
+      "deleteAria": "Hapus {name}",
+      "deleteConfirm": "Hapus/revoke mitra \"{name}\"? Semua unit ruang di venue ini juga akan terhapus.",
+      "dialog": {
+        "title": "Edit Data Mitra / Venue",
+        "desc": "Perbarui informasi lokasi mitra atau ubah status verifikasinya.",
+        "nameLabel": "Nama Venue",
+        "cityLabel": "Kota",
+        "addressLabel": "Alamat Lengkap",
+        "descLabel": "Deskripsi",
+        "verifiedLabel": "Mitra / Venue Terverifikasi",
+        "saving": "Menyimpan...",
+        "save": "Simpan Perubahan"
+      },
+      "toasts": {
+        "updated": "Mitra \"{name}\" berhasil diperbarui.",
+        "updateError": "Gagal memperbarui mitra.",
+        "deleted": "Mitra / venue berhasil dihapus (revoked).",
+        "deleteError": "Gagal menghapus mitra."
+      }
+    },
+    "spaces": {
+      "title": "Audit Katalog Ruang",
+      "subtitle": "Kelola seluruh listing ruangan dan ubah status moderasi.",
+      "filterAll": "Semua",
+      "searchPlaceholder": "Cari ruang atau venue...",
+      "emptyTitle": "Tidak ada ruangan ditemukan",
+      "emptyDesc": "Ubah filter atau kata kunci pencarian Anda.",
+      "table": {
+        "space": "Ruangan",
+        "category": "Kategori",
+        "venueCity": "Venue & Kota",
+        "rate": "Tarif/Jam",
+        "status": "Status",
+        "actions": "Aksi"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "toasts": {
+        "updated": "Status \"{name}\" diubah ke {status}.",
+        "updateError": "Gagal memperbarui status ruang."
+      }
+    },
+    "users": {
+      "title": "Mitra & Manajemen Pengguna",
+      "subtitle": "Kelola role pengguna (USER, VENDOR, ADMIN) dan nomor telepon.",
+      "filterAll": "Semua Role",
+      "searchPlaceholder": "Cari nama atau email...",
+      "emptyTitle": "Tidak ada pengguna ditemukan",
+      "emptyDesc": "Coba ubah filter role atau kata kunci pencarian.",
+      "table": {
+        "nameEmail": "Nama & Email",
+        "phone": "Nomor HP",
+        "verified": "Email Verified",
+        "registered": "Terdaftar",
+        "role": "Role"
+      },
+      "yes": "Ya",
+      "no": "Belum",
+      "roleAria": "Ubah role {name}",
+      "toasts": {
+        "updated": "Role {name} diubah menjadi {role}.",
+        "updateError": "Gagal memperbarui role."
+      }
+    },
+    "transactions": {
+      "title": "Transaksi Midtrans Platform",
+      "subtitle": "Audit seluruh transaksi pembayaran booking dan status settlement.",
+      "filterAll": "Semua",
+      "searchPlaceholder": "Cari kode / penyewa...",
+      "emptyTitle": "Belum ada transaksi",
+      "emptyDesc": "Transaksi booking akan muncul di sini.",
+      "table": {
+        "code": "Kode Booking",
+        "customer": "Penyewa",
+        "spaceVenue": "Ruangan & Venue",
+        "total": "Total",
+        "bookingStatus": "Status Booking",
+        "payment": "Pembayaran",
+        "date": "Tanggal"
+      }
+    },
+    "vendorApps": {
+      "title": "Pengajuan Vendor Baru",
+      "subtitle": "Tinjau pendaftaran user untuk menjadi Vendor dan membuka venue pertama mereka.",
+      "searchPlaceholder": "Cari nama bisnis, venue, kota, atau pemohon...",
+      "statusPending": "Menunggu Persetujuan",
+      "statusApproved": "Disetujui",
+      "statusRejected": "Ditolak",
+      "statusAll": "Semua Status",
+      "badgeApproved": "Disetujui",
+      "badgeRejected": "Ditolak",
+      "badgePending": "Menunggu",
+      "emptyTitle": "Belum ada pengajuan vendor",
+      "emptyDesc": "Tidak ada pengajuan vendor yang cocok dengan filter saat ini.",
+      "table": {
+        "applicant": "Pemohon",
+        "businessVenue": "Bisnis & Venue",
+        "locationDocs": "Lokasi & Dokumen",
+        "status": "Status",
+        "date": "Tanggal",
+        "actions": "Aksi"
+      },
+      "owner": "Pemilik Langsung",
+      "manager": "Pengelola Resmi",
+      "maps": "Maps",
+      "proposalPdf": "Proposal PDF",
+      "proof": "Bukti Milik",
+      "reject": "Tolak",
+      "approve": "Setujui",
+      "processed": "Sudah diproses",
+      "rejectDialog": {
+        "title": "Tolak Pengajuan Vendor",
+        "descBefore": "Berikan alasan penolakan untuk pengajuan",
+        "descBy": "oleh",
+        "placeholder": "Contoh: Alamat venue kurang lengkap atau nomor telepon tidak aktif...",
+        "submit": "Tolak Pengajuan"
+      },
+      "toasts": {
+        "approved": "{name} resmi menjadi Vendor dan venue \"{venue}\" telah dibuat.",
+        "rejected": "Pengajuan dari {name} ditolak.",
+        "error": "Gagal memproses pengajuan."
+      }
+    },
+    "ai": {
+      "title": "Manajemen Aura AI & Guardrail Logs",
+      "subtitle": "Kelola konfigurasi model/persona Aura AI serta pantau percakapan Web dan blokir guardrail.",
+      "emptyConfigTitle": "Konfigurasi AI belum tersedia",
+      "emptyConfigDesc": "Jalankan database seed untuk membuat konfigurasi default Aura AI.",
+      "configTitle": "Konfigurasi Persona & System Prompt Aura AI",
+      "lastUpdated": "Terakhir diperbarui: {date}",
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "nameLabel": "Nama Agen AI",
+      "modelLabel": "Model OpenRouter",
+      "reasoningLabel": "Thinking / Reasoning Effort",
+      "reasoningOptions": {
+        "none": "None (Tanpa Thinking)",
+        "minimal": "Minimal",
+        "low": "Low (Default)",
+        "medium": "Medium",
+        "high": "High",
+        "xhigh": "Extra High"
+      },
+      "personaLabel": "Persona",
+      "systemPromptLabel": "System Prompt",
+      "welcomeLabel": "Pesan Sambutan",
+      "saving": "Menyimpan...",
+      "saveConfig": "Simpan Konfigurasi AI",
+      "conversationsTitle": "Log Percakapan Terbaru ({count})",
+      "emptyConversationsTitle": "Belum ada log percakapan AI",
+      "emptyConversationsDesc": "Percakapan pengguna dari Web akan muncul di sini.",
+      "newConversation": "Percakapan Baru",
+      "guardrailTitle": "Guardrail Block Logs ({count})",
+      "emptyGuardrailTitle": "Belum ada pelanggaran guardrail",
+      "emptyGuardrailDesc": "Pertanyaan di luar domain yang ditolak guardrail akan tercatat di sini.",
+      "table": {
+        "id": "ID",
+        "channel": "Channel",
+        "topic": "Judul / Topik",
+        "externalId": "External Chat ID",
+        "updatedAt": "Diperbarui",
+        "category": "Kategori",
+        "userMessage": "Pesan Pengguna",
+        "reason": "Alasan Blokir",
+        "time": "Waktu"
+      },
+      "toasts": {
+        "saved": "Konfigurasi Aura AI berhasil diperbarui.",
+        "saveError": "Gagal menyimpan konfigurasi AI."
+      }
+    }
+  }
+}

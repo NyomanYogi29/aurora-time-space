@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import type {
   AllowedSpaceImageMime,
   CreateSpaceRequest,
@@ -61,6 +62,9 @@ export function AddNewSpace({
   defaultPrice = "120000",
   submitLabel,
 }: AddNewSpaceProps) {
+  const t = useTranslations("vendorModals.space");
+  const tCommon = useTranslations("common");
+  const tCategory = useTranslations("enums.spaceCategory");
   const isEditMode = Boolean(initialSpace);
   const syncKey = `${open ? "open" : "closed"}-${initialSpace?.id ?? "new"}`;
   const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
@@ -87,7 +91,7 @@ export function AddNewSpace({
           {
             id: `existing-${initialSpace.id}`,
             url: initialSpace.primaryImage,
-            name: "Foto Utama",
+            name: t("defaultPhotoName"),
           },
         ]
       : [],
@@ -114,7 +118,7 @@ export function AddNewSpace({
               {
                 id: `existing-${initialSpace.id}`,
                 url: initialSpace.primaryImage,
-                name: "Foto Utama",
+                name: t("defaultPhotoName"),
               },
             ]
           : [],
@@ -136,9 +140,7 @@ export function AddNewSpace({
 
     const remaining = MAX_SPACE_IMAGES - images.length;
     if (remaining <= 0) {
-      setImageNotice(
-        `Maksimal ${MAX_SPACE_IMAGES} gambar per ruangan sudah tercapai.`,
-      );
+      setImageNotice(t("maxPhotosNotice", { max: MAX_SPACE_IMAGES }));
       e.target.value = "";
       return;
     }
@@ -150,11 +152,11 @@ export function AddNewSpace({
     const uploaded: SpaceImageDraft[] = [];
     for (const file of selectedFiles) {
       if (!ALLOWED_MIME.has(file.type as AllowedSpaceImageMime)) {
-        setImageNotice("Format gambar harus JPG, PNG, atau WebP.");
+        setImageNotice(t("invalidFormatNotice"));
         continue;
       }
       if (file.size > MAX_IMAGE_BYTES) {
-        setImageNotice(`Ukuran ${file.name} melebihi batas 5 MB.`);
+        setImageNotice(t("maxSizeNotice", { name: file.name }));
         continue;
       }
 
@@ -173,7 +175,7 @@ export function AddNewSpace({
         });
 
         if (!uploadRes.ok) {
-          throw new Error(`Upload gagal (HTTP ${uploadRes.status})`);
+          throw new Error(t("uploadHttpError", { status: uploadRes.status }));
         }
 
         uploaded.push({
@@ -183,9 +185,7 @@ export function AddNewSpace({
         });
       } catch (err) {
         setImageNotice(
-          err instanceof Error
-            ? err.message
-            : "Gagal mengunggah gambar ke storage.",
+          err instanceof Error ? err.message : t("uploadError"),
         );
       }
     }
@@ -219,7 +219,7 @@ export function AddNewSpace({
           name: spaceName.trim(),
           description:
             description.trim() ||
-            `${spaceName.trim()} di ${initialSpace.venue.name}.`,
+            `${spaceName.trim()} — ${initialSpace.venue.name}.`,
           category,
           pricePerHour: Number(pricePerHour) || 100000,
           capacity: Math.max(1, Number(capacity) || 4),
@@ -230,8 +230,7 @@ export function AddNewSpace({
         await onCreateSpace({
           venueId: venueId || venues[0]?.id || "",
           name: spaceName.trim(),
-          description:
-            description.trim() || `${spaceName.trim()} siap disewa per jam.`,
+          description: description.trim() || spaceName.trim(),
           category,
           pricePerHour: Number(pricePerHour) || 100000,
           capacity: Math.max(1, Number(capacity) || 4),
@@ -251,12 +250,10 @@ export function AddNewSpace({
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>
-              {isEditMode ? "Edit Unit Ruangan" : "Ajukan Unit Ruangan Baru"}
+              {isEditMode ? t("editTitle") : t("createTitle")}
             </DialogTitle>
             <DialogDescription>
-              {isEditMode
-                ? "Perbarui detail ruangan, tarif sewa, kapasitas, dan foto ruangan."
-                : "Ruangan baru akan berstatus PENDING_REVIEW sebelum diverifikasi Admin."}
+              {isEditMode ? t("editDesc") : t("createDesc")}
             </DialogDescription>
           </DialogHeader>
 
@@ -266,7 +263,7 @@ export function AddNewSpace({
                 htmlFor="modal-space-venue"
                 className="block text-xs font-medium text-(--text-primary)"
               >
-                Pilih Venue
+                {t("venueLabel")}
               </label>
               <Select
                 id="modal-space-venue"
@@ -287,7 +284,7 @@ export function AddNewSpace({
               htmlFor="modal-space-name"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Nama Ruangan
+              {t("nameLabel")}
             </label>
             <Input
               id="modal-space-name"
@@ -295,7 +292,7 @@ export function AddNewSpace({
               required
               value={spaceName}
               onChange={(e) => setSpaceName(e.target.value)}
-              placeholder="Contoh: Arjuna Pod Meeting Room"
+              placeholder={t("namePlaceholder")}
             />
           </div>
 
@@ -304,14 +301,14 @@ export function AddNewSpace({
               htmlFor="modal-space-desc"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Deskripsi Ruangan
+              {t("descLabel")}
             </label>
             <textarea
               id="modal-space-desc"
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Jelaskan fasilitas utama dan keunggulan ruangan..."
+              placeholder={t("descPlaceholder")}
               className="w-full px-3 py-2 text-[13px] rounded-lg border border-(--border-subtle) bg-(--bg-canvas) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
             />
           </div>
@@ -322,16 +319,22 @@ export function AddNewSpace({
                 htmlFor="modal-space-category"
                 className="block text-xs font-medium text-(--text-primary)"
               >
-                Kategori
+                {t("categoryLabel")}
               </label>
               <Select
                 id="modal-space-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as SpaceCategory)}
               >
-                <option value="MEETING_ROOM">Meeting Room</option>
-                <option value="COWORKING_SPACE">Coworking Space</option>
-                <option value="MUSIC_STUDIO">Music Studio</option>
+                <option value="MEETING_ROOM">
+                  {tCategory("MEETING_ROOM")}
+                </option>
+                <option value="COWORKING_SPACE">
+                  {tCategory("COWORKING_SPACE")}
+                </option>
+                <option value="MUSIC_STUDIO">
+                  {tCategory("MUSIC_STUDIO")}
+                </option>
               </Select>
             </div>
 
@@ -340,7 +343,7 @@ export function AddNewSpace({
                 htmlFor="modal-space-price"
                 className="block text-xs font-medium text-(--text-primary)"
               >
-                Tarif / Jam (Rp)
+                {t("priceLabel")}
               </label>
               <Input
                 id="modal-space-price"
@@ -359,7 +362,7 @@ export function AddNewSpace({
                 htmlFor="modal-space-capacity"
                 className="block text-xs font-medium text-(--text-primary)"
               >
-                Kapasitas (Org)
+                {t("capacityLabel")}
               </label>
               <Input
                 id="modal-space-capacity"
@@ -377,10 +380,13 @@ export function AddNewSpace({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-(--text-primary)">
-                Foto Ruangan (Maks. {MAX_SPACE_IMAGES} Gambar)
+                {t("photosLabel", { max: MAX_SPACE_IMAGES })}
               </span>
               <span className="text-[11px] font-mono-tabular text-(--text-muted)">
-                {images.length}/{MAX_SPACE_IMAGES} terpasang
+                {t("photosCount", {
+                  count: images.length,
+                  max: MAX_SPACE_IMAGES,
+                })}
               </span>
             </div>
 
@@ -407,12 +413,12 @@ export function AddNewSpace({
                   />
                   {idx === 0 && (
                     <span className="absolute bottom-1 left-1 rounded bg-(--text-primary)/80 px-1.5 py-0.5 text-[10px] font-medium text-(--bg-surface)">
-                      Utama
+                      {t("primaryBadge")}
                     </span>
                   )}
                   <button
                     type="button"
-                    aria-label={`Hapus ${img.name}`}
+                    aria-label={t("removePhotoAria", { name: img.name })}
                     onClick={() => handleRemoveImage(img.id)}
                     className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-(--text-primary)/80 text-(--bg-surface) hover:bg-(--text-primary) transition cursor-pointer"
                   >
@@ -430,7 +436,7 @@ export function AddNewSpace({
                 >
                   <ImagePlus className="size-4" aria-hidden="true" />
                   <span className="text-[11px] font-medium">
-                    {isUploading ? "Mengunggah..." : "Tambah Foto"}
+                    {isUploading ? t("uploading") : t("addPhoto")}
                   </span>
                 </button>
               )}
@@ -450,7 +456,7 @@ export function AddNewSpace({
               onClick={() => handleOpenChange(false)}
               className="flex-1 min-h-10 text-xs font-medium"
             >
-              Batal
+              {tCommon("cancel")}
             </Button>
             <Button
               type="submit"
@@ -458,9 +464,9 @@ export function AddNewSpace({
               className="flex-1 min-h-10 text-xs font-semibold"
             >
               {isSubmitting
-                ? "Menyimpan..."
+                ? t("saving")
                 : (submitLabel ??
-                  (isEditMode ? "Simpan Perubahan" : "Ajukan Ruangan"))}
+                  (isEditMode ? t("saveChanges") : t("submitNew")))}
             </Button>
           </DialogFooter>
         </form>
