@@ -1,20 +1,25 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { useAuth } from "@/hooks/useAuth";
 import { signIn } from "@/lib/auth-client";
+import { getDashboardPath, getSafeRedirectPath } from "@/lib/auth-redirect";
 import type { DemoAccount } from "@/lib/demo-accounts";
 
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user, isLoading, isAuthenticated, refreshSession } = useAuth();
   const isVerified = searchParams.get("verified") === "1";
-  const rawRedirect = searchParams.get("redirect")?.trim() || null;
-  const safeRedirect =
-    rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
-      ? rawRedirect
-      : null;
+  const safeRedirect = getSafeRedirectPath(searchParams.get("redirect"));
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.replace(safeRedirect ?? getDashboardPath(user?.role));
+    }
+  }, [isLoading, isAuthenticated, user?.role, safeRedirect, router]);
 
   const [prevVerified, setPrevVerified] = useState(isVerified);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -34,8 +39,11 @@ function LoginContent() {
   ): boolean {
     if (status === 429) {
       const retryAfterRaw = headers?.get("Retry-After");
-      const retryAfter = retryAfterRaw ? Number.parseInt(retryAfterRaw, 10) : NaN;
-      const waitSeconds = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60;
+      const retryAfter = retryAfterRaw
+        ? Number.parseInt(retryAfterRaw, 10)
+        : NaN;
+      const waitSeconds =
+        Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60;
       setWarningMessage(null);
       setErrorMessage(
         `Terlalu banyak percobaan masuk. Silakan coba lagi dalam ${waitSeconds} detik.`,
@@ -44,9 +52,10 @@ function LoginContent() {
     }
 
     const remainingRaw = headers?.get("X-RateLimit-Remaining");
-    const remaining = remainingRaw !== null && remainingRaw !== undefined
-      ? Number.parseInt(remainingRaw, 10)
-      : NaN;
+    const remaining =
+      remainingRaw !== null && remainingRaw !== undefined
+        ? Number.parseInt(remainingRaw, 10)
+        : NaN;
 
     if (Number.isFinite(remaining) && remaining <= 3) {
       if (remaining > 0) {
@@ -69,7 +78,7 @@ function LoginContent() {
     setErrorMessage(null);
     setShowVerifiedBanner(false);
     let responseHeaders: Headers | null = null;
-    const { error } = await signIn.email(
+    const { data, error } = await signIn.email(
       {
         email: values.email,
         password: values.password,
@@ -96,7 +105,9 @@ function LoginContent() {
     }
 
     setWarningMessage(null);
-    router.push(safeRedirect ?? "/");
+    const userRole = (data?.user as { role?: string | null } | undefined)?.role;
+    await refreshSession();
+    router.replace(safeRedirect ?? getDashboardPath(userRole));
     router.refresh();
   }
 
@@ -128,21 +139,29 @@ function LoginContent() {
     }
 
     setWarningMessage(null);
-    router.push(safeRedirect ?? account.defaultRedirect);
+    await refreshSession();
+    router.replace(safeRedirect ?? account.defaultRedirect);
     router.refresh();
   }
 
   async function handleGoogleLogin() {
     setErrorMessage(null);
     setShowVerifiedBanner(false);
+    const callbackPath = safeRedirect
+      ? `/auth/callback?redirect=${encodeURIComponent(safeRedirect)}`
+      : "/auth/callback";
     const { error } = await signIn.social({
       provider: "google",
-      callbackURL: `${window.location.origin}${safeRedirect ?? "/"}`,
+      callbackURL: `${window.location.origin}${callbackPath}`,
     });
 
     if (error) {
       setErrorMessage(error.message || "Gagal masuk menggunakan Google.");
     }
+  }
+
+  if (isLoading || isAuthenticated) {
+    return null;
   }
 
   return (
@@ -166,8 +185,10 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
-      <LoginContent />
-    </Suspense>
+    <div className="min-h-screen bg-[#d5dcdc]">
+      <Suspense fallback={null}>
+        <LoginContent />
+      </Suspense>
+    </div>
   );
 }

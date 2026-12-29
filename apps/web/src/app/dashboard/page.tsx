@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { BookingDto } from "@aurora/types";
 import { DataState, EmptyState } from "@aurora/ui/components/data-state";
+import { Button, buttonVariants } from "@aurora/ui/components/ui/button";
 import { Skeleton } from "@aurora/ui/components/ui/skeleton";
 import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -20,12 +21,28 @@ import { bookingsService } from "@/service/bookings.service";
 
 type TabFilter = "ALL" | "CONFIRMED" | "PENDING_PAYMENT" | "HISTORY";
 
-export default function CustomerDashboardPage() {
+const VALID_TABS = new Set<TabFilter>([
+  "ALL",
+  "CONFIRMED",
+  "PENDING_PAYMENT",
+  "HISTORY",
+]);
+
+function CustomerDashboardContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<TabFilter>("ALL");
+  const rawTab = searchParams.get("tab") as TabFilter | null;
+  const activeTab: TabFilter =
+    rawTab && VALID_TABS.has(rawTab) ? rawTab : "ALL";
+
+  const handleSelectTab = (tab: TabFilter) => {
+    const href = tab === "ALL" ? "/dashboard" : `/dashboard?tab=${tab}`;
+    router.replace(href, { scroll: false });
+  };
+
   const [selectedTicket, setSelectedTicket] = useState<BookingDto | null>(null);
   const [reviewTarget, setReviewTarget] = useState<BookingDto | null>(null);
   const [reviewedIds, setReviewedIds] = useState<Record<string, boolean>>({});
@@ -165,26 +182,21 @@ export default function CustomerDashboardPage() {
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
-        <div>
-          <span className="text-xs font-medium text-(--text-muted)">
-            Dashboard Penyewa • {user?.email}
-          </span>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary) mt-1">
-            Halo, {user?.name ?? "Pengguna"}
-          </h1>
-          <p className="text-[13px] text-(--text-muted) mt-0.5">
-            Kelola E-Ticket aktif, selesaikan pembayaran slot terkunci, atau
-            tulis ulasan sesi selesai.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
+          Hi, {user?.name ?? "Pengguna"}
+        </h1>
 
         <Link
           href="/spaces"
-          className="min-h-11 inline-flex items-center gap-1.5 self-start md:self-auto px-4 py-2.5 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
+          className={buttonVariants({
+            variant: "default",
+            size: "lg",
+            className: "self-start sm:self-auto font-semibold",
+          })}
         >
           <Plus className="size-4" aria-hidden="true" />
-          Pesan Ruangan Baru
+          Pesan Baru
         </Link>
       </div>
 
@@ -195,7 +207,7 @@ export default function CustomerDashboardPage() {
       />
 
       <section className="space-y-5">
-        <div className="flex flex-wrap items-center gap-2 border-b border-(--border-subtle) pb-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
           {(
             [
               { id: "ALL", label: `Semua (${bookings.length})` },
@@ -209,18 +221,20 @@ export default function CustomerDashboardPage() {
           ).map((tab) => {
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-h-11 px-3.5 py-2 rounded-md text-[13px] font-medium transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary) ${
+                variant={isActive ? "default" : "secondary"}
+                size="sm"
+                onClick={() => handleSelectTab(tab.id)}
+                className={
                   isActive
-                    ? "bg-(--text-primary) text-(--bg-surface)"
-                    : "bg-(--bg-subtle) text-(--text-secondary) hover:text-(--text-primary)"
-                }`}
+                    ? "h-9 bg-foreground text-background hover:bg-foreground/90 cursor-pointer"
+                    : "h-9 text-muted-foreground hover:text-foreground cursor-pointer"
+                }
               >
                 {tab.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -291,5 +305,20 @@ export default function CustomerDashboardPage() {
         onSubmitReview={handleSubmitReview}
       />
     </main>
+  );
+}
+
+export default function CustomerDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+          <Skeleton className="h-12 w-72 rounded" />
+          <Skeleton className="h-32 w-full rounded-lg" />
+        </main>
+      }
+    >
+      <CustomerDashboardContent />
+    </Suspense>
   );
 }

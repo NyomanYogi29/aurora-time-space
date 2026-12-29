@@ -1,13 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EmailVerificationForm } from "@/components/auth/EmailVerificationForm";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { useAuth } from "@/hooks/useAuth";
 import { authClient, signIn, signUp } from "@/lib/auth-client";
+import { getDashboardPath } from "@/lib/auth-redirect";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { user, isLoading, isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.replace(getDashboardPath(user?.role));
+    }
+  }, [isLoading, isAuthenticated, user?.role, router]);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
@@ -76,7 +85,7 @@ export default function RegisterPage() {
     setErrorMessage(null);
     const { error } = await signIn.social({
       provider: "google",
-      callbackURL: `${window.location.origin}/`,
+      callbackURL: `${window.location.origin}/auth/callback`,
     });
 
     if (error) {
@@ -84,31 +93,35 @@ export default function RegisterPage() {
     }
   }
 
-  if (pendingEmail) {
-    return (
-      <EmailVerificationForm
-        email={pendingEmail}
-        onVerify={handleVerifyOtp}
-        onResend={handleResendOtp}
-        onChangeEmail={() => {
-          setPendingEmail(null);
-          setErrorMessage(null);
-          setInfoMessage(null);
-        }}
-        errorMessage={errorMessage}
-        infoMessage={infoMessage}
-      />
-    );
+  if (isLoading || isAuthenticated) {
+    return <div className="min-h-screen bg-[#d5dcdc]" />;
   }
 
   return (
-    <RegisterForm
-      onSubmit={handleRegister}
-      onGoogleRegister={handleGoogleRegister}
-      errorMessage={errorMessage}
-      loginHref="/login"
-      termsHref="#"
-      privacyHref="#"
-    />
+    <div className="min-h-screen bg-[#d5dcdc]">
+      {pendingEmail ? (
+        <EmailVerificationForm
+          email={pendingEmail}
+          onVerify={handleVerifyOtp}
+          onResend={handleResendOtp}
+          onChangeEmail={() => {
+            setPendingEmail(null);
+            setErrorMessage(null);
+            setInfoMessage(null);
+          }}
+          errorMessage={errorMessage}
+          infoMessage={infoMessage}
+        />
+      ) : (
+        <RegisterForm
+          onSubmit={handleRegister}
+          onGoogleRegister={handleGoogleRegister}
+          errorMessage={errorMessage}
+          loginHref="/login"
+          termsHref="#"
+          privacyHref="#"
+        />
+      )}
+    </div>
   );
 }

@@ -44,7 +44,7 @@ export function EmailVerificationForm({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-background px-4 py-8">
+    <div className="flex min-h-screen w-full items-center justify-center px-4 py-8">
       <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
         <div className="mb-6 space-y-1.5 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">

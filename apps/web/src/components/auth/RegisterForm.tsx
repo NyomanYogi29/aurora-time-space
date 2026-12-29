@@ -48,7 +48,7 @@ export function RegisterForm({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-background px-4 py-8">
+    <div className="flex min-h-screen w-full items-center justify-center px-4 py-8">
       <div
         className={cn(
           "w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8",

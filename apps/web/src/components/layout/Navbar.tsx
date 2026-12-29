@@ -251,9 +251,16 @@ export function UserMenu() {
   );
 }
 
+const HIDDEN_NAVBAR_PATHS = new Set([
+  "/",
+  "/login",
+  "/register",
+  "/auth/callback",
+]);
+
 function NavbarContent() {
   const pathname = usePathname();
-  if (pathname === "/") return null;
+  if (HIDDEN_NAVBAR_PATHS.has(pathname)) return null;
 
   return (
     <header className="sticky top-0 z-40 bg-(--bg-surface) border-b border-(--border-subtle)">

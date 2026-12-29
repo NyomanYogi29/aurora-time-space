@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import { UserDashboardShell } from "@/components/layout/UserDashboardShell";
 
 export const metadata: Metadata = {
   title: "Profil Pengguna",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProfileLayout({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return <UserDashboardShell>{children}</UserDashboardShell>;
 }
