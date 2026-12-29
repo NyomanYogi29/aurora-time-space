@@ -9,3 +9,16 @@
 body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+.dashboard-text-boost {
+  font-weight: 500;
+}
+.dashboard-text-boost .font-normal {
+  font-weight: 500;
+}
+.dashboard-text-boost .font-medium {
+  font-weight: 600;
+}
+.dashboard-text-boost .font-semibold {
+  font-weight: 700;
+}

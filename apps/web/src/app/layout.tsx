@@ -6,8 +6,6 @@ import "./globals.css";
 import { AIChatDrawer } from "@/components/ai/AIChatDrawer";
 
 import { Providers } from "@/components/Providers";
-// Deprecated global Navbar: replaced per-role starting with UserDashboardShell.
-// import Navbar from "@/components/layout/Navbar";
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],

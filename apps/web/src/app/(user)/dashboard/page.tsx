@@ -204,6 +204,7 @@ function CustomerDashboardContent() {
         pendingCount={pendingCount}
         activeCount={activeCount}
         completedCount={completedCount}
+        onSelectTab={handleSelectTab}
       />
 
       <section className="space-y-5">

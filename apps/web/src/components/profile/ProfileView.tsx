@@ -44,7 +44,7 @@ function DefaultProfileAvatar() {
   );
 }
 
-export default function UserProfilePage() {
+export function ProfileView() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isLoading: authLoading, isAuthenticated, refreshSession } = useAuth();

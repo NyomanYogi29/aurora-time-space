@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { RoleGuard } from "@/components/auth/RoleGuard";
-import { VendorSubNavbar } from "@/components/vendor/VendorSubNavbar";
+import { VendorDashboardShell } from "@/components/layout/VendorDashboardShell";
 
 export const instant = false;
 
@@ -17,10 +17,7 @@ export default function VendorPortalLayout({
 }) {
   return (
     <RoleGuard allowedRoles={["VENDOR", "ADMIN"]}>
-      <div className="min-h-screen">
-        <VendorSubNavbar />
-        {children}
-      </div>
+      <VendorDashboardShell>{children}</VendorDashboardShell>
     </RoleGuard>
   );
 }
