@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@aurora/ui/components/ui/button";
 import { cn } from "@aurora/ui/lib/utils";
 import { GoogleIcon } from "./google-icon";
@@ -30,6 +31,7 @@ export function RegisterForm({
   privacyHref = "/privacy",
   className,
 }: RegisterFormProps) {
+  const t = useTranslations("auth.register");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,10 +59,10 @@ export function RegisterForm({
       >
         <div className="mb-6 space-y-1.5 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Buat Akun
+            {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Daftar untuk mulai mengeksplorasi fitur lebih lanjut
+            {t("subtitle")}
           </p>
         </div>
 
@@ -79,7 +81,7 @@ export function RegisterForm({
               htmlFor="register-name"
               className="block text-sm font-medium text-foreground"
             >
-              Nama
+              {t("nameLabel")}
             </label>
             <input
               id="register-name"
@@ -99,7 +101,7 @@ export function RegisterForm({
               htmlFor="register-email"
               className="block text-sm font-medium text-foreground"
             >
-              Email
+              {t("emailLabel")}
             </label>
             <input
               id="register-email"
@@ -119,7 +121,7 @@ export function RegisterForm({
               htmlFor="register-password"
               className="block text-sm font-medium text-foreground"
             >
-              Password
+              {t("passwordLabel")}
             </label>
             <PasswordInput
               id="register-password"
@@ -136,14 +138,14 @@ export function RegisterForm({
             disabled={isSubmitting}
             className="mt-2 h-10 w-full rounded-full bg-primary text-sm font-medium text-primary-foreground hover:bg-accent-hover"
           >
-            {isSubmitting ? "Memproses..." : "Daftar"}
+            {isSubmitting ? t("submitting") : t("submit")}
           </Button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
           <span className="text-xs text-muted-foreground">
-            Atau lanjutkan dengan
+            {t("divider")}
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
@@ -155,33 +157,33 @@ export function RegisterForm({
           className="h-10 w-full rounded-full border-border bg-card text-sm font-medium text-foreground hover:bg-muted"
         >
           <GoogleIcon />
-          Daftar dengan Google
+          {t("google")}
         </Button>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Sudah punya akun?{" "}
+          {t("hasAccount")}{" "}
           <Link
             href={loginHref}
             className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
           >
-            Masuk
+            {t("signIn")}
           </Link>
         </p>
 
         <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground/80">
-          Dengan mendaftar, anda menyetujui{" "}
+          {t("termsPrefix")}{" "}
           <Link
             href={termsHref}
             className="underline underline-offset-4 hover:text-foreground"
           >
-            Syarat Layanan
+            {t("termsLink")}
           </Link>{" "}
-          dan{" "}
+          {t("termsAnd")}{" "}
           <Link
             href={privacyHref}
             className="underline underline-offset-4 hover:text-foreground"
           >
-            Kebijakan Layanan
+            {t("privacyLink")}
           </Link>
         </p>
       </div>

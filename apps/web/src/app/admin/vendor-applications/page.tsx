@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type {
   AdminVendorApplicationDto,
   VendorApplicationStatus,
@@ -44,22 +45,15 @@ import {
   X,
 } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
-import { formatDateId } from "@/lib/constants";
+import { formatLocalizedDate } from "@/lib/format";
 import { adminService } from "@/service/admin.service";
 
 type StatusFilter = "ALL" | VendorApplicationStatus;
 
-function renderStatusBadge(status: VendorApplicationStatus) {
-  if (status === "APPROVED") {
-    return <Badge variant="success">Disetujui</Badge>;
-  }
-  if (status === "REJECTED") {
-    return <Badge variant="destructive">Ditolak</Badge>;
-  }
-  return <Badge variant="warning">Menunggu</Badge>;
-}
-
 export default function AdminVendorApplicationsPage() {
+  const locale = useLocale();
+  const t = useTranslations("admin.vendorApps");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("PENDING");
   const [searchInput, setSearchInput] = useState("");
@@ -69,6 +63,16 @@ export default function AdminVendorApplicationsPage() {
   const [rejectTarget, setRejectTarget] =
     useState<AdminVendorApplicationDto | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+
+  const renderStatusBadge = (status: VendorApplicationStatus) => {
+    if (status === "APPROVED") {
+      return <Badge variant="success">{t("badgeApproved")}</Badge>;
+    }
+    if (status === "REJECTED") {
+      return <Badge variant="destructive">{t("badgeRejected")}</Badge>;
+    }
+    return <Badge variant="warning">{t("badgePending")}</Badge>;
+  };
 
   const applicationsQuery = useQuery({
     queryKey: [
@@ -110,18 +114,19 @@ export default function AdminVendorApplicationsPage() {
       void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] });
       if (updated.status === "APPROVED") {
         toast.success(
-          `${updated.userName} resmi menjadi Vendor dan venue "${updated.venueName}" telah dibuat.`,
+          t("toasts.approved", {
+            name: updated.userName,
+            venue: updated.venueName,
+          }),
         );
       } else {
-        toast.info(`Pengajuan dari ${updated.userName} ditolak.`);
+        toast.info(t("toasts.rejected", { name: updated.userName }));
       }
       setRejectTarget(null);
       setRejectionReason("");
     },
     onError: (err) => {
-      toast.error(
-        err instanceof Error ? err.message : "Gagal memproses pengajuan.",
-      );
+      toast.error(err instanceof Error ? err.message : t("toasts.error"));
     },
   });
 
@@ -140,12 +145,9 @@ export default function AdminVendorApplicationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-(--text-primary)">
-            Pengajuan Vendor Baru
+            {t("title")}
           </h1>
-          <p className="text-sm text-(--text-muted)">
-            Tinjau pendaftaran user untuk menjadi Vendor dan membuka venue
-            pertama mereka.
-          </p>
+          <p className="text-sm text-(--text-muted)">{t("subtitle")}</p>
         </div>
       </div>
 
@@ -161,7 +163,7 @@ export default function AdminVendorApplicationsPage() {
               setSearchInput(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari nama bisnis, venue, kota, atau pemohon..."
+            placeholder={t("searchPlaceholder")}
             className="pl-9"
           />
         </div>
@@ -174,10 +176,10 @@ export default function AdminVendorApplicationsPage() {
               setPage(1);
             }}
           >
-            <option value="PENDING">Menunggu Persetujuan</option>
-            <option value="APPROVED">Disetujui</option>
-            <option value="REJECTED">Ditolak</option>
-            <option value="ALL">Semua Status</option>
+            <option value="PENDING">{t("statusPending")}</option>
+            <option value="APPROVED">{t("statusApproved")}</option>
+            <option value="REJECTED">{t("statusRejected")}</option>
+            <option value="ALL">{t("statusAll")}</option>
           </Select>
         </div>
       </Card>
@@ -197,10 +199,7 @@ export default function AdminVendorApplicationsPage() {
           </Card>
         }
         emptyFallback={
-          <EmptyState
-            title="Belum ada pengajuan vendor"
-            description="Tidak ada pengajuan vendor yang cocok dengan filter saat ini."
-          />
+          <EmptyState title={t("emptyTitle")} description={t("emptyDesc")} />
         }
       >
         {(data) => (
@@ -208,12 +207,14 @@ export default function AdminVendorApplicationsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Pemohon</TableHead>
-                  <TableHead>Bisnis &amp; Venue</TableHead>
-                  <TableHead>Lokasi &amp; Dokumen</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Tanggal</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>{t("table.applicant")}</TableHead>
+                  <TableHead>{t("table.businessVenue")}</TableHead>
+                  <TableHead>{t("table.locationDocs")}</TableHead>
+                  <TableHead>{t("table.status")}</TableHead>
+                  <TableHead>{t("table.date")}</TableHead>
+                  <TableHead className="text-right">
+                    {t("table.actions")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -235,8 +236,8 @@ export default function AdminVendorApplicationsPage() {
                         {app.businessName} ·{" "}
                         <span className="font-medium text-(--text-secondary)">
                           {app.ownershipType === "OWNER"
-                            ? "Pemilik Langsung"
-                            : "Pengelola Resmi"}
+                            ? t("owner")
+                            : t("manager")}
                         </span>
                       </div>
                       {app.description && (
@@ -264,7 +265,7 @@ export default function AdminVendorApplicationsPage() {
                             className="inline-flex items-center gap-1 rounded border border-(--border-subtle) px-2 py-0.5 text-[11px] font-medium text-(--text-primary) hover:bg-(--bg-subtle)"
                           >
                             <MapPin className="size-3 text-(--accent-primary)" />
-                            <span>Maps</span>
+                            <span>{t("maps")}</span>
                             <ExternalLink className="size-2.5 text-(--text-muted)" />
                           </a>
                         )}
@@ -276,7 +277,7 @@ export default function AdminVendorApplicationsPage() {
                             className="inline-flex items-center gap-1 rounded border border-(--border-subtle) px-2 py-0.5 text-[11px] font-medium text-(--text-primary) hover:bg-(--bg-subtle)"
                           >
                             <FileText className="size-3 text-(--accent-primary)" />
-                            <span>Proposal PDF</span>
+                            <span>{t("proposalPdf")}</span>
                             <ExternalLink className="size-2.5 text-(--text-muted)" />
                           </a>
                         )}
@@ -288,7 +289,7 @@ export default function AdminVendorApplicationsPage() {
                             className="inline-flex items-center gap-1 rounded border border-(--border-subtle) px-2 py-0.5 text-[11px] font-medium text-(--text-primary) hover:bg-(--bg-subtle)"
                           >
                             <ShieldCheck className="size-3 text-emerald-600" />
-                            <span>Bukti Milik</span>
+                            <span>{t("proof")}</span>
                             <ExternalLink className="size-2.5 text-(--text-muted)" />
                           </a>
                         )}
@@ -305,7 +306,7 @@ export default function AdminVendorApplicationsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-xs text-(--text-muted) whitespace-nowrap">
-                      {formatDateId(app.createdAt)}
+                      {formatLocalizedDate(app.createdAt, locale)}
                     </TableCell>
                     <TableCell className="text-right">
                       {app.status === "PENDING" ? (
@@ -320,7 +321,7 @@ export default function AdminVendorApplicationsPage() {
                             disabled={reviewMutation.isPending}
                           >
                             <X className="size-3.5" aria-hidden="true" />
-                            <span>Tolak</span>
+                            <span>{t("reject")}</span>
                           </Button>
                           <Button
                             size="sm"
@@ -333,12 +334,12 @@ export default function AdminVendorApplicationsPage() {
                             disabled={reviewMutation.isPending}
                           >
                             <Check className="size-3.5" aria-hidden="true" />
-                            <span>Setujui</span>
+                            <span>{t("approve")}</span>
                           </Button>
                         </div>
                       ) : (
                         <span className="text-xs text-(--text-muted)">
-                          Sudah diproses
+                          {t("processed")}
                         </span>
                       )}
                     </TableCell>
@@ -373,17 +374,18 @@ export default function AdminVendorApplicationsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Tolak Pengajuan Vendor</DialogTitle>
+            <DialogTitle>{t("rejectDialog.title")}</DialogTitle>
             <DialogDescription>
-              Berikan alasan penolakan untuk pengajuan{" "}
-              <strong>{rejectTarget?.venueName}</strong> oleh{" "}
+              {t("rejectDialog.descBefore")}{" "}
+              <strong>{rejectTarget?.venueName}</strong>{" "}
+              {t("rejectDialog.descBy")}{" "}
               <strong>{rejectTarget?.userName}</strong>.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRejectSubmit} className="space-y-4">
             <textarea
               rows={3}
-              placeholder="Contoh: Alamat venue kurang lengkap atau nomor telepon tidak aktif..."
+              placeholder={t("rejectDialog.placeholder")}
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
               className="w-full rounded-md border border-(--border-subtle) bg-(--bg-surface) px-3 py-2 text-sm text-(--text-primary) placeholder:text-(--text-muted) focus:outline-none focus:ring-2 focus:ring-(--accent-primary)/30"
@@ -394,14 +396,16 @@ export default function AdminVendorApplicationsPage() {
                 variant="outline"
                 onClick={() => setRejectTarget(null)}
               >
-                Batal
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="submit"
                 variant="destructive"
                 disabled={reviewMutation.isPending}
               >
-                {reviewMutation.isPending ? "Memproses..." : "Tolak Pengajuan"}
+                {reviewMutation.isPending
+                  ? tCommon("processing")
+                  : t("rejectDialog.submit")}
               </Button>
             </DialogFooter>
           </form>

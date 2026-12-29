@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type {
   AiConfigDto,
   AiReasoningEffort,
@@ -23,7 +24,7 @@ import {
 } from "@aurora/ui/components/ui/table";
 import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatDateId } from "@/lib/constants";
+import { formatLocalizedDate } from "@/lib/format";
 import { adminService } from "@/service/admin.service";
 
 function AiConfigForm({
@@ -35,6 +36,8 @@ function AiConfigForm({
   isSaving: boolean;
   onSave: (payload: UpdateAiConfigRequest) => void;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("admin.ai");
   const [name, setName] = useState(config.name);
   const [modelName, setModelName] = useState(config.modelName);
   const [reasoningEffort, setReasoningEffort] = useState<AiReasoningEffort>(
@@ -62,14 +65,16 @@ function AiConfigForm({
         <div className="pb-3 border-b border-(--border-subtle) flex items-center justify-between">
           <div>
             <h2 className="text-base font-semibold text-(--text-primary)">
-              Konfigurasi Persona &amp; System Prompt Aura AI
+              {t("configTitle")}
             </h2>
             <p className="text-xs text-(--text-muted) mt-0.5">
-              Terakhir diperbarui: {formatDateId(config.updatedAt)}
+              {t("lastUpdated", {
+                date: formatLocalizedDate(config.updatedAt, locale),
+              })}
             </p>
           </div>
           <Badge variant={config.isActive ? "success" : "secondary"}>
-            {config.isActive ? "Aktif" : "Nonaktif"}
+            {config.isActive ? t("active") : t("inactive")}
           </Badge>
         </div>
 
@@ -79,7 +84,7 @@ function AiConfigForm({
               htmlFor="ai-name"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Nama Agen AI
+              {t("nameLabel")}
             </label>
             <Input
               id="ai-name"
@@ -94,7 +99,7 @@ function AiConfigForm({
               htmlFor="ai-model"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Model OpenRouter
+              {t("modelLabel")}
             </label>
             <Input
               id="ai-model"
@@ -110,7 +115,7 @@ function AiConfigForm({
               htmlFor="ai-reasoning-effort"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Thinking / Reasoning Effort
+              {t("reasoningLabel")}
             </label>
             <Select
               id="ai-reasoning-effort"
@@ -119,12 +124,12 @@ function AiConfigForm({
                 setReasoningEffort(e.target.value as AiReasoningEffort)
               }
             >
-              <option value="none">None (Tanpa Thinking)</option>
-              <option value="minimal">Minimal</option>
-              <option value="low">Low (Default)</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="xhigh">Extra High</option>
+              <option value="none">{t("reasoningOptions.none")}</option>
+              <option value="minimal">{t("reasoningOptions.minimal")}</option>
+              <option value="low">{t("reasoningOptions.low")}</option>
+              <option value="medium">{t("reasoningOptions.medium")}</option>
+              <option value="high">{t("reasoningOptions.high")}</option>
+              <option value="xhigh">{t("reasoningOptions.xhigh")}</option>
             </Select>
           </div>
         </div>
@@ -134,7 +139,7 @@ function AiConfigForm({
             htmlFor="ai-persona"
             className="block text-xs font-medium text-(--text-primary)"
           >
-            Persona
+            {t("personaLabel")}
           </label>
           <Input
             id="ai-persona"
@@ -149,7 +154,7 @@ function AiConfigForm({
             htmlFor="ai-system-prompt"
             className="block text-xs font-medium text-(--text-primary)"
           >
-            System Prompt
+            {t("systemPromptLabel")}
           </label>
           <textarea
             id="ai-system-prompt"
@@ -166,7 +171,7 @@ function AiConfigForm({
             htmlFor="ai-welcome"
             className="block text-xs font-medium text-(--text-primary)"
           >
-            Pesan Sambutan
+            {t("welcomeLabel")}
           </label>
           <Input
             id="ai-welcome"
@@ -181,7 +186,7 @@ function AiConfigForm({
           disabled={isSaving}
           className="min-h-10 px-5 text-xs font-semibold"
         >
-          {isSaving ? "Menyimpan..." : "Simpan Konfigurasi AI"}
+          {isSaving ? t("saving") : t("saveConfig")}
         </Button>
       </form>
     </Card>
@@ -189,6 +194,8 @@ function AiConfigForm({
 }
 
 export default function AdminAiPage() {
+  const locale = useLocale();
+  const t = useTranslations("admin.ai");
   const queryClient = useQueryClient();
 
   const configQuery = useQuery({
@@ -210,13 +217,11 @@ export default function AdminAiPage() {
     mutationFn: (payload: UpdateAiConfigRequest) =>
       adminService.updateAiConfig(payload),
     onSuccess: () => {
-      toast.success("Konfigurasi Aura AI berhasil diperbarui.");
+      toast.success(t("toasts.saved"));
       void queryClient.invalidateQueries({ queryKey: ["admin", "ai"] });
     },
     onError: (err) => {
-      toast.error(
-        err instanceof Error ? err.message : "Gagal menyimpan konfigurasi AI.",
-      );
+      toast.error(err instanceof Error ? err.message : t("toasts.saveError"));
     },
   });
 
@@ -227,12 +232,9 @@ export default function AdminAiPage() {
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       <div className="pb-6 border-b border-(--border-subtle)">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-          Manajemen Aura AI &amp; Guardrail Logs
+          {t("title")}
         </h1>
-        <p className="text-[13px] text-(--text-muted) mt-1">
-          Kelola konfigurasi model/persona Aura AI serta pantau percakapan Web
-          dan blokir guardrail.
-        </p>
+        <p className="text-[13px] text-(--text-muted) mt-1">{t("subtitle")}</p>
       </div>
 
       <DataState
@@ -244,8 +246,8 @@ export default function AdminAiPage() {
         loadingFallback={<Skeleton className="h-72 w-full rounded-lg" />}
         emptyFallback={
           <EmptyState
-            title="Konfigurasi AI belum tersedia"
-            description="Jalankan database seed untuk membuat konfigurasi default Aura AI."
+            title={t("emptyConfigTitle")}
+            description={t("emptyConfigDesc")}
           />
         }
       >
@@ -261,7 +263,7 @@ export default function AdminAiPage() {
 
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-(--text-primary)">
-          Log Percakapan Terbaru ({conversations.length})
+          {t("conversationsTitle", { count: conversations.length })}
         </h2>
 
         <DataState
@@ -274,8 +276,8 @@ export default function AdminAiPage() {
           loadingFallback={<Skeleton className="h-44 w-full rounded-lg" />}
           emptyFallback={
             <EmptyState
-              title="Belum ada log percakapan AI"
-              description="Percakapan pengguna dari Web akan muncul di sini."
+              title={t("emptyConversationsTitle")}
+              description={t("emptyConversationsDesc")}
             />
           }
         >
@@ -284,11 +286,11 @@ export default function AdminAiPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Channel</TableHead>
-                    <TableHead>Judul / Topik</TableHead>
-                    <TableHead>External Chat ID</TableHead>
-                    <TableHead>Diperbarui</TableHead>
+                    <TableHead>{t("table.id")}</TableHead>
+                    <TableHead>{t("table.channel")}</TableHead>
+                    <TableHead>{t("table.topic")}</TableHead>
+                    <TableHead>{t("table.externalId")}</TableHead>
+                    <TableHead>{t("table.updatedAt")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -301,13 +303,13 @@ export default function AdminAiPage() {
                         <Badge variant="secondary">{conv.channel}</Badge>
                       </TableCell>
                       <TableCell className="text-xs">
-                        {conv.title ?? "Percakapan Baru"}
+                        {conv.title ?? t("newConversation")}
                       </TableCell>
                       <TableCell className="font-mono-tabular text-xs text-(--text-muted)">
                         {conv.externalChatId ?? "-"}
                       </TableCell>
                       <TableCell className="text-xs text-(--text-muted)">
-                        {formatDateId(conv.updatedAt)}
+                        {formatLocalizedDate(conv.updatedAt, locale)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -320,7 +322,7 @@ export default function AdminAiPage() {
 
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-(--text-primary)">
-          Guardrail Block Logs ({guardrailLogs.length})
+          {t("guardrailTitle", { count: guardrailLogs.length })}
         </h2>
 
         <DataState
@@ -333,8 +335,8 @@ export default function AdminAiPage() {
           loadingFallback={<Skeleton className="h-44 w-full rounded-lg" />}
           emptyFallback={
             <EmptyState
-              title="Belum ada pelanggaran guardrail"
-              description="Pertanyaan di luar domain yang ditolak guardrail akan tercatat di sini."
+              title={t("emptyGuardrailTitle")}
+              description={t("emptyGuardrailDesc")}
             />
           }
         >
@@ -343,11 +345,11 @@ export default function AdminAiPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Channel</TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>Pesan Pengguna</TableHead>
-                    <TableHead>Alasan Blokir</TableHead>
-                    <TableHead>Waktu</TableHead>
+                    <TableHead>{t("table.channel")}</TableHead>
+                    <TableHead>{t("table.category")}</TableHead>
+                    <TableHead>{t("table.userMessage")}</TableHead>
+                    <TableHead>{t("table.reason")}</TableHead>
+                    <TableHead>{t("table.time")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -366,7 +368,7 @@ export default function AdminAiPage() {
                         {log.reason}
                       </TableCell>
                       <TableCell className="text-xs text-(--text-muted)">
-                        {formatDateId(log.createdAt)}
+                        {formatLocalizedDate(log.createdAt, locale)}
                       </TableCell>
                     </TableRow>
                   ))}

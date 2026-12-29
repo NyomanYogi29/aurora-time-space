@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { AdminDashboardShell } from "@/components/layout/AdminDashboardShell";
 
-export const instant = false;
-
 export const metadata: Metadata = {
   title: "Admin Panel",
   robots: { index: false, follow: false },

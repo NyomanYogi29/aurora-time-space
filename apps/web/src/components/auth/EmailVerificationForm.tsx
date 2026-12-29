@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@aurora/ui/components/ui/button";
 
 interface EmailVerificationFormProps {
@@ -20,6 +21,7 @@ export function EmailVerificationForm({
   errorMessage,
   infoMessage,
 }: EmailVerificationFormProps) {
+  const t = useTranslations("auth.verifyEmail");
   const [otp, setOtp] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
@@ -48,10 +50,10 @@ export function EmailVerificationForm({
       <div className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
         <div className="mb-6 space-y-1.5 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Verifikasi Email
+            {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Masukkan kode verifikasi yang dikirim ke{" "}
+            {t("subtitlePrefix")}{" "}
             <span className="font-medium text-foreground">{email}</span>
           </p>
         </div>
@@ -80,7 +82,7 @@ export function EmailVerificationForm({
               htmlFor="otp-code"
               className="block text-sm font-medium text-foreground"
             >
-              Kode Verifikasi (OTP)
+              {t("otpLabel")}
             </label>
             <input
               id="otp-code"
@@ -102,7 +104,7 @@ export function EmailVerificationForm({
             disabled={isVerifying}
             className="mt-2 h-10 w-full rounded-full bg-primary text-sm font-medium text-primary-foreground hover:bg-accent-hover"
           >
-            {isVerifying ? "Memverifikasi..." : "Verifikasi"}
+            {isVerifying ? t("submitting") : t("submit")}
           </Button>
         </form>
 
@@ -113,14 +115,14 @@ export function EmailVerificationForm({
             onClick={handleResend}
             className="font-medium text-foreground underline underline-offset-4 hover:text-primary disabled:opacity-50"
           >
-            {isResending ? "Mengirim..." : "Kirim ulang kode"}
+            {isResending ? t("resending") : t("resend")}
           </button>
           <button
             type="button"
             onClick={onChangeEmail}
             className="hover:text-foreground"
           >
-            Ganti email
+            {t("changeEmail")}
           </button>
         </div>
       </div>

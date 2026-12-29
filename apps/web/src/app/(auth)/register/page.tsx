@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { EmailVerificationForm } from "@/components/auth/EmailVerificationForm";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { authClient, signIn, signUp } from "@/lib/auth-client";
 import { getDashboardPath } from "@/lib/auth-redirect";
 
 export default function RegisterPage() {
+  const tRegister = useTranslations("auth.register");
+  const tVerify = useTranslations("auth.verifyEmail");
   const router = useRouter();
   const { user, isLoading, isAuthenticated } = useAuth();
 
@@ -35,14 +39,12 @@ export default function RegisterPage() {
     });
 
     if (error) {
-      setErrorMessage(error.message || "Pendaftaran gagal. Silakan coba lagi.");
+      setErrorMessage(error.message || tRegister("registerError"));
       return;
     }
 
     setPendingEmail(values.email);
-    setInfoMessage(
-      "Kode verifikasi 6 digit telah dikirim. Cek console backend (mode development).",
-    );
+    setInfoMessage(tRegister("otpSentInfo"));
   }
 
   async function handleVerifyOtp(otp: string) {
@@ -56,7 +58,7 @@ export default function RegisterPage() {
     });
 
     if (error) {
-      setErrorMessage(error.message || "Kode verifikasi tidak valid.");
+      setErrorMessage(error.message || tVerify("invalidOtp"));
       return;
     }
 
@@ -74,11 +76,11 @@ export default function RegisterPage() {
     });
 
     if (error) {
-      setErrorMessage(error.message || "Gagal mengirim ulang kode.");
+      setErrorMessage(error.message || tVerify("resendError"));
       return;
     }
 
-    setInfoMessage("Kode verifikasi baru telah dikirim.");
+    setInfoMessage(tVerify("resendSuccess"));
   }
 
   async function handleGoogleRegister() {
@@ -89,7 +91,7 @@ export default function RegisterPage() {
     });
 
     if (error) {
-      setErrorMessage(error.message || "Gagal daftar menggunakan Google.");
+      setErrorMessage(error.message || tRegister("googleError"));
     }
   }
 
@@ -98,7 +100,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#d5dcdc]">
+    <div className="relative min-h-screen bg-[#d5dcdc]">
+      <div className="fixed top-4 right-4 z-50">
+        <LanguageSwitcher size="sm" />
+      </div>
       {pendingEmail ? (
         <EmailVerificationForm
           email={pendingEmail}

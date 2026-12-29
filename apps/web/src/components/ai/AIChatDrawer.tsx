@@ -3,20 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { AiRichCard } from "@aurora/types";
 import { Badge } from "@aurora/ui/components/ui/badge";
 import { toast } from "@aurora/ui/components/ui/toast";
 import { RotateCcw, Send, ShieldAlert, TicketCheck, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePaymentWatcher } from "@/hooks/usePaymentWatcher";
-import { CATEGORY_LABELS, formatDateId, formatRupiah } from "@/lib/constants";
+import { formatCurrencyRp, formatLocalizedDate } from "@/lib/format";
 import { useChatStore } from "@/stores/useChatStore";
-
-const QUICK_PROMPTS = [
-  "Carikan meeting room di Denpasar",
-  "Studio musik kapasitas 6 orang",
-  "Coworking space termurah",
-];
 
 function formatCountdown(lockedUntil: string, nowMs: number): string {
   if (nowMs <= 0) return "--:--";
@@ -88,6 +83,10 @@ function RichCardRenderer({
   nowMs: number;
   onCloseDrawer: () => void;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("ai");
+  const tCategory = useTranslations("enums.spaceCategory");
+
   if (card.type === "SPACE_RECOMMENDATION") {
     return (
       <div className="space-y-2 pt-1">
@@ -112,11 +111,12 @@ function RichCardRenderer({
                 {space.name}
               </div>
               <div className="truncate text-[11px] text-(--text-muted)">
-                {CATEGORY_LABELS[space.category]} • {space.venue.city} • Maks.{" "}
-                {space.capacity} org
+                {tCategory(space.category)} • {space.venue.city} •{" "}
+                {t("card.maxCapacity", { count: space.capacity })}
               </div>
               <div className="font-mono-tabular text-[11px] font-bold text-(--accent-primary)">
-                {formatRupiah(space.pricePerHour)}/jam
+                {formatCurrencyRp(space.pricePerHour, locale)}
+                {t("card.perHour")}
               </div>
             </div>
           </Link>
@@ -141,7 +141,7 @@ function RichCardRenderer({
         window.open(card.paymentUrl, "_blank", "noopener,noreferrer");
         return;
       }
-      toast.error("Tautan pembayaran Midtrans tidak tersedia.");
+      toast.error(t("card.paymentLinkMissing"));
     };
 
     return (
@@ -151,19 +151,24 @@ function RichCardRenderer({
             #{card.bookingCode}
           </span>
           <Badge variant="warning" className="font-mono-tabular text-[10px]">
-            Sisa {formatCountdown(card.lockedUntil, nowMs)}
+            {t("card.remaining", {
+              time: formatCountdown(card.lockedUntil, nowMs),
+            })}
           </Badge>
         </div>
         <div className="text-(--text-primary) font-semibold">
           {card.spaceName}
         </div>
         <div className="text-[11px] text-(--text-muted)">
-          {formatDateId(card.bookingDate)} • {card.slots.join(", ")}
+          {formatLocalizedDate(card.bookingDate, locale)} •{" "}
+          {card.slots.join(", ")}
         </div>
         <div className="flex items-center justify-between border-t border-(--border-subtle) pt-2">
-          <span className="text-[11px] text-(--text-muted)">Total</span>
+          <span className="text-[11px] text-(--text-muted)">
+            {t("card.total")}
+          </span>
           <span className="font-mono-tabular font-bold text-(--text-primary)">
-            {formatRupiah(card.grandTotal)}
+            {formatCurrencyRp(card.grandTotal, locale)}
           </span>
         </div>
         <button
@@ -171,7 +176,7 @@ function RichCardRenderer({
           onClick={handlePay}
           className="w-full rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) px-3 py-2 text-xs font-semibold text-(--accent-contrast) transition cursor-pointer"
         >
-          Bayar Sekarang via Midtrans
+          {t("card.payNow")}
         </button>
       </div>
     );
@@ -187,7 +192,7 @@ function RichCardRenderer({
       <div className="mt-1.5 rounded-md border border-emerald-500/30 bg-(--status-success-bg) p-3 space-y-1.5 text-xs text-(--status-success-text)">
         <div className="flex items-center gap-1.5 font-semibold">
           <TicketCheck className="size-4 shrink-0" aria-hidden="true" />
-          <span>E-Ticket Terkonfirmasi</span>
+          <span>{t("card.eTicketConfirmed")}</span>
         </div>
         <div className="font-mono-tabular text-sm font-bold text-(--text-primary)">
           #{ticket.bookingCode}
@@ -196,10 +201,12 @@ function RichCardRenderer({
           {ticket.spaceName} — {ticket.venueName}
         </div>
         <div className="text-[11px] text-(--text-secondary)">
-          {formatDateId(ticket.bookingDate)} • {slotsText}
+          {formatLocalizedDate(ticket.bookingDate, locale)} • {slotsText}
         </div>
         <div className="font-mono-tabular text-[11px] font-semibold text-(--text-primary)">
-          Total Lunas: {formatRupiah(ticket.grandTotal)}
+          {t("card.totalPaid", {
+            amount: formatCurrencyRp(ticket.grandTotal, locale),
+          })}
         </div>
       </div>
     );
@@ -210,7 +217,9 @@ function RichCardRenderer({
       <div className="mt-1.5 flex items-start gap-2 rounded-md border border-(--status-warning-text)/30 bg-(--status-warning-bg) p-2.5 text-[11px] text-(--status-warning-text)">
         <ShieldAlert className="size-3.5 shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <span className="font-semibold">Guardrail ({card.category}):</span>{" "}
+          <span className="font-semibold">
+            {t("card.guardrail", { category: card.category })}
+          </span>{" "}
           {card.reason}
         </div>
       </div>
@@ -221,6 +230,9 @@ function RichCardRenderer({
 }
 
 export function AIChatDrawer() {
+  const t = useTranslations("ai");
+  const tCommon = useTranslations("common");
+  const quickPrompts = t.raw("quickPrompts") as string[];
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const {
     isOpen,
@@ -374,7 +386,7 @@ export function AIChatDrawer() {
         onPointerDown={handlePointerDown}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        aria-label={isOpen ? "Tutup Aura AI" : "Tanya Aura AI"}
+        aria-label={isOpen ? t("closeButton") : t("openButton")}
         style={
           isDragging
             ? {
@@ -407,13 +419,13 @@ export function AIChatDrawer() {
             isExpanded ? "max-w-32 opacity-100" : "max-w-0 opacity-0"
           }`}
         >
-          {isOpen ? "Tutup Aura AI" : "Tanya Aura AI"}
+          {isOpen ? t("closeButton") : t("openButton")}
         </span>
       </button>
 
       {isOpen ? (
         <aside
-          aria-label="Asisten Aura AI"
+          aria-label={t("drawerAriaLabel")}
           style={{
             ...(edge === "left" ? { left: "20px" } : { right: "20px" }),
             ...(openBelow
@@ -425,10 +437,10 @@ export function AIChatDrawer() {
           <div className="p-3.5 border-b border-(--border-subtle) bg-(--bg-subtle) flex items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold text-(--text-primary)">
-                Aura AI • Asisten Ruang
+                {t("headerTitle")}
               </div>
               <div className="text-[11px] text-(--text-muted)">
-                Database Grounded + Midtrans Booking
+                {t("headerSubtitle")}
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -436,8 +448,8 @@ export function AIChatDrawer() {
                 <button
                   type="button"
                   onClick={resetChat}
-                  title="Mulai percakapan baru"
-                  aria-label="Mulai percakapan baru"
+                  title={t("resetChat")}
+                  aria-label={t("resetChat")}
                   className="p-1.5 rounded-md text-(--text-muted) hover:bg-(--bg-surface) hover:text-(--text-primary) cursor-pointer"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -446,7 +458,7 @@ export function AIChatDrawer() {
               <button
                 type="button"
                 onClick={closeChat}
-                aria-label="Tutup chat"
+                aria-label={t("closeChat")}
                 className="p-1.5 rounded-md text-(--text-muted) hover:bg-(--bg-surface) hover:text-(--text-primary) cursor-pointer"
               >
                 <X className="size-4" aria-hidden="true" />
@@ -457,11 +469,10 @@ export function AIChatDrawer() {
           {!authLoading && !isAuthenticated ? (
             <div className="p-6 text-center space-y-3">
               <h3 className="text-sm font-semibold text-(--text-primary)">
-                Login Diperlukan untuk Konsultasi AI
+                {t("loginRequiredTitle")}
               </h3>
               <p className="text-xs text-(--text-muted) leading-relaxed">
-                Silakan masuk atau daftarkan akun terlebih dahulu untuk mencari
-                ruangan, cek jadwal kosong, dan booking via Aura AI.
+                {t("loginRequiredDesc")}
               </p>
               <div className="flex justify-center gap-2 pt-1">
                 <Link
@@ -469,14 +480,14 @@ export function AIChatDrawer() {
                   onClick={closeChat}
                   className="px-3.5 py-2 rounded-md border border-(--border-subtle) text-xs font-medium text-(--text-primary) hover:bg-(--bg-subtle)"
                 >
-                  Masuk
+                  {tCommon("login")}
                 </Link>
                 <Link
                   href="/register"
                   onClick={closeChat}
                   className="px-3.5 py-2 rounded-md bg-(--accent-primary) text-(--accent-contrast) text-xs font-semibold hover:bg-(--accent-hover)"
                 >
-                  Daftar Akun
+                  {tCommon("register")}
                 </Link>
               </div>
             </div>
@@ -486,10 +497,12 @@ export function AIChatDrawer() {
                 {messages.length === 0 ? (
                   <div className="space-y-3">
                     <div className="rounded-lg border border-(--border-subtle) bg-(--bg-surface) p-3 text-xs text-(--text-secondary) leading-relaxed">
-                      Halo! Saya <strong className="text-(--text-primary)">Aura AI</strong>. Sebutkan kategori ruangan (Meeting Room, Coworking, atau Studio Musik), kota, kapasitas, dan jadwal yang Anda cari.
+                      {t("welcomePrefix")}{" "}
+                      <strong className="text-(--text-primary)">Aura AI</strong>
+                      {t("welcomeSuffix")}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {QUICK_PROMPTS.map((prompt) => (
+                      {quickPrompts.map((prompt) => (
                         <button
                           key={prompt}
                           type="button"
@@ -511,7 +524,7 @@ export function AIChatDrawer() {
                       return (
                         <div key={msg.id} className="flex items-start">
                           <div className="rounded-lg border border-(--border-subtle) bg-(--bg-surface) px-3 py-2 text-xs text-(--text-muted)">
-                            Aura AI sedang mengetik...
+                            {t("typing")}
                           </div>
                         </div>
                       );
@@ -568,14 +581,14 @@ export function AIChatDrawer() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Tanya jadwal, harga, atau booking..."
+                  placeholder={t("placeholder")}
                   disabled={isSending}
                   className="flex-1 min-h-9 rounded-md border border-(--border-subtle) bg-(--bg-canvas) px-3 text-xs text-(--text-primary) placeholder:text-(--text-muted) outline-none focus:border-(--text-primary)"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || isSending}
-                  aria-label="Kirim pesan"
+                  aria-label={t("sendMessage")}
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) disabled:opacity-40 text-(--accent-contrast) transition cursor-pointer"
                 >
                   <Send className="size-3.5" aria-hidden="true" />

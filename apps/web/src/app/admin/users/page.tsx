@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type { UserRole } from "@aurora/types";
 import {
   DataState,
@@ -24,12 +25,14 @@ import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
-import { formatDateId } from "@/lib/constants";
+import { formatLocalizedDate } from "@/lib/format";
 import { adminService } from "@/service/admin.service";
 
 type RoleFilter = "ALL" | UserRole;
 
 export default function AdminUsersPage() {
+  const locale = useLocale();
+  const t = useTranslations("admin.users");
   const queryClient = useQueryClient();
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [search, setSearch] = useState("");
@@ -55,12 +58,14 @@ export default function AdminUsersPage() {
     mutationFn: ({ id, role }: { id: string; role: UserRole }) =>
       adminService.updateUserRole(id, { role }),
     onSuccess: (updated) => {
-      toast.success(`Role ${updated.name} diubah menjadi ${updated.role}.`);
+      toast.success(
+        t("toasts.updated", { name: updated.name, role: updated.role }),
+      );
       void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui role.",
+        err instanceof Error ? err.message : t("toasts.updateError"),
       );
     },
   });
@@ -72,11 +77,9 @@ export default function AdminUsersPage() {
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-6">
       <div className="pb-6 border-b border-(--border-subtle)">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-          Mitra &amp; Manajemen Pengguna
+          {t("title")}
         </h1>
-        <p className="text-[13px] text-(--text-muted) mt-1">
-          Kelola role pengguna (USER, VENDOR, ADMIN) dan nomor telepon.
-        </p>
+        <p className="text-[13px] text-(--text-muted) mt-1">{t("subtitle")}</p>
       </div>
 
       <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -95,7 +98,7 @@ export default function AdminUsersPage() {
                   : "bg-(--bg-subtle) text-(--text-secondary)"
               }`}
             >
-              {r === "ALL" ? "Semua Role" : r}
+              {r === "ALL" ? t("filterAll") : r}
             </button>
           ))}
         </div>
@@ -112,7 +115,7 @@ export default function AdminUsersPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari nama atau email..."
+            placeholder={t("searchPlaceholder")}
             className="pl-9"
           />
         </div>
@@ -127,10 +130,7 @@ export default function AdminUsersPage() {
         onRetry={() => void usersQuery.refetch()}
         loadingFallback={<Skeleton className="h-64 w-full rounded-lg" />}
         emptyFallback={
-          <EmptyState
-            title="Tidak ada pengguna ditemukan"
-            description="Coba ubah filter role atau kata kunci pencarian."
-          />
+          <EmptyState title={t("emptyTitle")} description={t("emptyDesc")} />
         }
       >
         {(items) => (
@@ -139,11 +139,11 @@ export default function AdminUsersPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nama &amp; Email</TableHead>
-                    <TableHead>Nomor HP</TableHead>
-                    <TableHead>Email Verified</TableHead>
-                    <TableHead>Terdaftar</TableHead>
-                    <TableHead>Role</TableHead>
+                    <TableHead>{t("table.nameEmail")}</TableHead>
+                    <TableHead>{t("table.phone")}</TableHead>
+                    <TableHead>{t("table.verified")}</TableHead>
+                    <TableHead>{t("table.registered")}</TableHead>
+                    <TableHead>{t("table.role")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -163,16 +163,18 @@ export default function AdminUsersPage() {
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={u.emailVerified ? "success" : "secondary"}>
-                          {u.emailVerified ? "Ya" : "Belum"}
+                        <Badge
+                          variant={u.emailVerified ? "success" : "secondary"}
+                        >
+                          {u.emailVerified ? t("yes") : t("no")}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-(--text-muted)">
-                        {formatDateId(u.createdAt)}
+                        {formatLocalizedDate(u.createdAt, locale)}
                       </TableCell>
                       <TableCell>
                         <Select
-                          aria-label={`Ubah role ${u.name}`}
+                          aria-label={t("roleAria", { name: u.name })}
                           value={u.role}
                           disabled={updateRoleMutation.isPending}
                           onChange={(e) =>

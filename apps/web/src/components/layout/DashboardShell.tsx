@@ -3,6 +3,8 @@
 import { Suspense, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import {
   Avatar,
   AvatarFallback,
@@ -73,12 +75,14 @@ function BrandMark() {
 function SidebarNav({
   navItems,
   navAriaLabel,
+  logoutLabel,
   onNavigate,
   onLogoutClick,
   showLogout,
 }: {
   navItems: DashboardNavItem[];
   navAriaLabel: string;
+  logoutLabel: string;
   onNavigate?: () => void;
   onLogoutClick: () => void;
   showLogout: boolean;
@@ -124,7 +128,7 @@ function SidebarNav({
             className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/10 hover:text-red-300"
           >
             <LogOut className="size-4 shrink-0" aria-hidden="true" />
-            <span>Keluar</span>
+            <span>{logoutLabel}</span>
           </button>
         </div>
       ) : null}
@@ -147,9 +151,12 @@ export function DashboardShell({
   navItems,
   headerActions = [],
   profileHref = "/profile",
-  navAriaLabel = "Navigasi dashboard",
+  navAriaLabel,
   children,
 }: DashboardShellProps) {
+  const t = useTranslations("dashboardShell");
+  const tCommon = useTranslations("common");
+  const resolvedNavAriaLabel = navAriaLabel ?? t("navAriaLabel");
   const router = useRouter();
   const { user, isLoading, isAuthenticated, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -182,7 +189,7 @@ export function DashboardShell({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Buka menu navigasi"
+                aria-label={t("openMenu")}
                 onClick={() => setMobileMenuOpen(true)}
               >
                 <Menu className="size-5" aria-hidden="true" />
@@ -201,7 +208,8 @@ export function DashboardShell({
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <LanguageSwitcher size="sm" />
               {headerActions.map((action) => {
                 const ActionIcon = action.icon;
                 return (
@@ -236,7 +244,7 @@ export function DashboardShell({
                     render={
                       <button
                         type="button"
-                        aria-label="Menu profil pengguna"
+                        aria-label={t("userMenu")}
                         className="cursor-pointer rounded-none outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       />
                     }
@@ -245,7 +253,7 @@ export function DashboardShell({
                       {user.image ? (
                         <AvatarImage
                           src={user.image}
-                          alt={user.name || "Foto profil"}
+                          alt={user.name || t("profilePhoto")}
                           referrerPolicy="no-referrer"
                         />
                       ) : null}
@@ -259,7 +267,7 @@ export function DashboardShell({
                       onClick={() => router.push(profileHref)}
                     >
                       <Settings className="size-4" aria-hidden="true" />
-                      <span>Pengaturan Profil</span>
+                      <span>{t("profileSettings")}</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -267,7 +275,7 @@ export function DashboardShell({
                       onClick={() => setLogoutDialogOpen(true)}
                     >
                       <LogOut className="size-4" aria-hidden="true" />
-                      <span>Keluar</span>
+                      <span>{tCommon("logout")}</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -277,13 +285,13 @@ export function DashboardShell({
                     href="/login"
                     className={buttonVariants({ variant: "outline", size: "sm" })}
                   >
-                    Masuk
+                    {tCommon("login")}
                   </Link>
                   <Link
                     href="/register"
                     className={buttonVariants({ variant: "default", size: "sm" })}
                   >
-                    Daftar
+                    {tCommon("register")}
                   </Link>
                 </div>
               )}
@@ -295,12 +303,13 @@ export function DashboardShell({
           <aside className="hidden md:sticky md:top-16 md:flex md:h-[calc(100vh-4rem)] md:w-64 md:shrink-0 md:flex-col bg-[#18181B] border-r border-white/10">
             <Suspense
               fallback={
-                <div className="p-4 text-xs text-zinc-400">Memuat menu...</div>
+                <div className="p-4 text-xs text-zinc-400">{t("loadingMenu")}</div>
               }
             >
               <SidebarNav
                 navItems={navItems}
-                navAriaLabel={navAriaLabel}
+                navAriaLabel={resolvedNavAriaLabel}
+                logoutLabel={tCommon("logout")}
                 showLogout={isAuthenticated}
                 onLogoutClick={() => setLogoutDialogOpen(true)}
               />
@@ -322,7 +331,7 @@ export function DashboardShell({
                 <BrandMark />
                 <button
                   type="button"
-                  aria-label="Tutup menu navigasi"
+                  aria-label={t("closeMenu")}
                   onClick={() => setMobileMenuOpen(false)}
                   className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-zinc-300 hover:bg-white/10 hover:text-white"
                 >
@@ -333,7 +342,8 @@ export function DashboardShell({
                 <Suspense fallback={null}>
                   <SidebarNav
                     navItems={navItems}
-                    navAriaLabel={navAriaLabel}
+                    navAriaLabel={resolvedNavAriaLabel}
+                    logoutLabel={tCommon("logout")}
                     showLogout={isAuthenticated}
                     onNavigate={() => setMobileMenuOpen(false)}
                     onLogoutClick={() => setLogoutDialogOpen(true)}
@@ -347,9 +357,9 @@ export function DashboardShell({
         <Dialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Konfirmasi Keluar</DialogTitle>
+              <DialogTitle>{t("logoutConfirmTitle")}</DialogTitle>
               <DialogDescription>
-                Apakah Anda yakin ingin keluar dari akun Aurora Time Space?
+                {t("logoutConfirmDesc")}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -359,7 +369,7 @@ export function DashboardShell({
                 disabled={isSigningOut}
                 onClick={() => setLogoutDialogOpen(false)}
               >
-                Batal
+                {tCommon("cancel")}
               </Button>
               <Button
                 type="button"
@@ -367,7 +377,7 @@ export function DashboardShell({
                 disabled={isSigningOut}
                 onClick={() => void handleConfirmLogout()}
               >
-                {isSigningOut ? "Keluar..." : "Ya, Keluar"}
+                {isSigningOut ? t("loggingOut") : t("confirmLogout")}
               </Button>
             </DialogFooter>
           </DialogContent>

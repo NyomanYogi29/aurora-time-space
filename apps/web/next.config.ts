@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { getEnvOrDefault } from "@aurora/env";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@aurora/ui", "@aurora/env"],
@@ -17,12 +20,6 @@ const nextConfig: NextConfig = {
       "",
     ),
     NEXT_PUBLIC_DEMO_MODE: getEnvOrDefault("NEXT_PUBLIC_DEMO_MODE", "true"),
-  },
-  cacheComponents: true,
-  experimental: {
-    instantInsights: {
-      validationLevel: "manual-warning",
-    },
   },
   images: {
     remotePatterns: [
@@ -50,4 +47,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

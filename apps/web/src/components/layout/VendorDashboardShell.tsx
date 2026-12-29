@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   Building2,
   CalendarClock,
@@ -17,54 +18,55 @@ import {
 } from "@/components/layout/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
 
-const VENDOR_NAV_ITEMS: DashboardNavItem[] = [
-  {
-    label: "Overview & Check-In",
-    href: "/vendor",
-    icon: ClipboardCheck,
-    isActive: (pathname) => pathname === "/vendor",
-  },
-  {
-    label: "Venue & Lokasi",
-    href: "/vendor/venues",
-    icon: Building2,
-    isActive: (pathname) => pathname.startsWith("/vendor/venues"),
-  },
-  {
-    label: "Ruangan & Alat Tambahan",
-    href: "/vendor/spaces",
-    icon: DoorOpen,
-    isActive: (pathname) => pathname.startsWith("/vendor/spaces"),
-  },
-  {
-    label: "Maintenance & Kalender",
-    href: "/vendor/schedule",
-    icon: CalendarClock,
-    isActive: (pathname) => pathname.startsWith("/vendor/schedule"),
-  },
-  {
-    label: "Pendapatan & Pesanan",
-    href: "/vendor/bookings",
-    icon: Wallet,
-    isActive: (pathname) => pathname.startsWith("/vendor/bookings"),
-  },
-  {
-    label: "Profile",
-    href: "/vendor/profile",
-    icon: User,
-    isActive: (pathname) => pathname.startsWith("/vendor/profile"),
-  },
-];
-
 export function VendorDashboardShell({ children }: { children: ReactNode }) {
+  const t = useTranslations("dashboardNav.vendor");
   const { isAuthenticated, isAdmin } = useAuth();
   const canAccessAdmin = isAuthenticated && isAdmin;
+
+  const navItems: DashboardNavItem[] = [
+    {
+      label: t("overview"),
+      href: "/vendor",
+      icon: ClipboardCheck,
+      isActive: (pathname) => pathname === "/vendor",
+    },
+    {
+      label: t("venues"),
+      href: "/vendor/venues",
+      icon: Building2,
+      isActive: (pathname) => pathname.startsWith("/vendor/venues"),
+    },
+    {
+      label: t("spaces"),
+      href: "/vendor/spaces",
+      icon: DoorOpen,
+      isActive: (pathname) => pathname.startsWith("/vendor/spaces"),
+    },
+    {
+      label: t("schedule"),
+      href: "/vendor/schedule",
+      icon: CalendarClock,
+      isActive: (pathname) => pathname.startsWith("/vendor/schedule"),
+    },
+    {
+      label: t("bookings"),
+      href: "/vendor/bookings",
+      icon: Wallet,
+      isActive: (pathname) => pathname.startsWith("/vendor/bookings"),
+    },
+    {
+      label: t("profile"),
+      href: "/vendor/profile",
+      icon: User,
+      isActive: (pathname) => pathname.startsWith("/vendor/profile"),
+    },
+  ];
 
   const headerActions: DashboardHeaderAction[] = [
     {
       href: "/dashboard",
       icon: User,
-      tooltip: "Kembali ke Dashboard Pengguna",
+      tooltip: t("backToUserTooltip"),
       className:
         "text-muted-foreground hover:bg-muted hover:text-foreground",
     },
@@ -74,16 +76,16 @@ export function VendorDashboardShell({ children }: { children: ReactNode }) {
     headerActions.push({
       href: "/admin",
       icon: ShieldCheck,
-      tooltip: "Dashboard Admin",
+      tooltip: t("adminTooltip"),
       className: "text-primary hover:bg-primary/10",
     });
   }
 
   return (
     <DashboardShell
-      title="Dashboard Vendor"
-      navAriaLabel="Navigasi dashboard vendor"
-      navItems={VENDOR_NAV_ITEMS}
+      title={t("title")}
+      navAriaLabel={t("ariaLabel")}
+      navItems={navItems}
       profileHref="/vendor/profile"
       headerActions={headerActions}
     >

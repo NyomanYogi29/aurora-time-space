@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import type { AddOnPricingUnit, CreateAddOnRequest } from "@aurora/types";
 import { Plus } from "lucide-react";
 import { Button } from "@aurora/ui/components/ui/button";
@@ -16,6 +17,7 @@ export function AddNewAddOn({
   isSubmitting = false,
   onAddAddon,
 }: AddNewAddOnFormProps) {
+  const t = useTranslations("vendorModals.addon");
   const [addonName, setAddonName] = useState("");
   const [addonPrice, setAddonPrice] = useState("25000");
   const [addonBilling, setAddonBilling] =
@@ -47,7 +49,7 @@ export function AddNewAddOn({
     >
       <h3 className="text-xs font-semibold text-(--text-primary) inline-flex items-center gap-1.5">
         <Plus className="size-3.5" aria-hidden="true" />
-        Tambah Alat / Layanan Baru ke Ruangan Ini
+        {t("title")}
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -56,7 +58,7 @@ export function AddNewAddOn({
             htmlFor="addon-name"
             className="block text-[11px] font-medium text-(--text-secondary)"
           >
-            Nama Alat / Layanan
+            {t("nameLabel")}
           </label>
           <Input
             id="addon-name"
@@ -64,7 +66,7 @@ export function AddNewAddOn({
             required
             value={addonName}
             onChange={(e) => setAddonName(e.target.value)}
-            placeholder="Contoh: Wireless Clip-on Mic"
+            placeholder={t("namePlaceholder")}
           />
         </div>
 
@@ -73,7 +75,7 @@ export function AddNewAddOn({
             htmlFor="addon-price"
             className="block text-[11px] font-medium text-(--text-secondary)"
           >
-            Tarif Sewa (Rp)
+            {t("priceLabel")}
           </label>
           <Input
             id="addon-price"
@@ -92,7 +94,7 @@ export function AddNewAddOn({
             htmlFor="addon-billing"
             className="block text-[11px] font-medium text-(--text-secondary)"
           >
-            Skema Hitung
+            {t("billingLabel")}
           </label>
           <Select
             id="addon-billing"
@@ -101,8 +103,8 @@ export function AddNewAddOn({
               setAddonBilling(e.target.value as AddOnPricingUnit)
             }
           >
-            <option value="PER_BOOKING">Flat per Sesi</option>
-            <option value="PER_HOUR">Per Jam</option>
+            <option value="PER_BOOKING">{t("perBooking")}</option>
+            <option value="PER_HOUR">{t("perHour")}</option>
           </Select>
         </div>
 
@@ -111,7 +113,7 @@ export function AddNewAddOn({
             htmlFor="addon-max-qty"
             className="block text-[11px] font-medium text-(--text-secondary)"
           >
-            Maksimal Unit per Booking
+            {t("maxQtyLabel")}
           </label>
           <Input
             id="addon-max-qty"
@@ -131,14 +133,14 @@ export function AddNewAddOn({
           htmlFor="addon-notes"
           className="block text-[11px] font-medium text-(--text-secondary)"
         >
-          Catatan Spesifikasi (Opsional)
+          {t("notesLabel")}
         </label>
         <Input
           id="addon-notes"
           type="text"
           value={addonNotes}
           onChange={(e) => setAddonNotes(e.target.value)}
-          placeholder="Contoh: Sudah termasuk 2 baterai cadangan"
+          placeholder={t("notesPlaceholder")}
         />
       </div>
 
@@ -148,7 +150,7 @@ export function AddNewAddOn({
         className="min-h-10 px-4 text-xs font-semibold"
       >
         <Plus className="size-3.5" aria-hidden="true" />
-        {isSubmitting ? "Menyimpan..." : "Simpan Alat Tambahan"}
+        {isSubmitting ? t("saving") : t("save")}
       </Button>
     </form>
   );

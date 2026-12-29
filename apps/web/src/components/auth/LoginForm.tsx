@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { clientEnv } from "@aurora/env/client";
 import { Button } from "@aurora/ui/components/ui/button";
 import { cn } from "@aurora/ui/lib/utils";
@@ -48,6 +49,7 @@ export function LoginForm({
   registerHref = "/register",
   className,
 }: LoginFormProps) {
+  const t = useTranslations("auth.login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,10 +91,10 @@ export function LoginForm({
       >
         <div className="mb-6 space-y-1.5 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Aurora
+            {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Masuk ke akun anda untuk melanjutkan.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -129,7 +131,7 @@ export function LoginForm({
               htmlFor="login-email"
               className="block text-sm font-medium text-foreground"
             >
-              Email
+              {t("emailLabel")}
             </label>
             <input
               id="login-email"
@@ -153,13 +155,13 @@ export function LoginForm({
                 htmlFor="login-password"
                 className="text-sm font-medium text-foreground"
               >
-                Password
+                {t("passwordLabel")}
               </label>
               <Link
                 href={forgotPasswordHref}
                 className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               >
-                Lupa password anda?
+                {t("forgotPassword")}
               </Link>
             </div>
             <PasswordInput
@@ -180,14 +182,14 @@ export function LoginForm({
             disabled={isSubmitting}
             className="mt-2 h-10 w-full rounded-full bg-primary text-sm font-medium text-primary-foreground hover:bg-accent-hover"
           >
-            {isSubmitting ? "Memproses..." : "Masuk"}
+            {isSubmitting ? t("submitting") : t("submit")}
           </Button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
           <span className="text-xs text-muted-foreground">
-            Atau lanjutkan dengan
+            {t("divider")}
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
@@ -200,7 +202,7 @@ export function LoginForm({
           className="h-10 w-full rounded-full border-border bg-card text-sm font-medium text-foreground hover:bg-muted"
         >
           <GoogleIcon />
-          Google
+          {t("google")}
         </Button>
 
         {clientEnv.NEXT_PUBLIC_DEMO_MODE && onDemoLogin ? (
@@ -208,10 +210,10 @@ export function LoginForm({
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
                 <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-                Quick Demo Login
+                {t("demoTitle")}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                1-click access
+                {t("demoBadge")}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -242,12 +244,12 @@ export function LoginForm({
         ) : null}
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Belum punya akun?{" "}
+          {t("noAccount")}{" "}
           <Link
             href={registerHref}
             className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
           >
-            Buat akun
+            {t("createAccount")}
           </Link>
         </p>
       </div>

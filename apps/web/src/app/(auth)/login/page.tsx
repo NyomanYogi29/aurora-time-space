@@ -2,13 +2,16 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { signIn } from "@/lib/auth-client";
 import { getDashboardPath, getSafeRedirectPath } from "@/lib/auth-redirect";
 import type { DemoAccount } from "@/lib/demo-accounts";
 
 function LoginContent() {
+  const t = useTranslations("auth.login");
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isLoading, isAuthenticated, refreshSession } = useAuth();
@@ -45,9 +48,7 @@ function LoginContent() {
       const waitSeconds =
         Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 60;
       setWarningMessage(null);
-      setErrorMessage(
-        `Terlalu banyak percobaan masuk. Silakan coba lagi dalam ${waitSeconds} detik.`,
-      );
+      setErrorMessage(t("rateLimitError", { seconds: waitSeconds }));
       return true;
     }
 
@@ -59,13 +60,9 @@ function LoginContent() {
 
     if (Number.isFinite(remaining) && remaining <= 3) {
       if (remaining > 0) {
-        setWarningMessage(
-          `Sisa ${remaining} percobaan lagi sebelum akses masuk dijeda sementara.`,
-        );
+        setWarningMessage(t("rateLimitWarningRemaining", { remaining }));
       } else {
-        setWarningMessage(
-          "Batas percobaan tercapai. Percobaan berikutnya akan dijeda sementara.",
-        );
+        setWarningMessage(t("rateLimitWarningExhausted"));
       }
     } else {
       setWarningMessage(null);
@@ -95,12 +92,10 @@ function LoginContent() {
         return;
       }
       if (error.code === "EMAIL_NOT_VERIFIED") {
-        setErrorMessage(
-          "Email Anda belum diverifikasi. Silakan verifikasi kode OTP terlebih dahulu.",
-        );
+        setErrorMessage(t("emailNotVerified"));
         return;
       }
-      setErrorMessage(error.message || "Email atau password salah.");
+      setErrorMessage(error.message || t("invalidCredentials"));
       return;
     }
 
@@ -132,8 +127,7 @@ function LoginContent() {
         return;
       }
       setErrorMessage(
-        error.message ||
-          `Gagal masuk sebagai Demo ${account.label}. Pastikan seed database sudah dijalankan.`,
+        error.message || t("demoError", { label: account.label }),
       );
       return;
     }
@@ -156,7 +150,7 @@ function LoginContent() {
     });
 
     if (error) {
-      setErrorMessage(error.message || "Gagal masuk menggunakan Google.");
+      setErrorMessage(error.message || t("googleError"));
     }
   }
 
@@ -173,9 +167,7 @@ function LoginContent() {
       errorMessage={errorMessage}
       warningMessage={warningMessage}
       successMessage={
-        showVerifiedBanner && !errorMessage
-          ? "Email berhasil diverifikasi. Silakan masuk dengan akun Anda."
-          : null
+        showVerifiedBanner && !errorMessage ? t("verifiedBanner") : null
       }
       forgotPasswordHref="#"
       registerHref="/register"
@@ -185,7 +177,10 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-[#d5dcdc]">
+    <div className="relative min-h-screen bg-[#d5dcdc]">
+      <div className="fixed top-4 right-4 z-50">
+        <LanguageSwitcher size="sm" />
+      </div>
       <Suspense fallback={null}>
         <LoginContent />
       </Suspense>

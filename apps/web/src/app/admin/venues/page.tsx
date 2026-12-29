@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type { AdminVenueDto, UpdateAdminVenueRequest } from "@aurora/types";
 import {
   DataState,
@@ -33,7 +34,7 @@ import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Pencil, Search, ShieldOff, Trash2 } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
-import { formatDateId } from "@/lib/constants";
+import { formatLocalizedDate } from "@/lib/format";
 import { adminService } from "@/service/admin.service";
 
 type VerificationFilter = "ALL" | "false" | "true";
@@ -45,6 +46,8 @@ interface EditVenueDialogProps {
 }
 
 function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) {
+  const t = useTranslations("admin.venues.dialog");
+  const tCommon = useTranslations("common");
   const syncKey = venue?.id ?? "closed";
   const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
 
@@ -68,7 +71,13 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!venue || !name.trim() || !city.trim() || !address.trim() || isSubmitting) {
+    if (
+      !venue ||
+      !name.trim() ||
+      !city.trim() ||
+      !address.trim() ||
+      isSubmitting
+    ) {
       return;
     }
 
@@ -92,10 +101,8 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Edit Data Mitra / Venue</DialogTitle>
-            <DialogDescription>
-              Perbarui informasi lokasi mitra atau ubah status verifikasinya.
-            </DialogDescription>
+            <DialogTitle>{t("title")}</DialogTitle>
+            <DialogDescription>{t("desc")}</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-1.5">
@@ -103,7 +110,7 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
               htmlFor="admin-venue-name"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Nama Venue
+              {t("nameLabel")}
             </label>
             <Input
               id="admin-venue-name"
@@ -120,7 +127,7 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
               htmlFor="admin-venue-city"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Kota
+              {t("cityLabel")}
             </label>
             <Input
               id="admin-venue-city"
@@ -137,7 +144,7 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
               htmlFor="admin-venue-address"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Alamat Lengkap
+              {t("addressLabel")}
             </label>
             <Input
               id="admin-venue-address"
@@ -154,7 +161,7 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
               htmlFor="admin-venue-desc"
               className="block text-xs font-medium text-(--text-primary)"
             >
-              Deskripsi
+              {t("descLabel")}
             </label>
             <textarea
               id="admin-venue-desc"
@@ -172,7 +179,7 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
               onChange={(e) => setIsVerified(e.target.checked)}
               className="h-4 w-4 rounded border-(--border-subtle)"
             />
-            Mitra / Venue Terverifikasi
+            {t("verifiedLabel")}
           </label>
 
           <DialogFooter>
@@ -182,14 +189,14 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
               onClick={() => onOpenChange(false)}
               className="flex-1 min-h-10 text-xs font-medium"
             >
-              Batal
+              {tCommon("cancel")}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
               className="flex-1 min-h-10 text-xs font-semibold"
             >
-              {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
+              {isSubmitting ? t("saving") : t("save")}
             </Button>
           </DialogFooter>
         </form>
@@ -199,6 +206,8 @@ function EditVenueDialog({ venue, onOpenChange, onSave }: EditVenueDialogProps) 
 }
 
 export default function AdminVenuesPage() {
+  const locale = useLocale();
+  const t = useTranslations("admin.venues");
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<VerificationFilter>("ALL");
   const [search, setSearch] = useState("");
@@ -230,12 +239,12 @@ export default function AdminVenuesPage() {
       payload: UpdateAdminVenueRequest;
     }) => adminService.updateVenue(id, payload),
     onSuccess: (updated) => {
-      toast.success(`Mitra "${updated.name}" berhasil diperbarui.`);
+      toast.success(t("toasts.updated", { name: updated.name }));
       void queryClient.invalidateQueries({ queryKey: ["admin", "venues"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui mitra.",
+        err instanceof Error ? err.message : t("toasts.updateError"),
       );
     },
   });
@@ -243,13 +252,13 @@ export default function AdminVenuesPage() {
   const deleteVenueMutation = useMutation({
     mutationFn: (id: string) => adminService.deleteVenue(id),
     onSuccess: () => {
-      toast.success("Mitra / venue berhasil dihapus (revoked).");
+      toast.success(t("toasts.deleted"));
       void queryClient.invalidateQueries({ queryKey: ["admin", "venues"] });
       void queryClient.invalidateQueries({ queryKey: ["admin", "spaces"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal menghapus mitra.",
+        err instanceof Error ? err.message : t("toasts.deleteError"),
       );
     },
   });
@@ -261,12 +270,9 @@ export default function AdminVenuesPage() {
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-6">
       <div className="pb-6 border-b border-(--border-subtle)">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-          Verifikasi &amp; Manajemen Mitra Venue
+          {t("title")}
         </h1>
-        <p className="text-[13px] text-(--text-muted) mt-1">
-          Terima pengajuan venue mitra baru, perbarui detail lokasi, atau
-          revoke/hapus venue yang bermasalah.
-        </p>
+        <p className="text-[13px] text-(--text-muted) mt-1">{t("subtitle")}</p>
       </div>
 
       <Card className="p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
@@ -282,13 +288,13 @@ export default function AdminVenuesPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari nama venue, kota, atau email vendor..."
+            placeholder={t("searchPlaceholder")}
             className="pl-8 text-xs"
           />
         </div>
 
         <Select
-          aria-label="Filter status verifikasi mitra"
+          aria-label={t("filterAria")}
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value as VerificationFilter);
@@ -296,9 +302,9 @@ export default function AdminVenuesPage() {
           }}
           className="w-full sm:w-52 text-xs"
         >
-          <option value="ALL">Semua Status</option>
-          <option value="false">Menunggu Verifikasi</option>
-          <option value="true">Terverifikasi</option>
+          <option value="ALL">{t("filterAll")}</option>
+          <option value="false">{t("filterPending")}</option>
+          <option value="true">{t("filterVerified")}</option>
         </Select>
       </Card>
 
@@ -317,10 +323,7 @@ export default function AdminVenuesPage() {
           </div>
         }
         emptyFallback={
-          <EmptyState
-            title="Tidak ada pengajuan atau data mitra."
-            description="Coba ubah filter status atau kata kunci pencarian."
-          />
+          <EmptyState title={t("emptyTitle")} description={t("emptyDesc")} />
         }
       >
         {(items) => (
@@ -329,12 +332,14 @@ export default function AdminVenuesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Venue &amp; Lokasi</TableHead>
-                    <TableHead>Pemilik (Vendor)</TableHead>
-                    <TableHead>Unit Ruang</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Terdaftar</TableHead>
-                    <TableHead className="text-right">Aksi</TableHead>
+                    <TableHead>{t("table.venue")}</TableHead>
+                    <TableHead>{t("table.owner")}</TableHead>
+                    <TableHead>{t("table.spaces")}</TableHead>
+                    <TableHead>{t("table.status")}</TableHead>
+                    <TableHead>{t("table.registered")}</TableHead>
+                    <TableHead className="text-right">
+                      {t("table.actions")}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -357,19 +362,19 @@ export default function AdminVenuesPage() {
                         </div>
                       </TableCell>
                       <TableCell className="font-mono-tabular text-xs">
-                        {venue.spacesCount} unit
+                        {t("unitsCount", { count: venue.spacesCount })}
                       </TableCell>
                       <TableCell>
                         <Badge
                           variant={venue.isVerified ? "success" : "warning"}
                         >
                           {venue.isVerified
-                            ? "Terverifikasi"
-                            : "Menunggu Verifikasi"}
+                            ? t("filterVerified")
+                            : t("filterPending")}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-(--text-muted)">
-                        {formatDateId(venue.createdAt)}
+                        {formatLocalizedDate(venue.createdAt, locale)}
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="inline-flex items-center justify-end gap-1.5">
@@ -387,7 +392,7 @@ export default function AdminVenuesPage() {
                               className="text-xs h-8 px-2.5"
                             >
                               <Check className="size-3.5" aria-hidden="true" />
-                              Terima
+                              {t("approve")}
                             </Button>
                           ) : (
                             <Button
@@ -407,7 +412,7 @@ export default function AdminVenuesPage() {
                                 className="size-3.5"
                                 aria-hidden="true"
                               />
-                              Batalkan Verifikasi
+                              {t("revokeVerification")}
                             </Button>
                           )}
 
@@ -415,7 +420,7 @@ export default function AdminVenuesPage() {
                             type="button"
                             size="icon-sm"
                             variant="outline"
-                            aria-label={`Edit ${venue.name}`}
+                            aria-label={t("editAria", { name: venue.name })}
                             onClick={() => setEditingVenue(venue)}
                           >
                             <Pencil className="size-3.5" aria-hidden="true" />
@@ -425,12 +430,12 @@ export default function AdminVenuesPage() {
                             type="button"
                             size="icon-sm"
                             variant="ghost"
-                            aria-label={`Hapus ${venue.name}`}
+                            aria-label={t("deleteAria", { name: venue.name })}
                             disabled={deleteVenueMutation.isPending}
                             onClick={() => {
                               if (
                                 window.confirm(
-                                  `Hapus/revoke mitra "${venue.name}"? Semua unit ruang di venue ini juga akan terhapus.`,
+                                  t("deleteConfirm", { name: venue.name }),
                                 )
                               ) {
                                 deleteVenueMutation.mutate(venue.id);

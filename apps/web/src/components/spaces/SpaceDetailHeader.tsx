@@ -1,7 +1,10 @@
-import Link from 'next/link';
-import type { SpaceDetailDto } from '@aurora/types';
-import { ArrowLeft, Star } from 'lucide-react';
-import { CATEGORY_LABELS } from '@/lib/constants';
+"use client";
+
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import type { SpaceDetailDto } from "@aurora/types";
+import { ArrowLeft, Star } from "lucide-react";
+import { formatCurrencyRp } from "@/lib/format";
 
 interface SpaceDetailHeaderProps {
   space: SpaceDetailDto;
@@ -14,6 +17,10 @@ export function SpaceDetailHeader({
   avgRating,
   reviewCount,
 }: SpaceDetailHeaderProps) {
+  const locale = useLocale();
+  const t = useTranslations("spaces.detail");
+  const tCategory = useTranslations("enums.spaceCategory");
+
   return (
     <div className="space-y-4 pb-6 border-b border-(--border-subtle)">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -22,19 +29,21 @@ export function SpaceDetailHeader({
           className="min-h-11 inline-flex items-center gap-1.5 text-[13px] font-medium text-(--text-secondary) hover:text-(--text-primary) transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          <span>Kembali ke Katalog Ruang</span>
+          <span>{t("backToCatalog")}</span>
         </Link>
 
         <nav className="flex items-center gap-2 text-xs text-(--text-muted)">
           <Link href="/" className="hover:text-(--text-primary)">
-            Beranda
+            {t("home")}
           </Link>
           <span>/</span>
           <Link href="/spaces" className="hover:text-(--text-primary)">
-            Katalog Ruang
+            {t("catalog")}
           </Link>
           <span>/</span>
-          <span className="text-(--text-primary) font-medium line-clamp-1">{space.name}</span>
+          <span className="text-(--text-primary) font-medium line-clamp-1">
+            {space.name}
+          </span>
         </nav>
       </div>
 
@@ -42,29 +51,33 @@ export function SpaceDetailHeader({
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="px-2.5 py-0.5 rounded-md bg-(--bg-subtle) text-xs font-medium text-(--text-secondary)">
-              {CATEGORY_LABELS[space.category]}
+              {tCategory(space.category)}
             </span>
             <span className="px-2.5 py-0.5 rounded-md bg-(--status-success-bg) text-(--status-success-text) text-xs font-semibold">
-              Terverifikasi
+              {t("verified")}
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-(--status-warning-bg) text-(--status-warning-text) font-mono-tabular text-xs font-semibold">
               <Star className="size-3.5 fill-current" aria-hidden="true" />
-              {avgRating} ({reviewCount} ulasan)
+              {avgRating} {t("reviewsCount", { count: reviewCount })}
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-(--text-primary)">
             {space.name}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            {space.venue.name} • {space.venue.address} • Maks. {space.capacity} Orang
+            {space.venue.name} • {space.venue.address} •{" "}
+            {t("maxCapacity", { count: space.capacity })}
           </p>
         </div>
 
         <div className="md:text-right font-mono-tabular">
-          <div className="text-xs text-(--text-muted)">Tarif Sewa</div>
+          <div className="text-xs text-(--text-muted)">{t("rentalRate")}</div>
           <div className="text-2xl font-bold text-(--text-primary)">
-            Rp {space.pricePerHour.toLocaleString('id-ID')}
-            <span className="text-xs font-normal text-(--text-muted)"> / jam</span>
+            {formatCurrencyRp(space.pricePerHour, locale)}
+            <span className="text-xs font-normal text-(--text-muted)">
+              {" "}
+              {t("perHour")}
+            </span>
           </div>
         </div>
       </div>

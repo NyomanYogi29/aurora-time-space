@@ -1,0 +1,1056 @@
+{
+  "metadata": {
+    "title": "Aurora Time Space — Book Meeting Rooms, Coworking & Music Studios",
+    "description": "Compare real-time schedules, lock slots for 15 minutes, and book meeting rooms, coworking spaces, or music studios by the hour with Midtrans payments & Aura AI assistant."
+  },
+  "common": {
+    "brandName": "Aurora Time Space",
+    "login": "Sign In",
+    "register": "Sign Up",
+    "logout": "Sign Out",
+    "cancel": "Cancel",
+    "save": "Save",
+    "retry": "Retry",
+    "loading": "Loading...",
+    "processing": "Processing...",
+    "optional": "Optional",
+    "back": "Back",
+    "language": "Language",
+    "switchLanguage": "Switch language"
+  },
+  "enums": {
+    "spaceCategory": {
+      "MEETING_ROOM": "Meeting Room",
+      "COWORKING_SPACE": "Coworking Space",
+      "MUSIC_STUDIO": "Music Studio"
+    },
+    "bookingStatus": {
+      "LOCKED": "Locked",
+      "PENDING": "Awaiting Payment",
+      "PAID": "Paid",
+      "CHECKED_IN": "Checked In",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "vendorOwnershipType": {
+      "OWNER": "Direct Owner",
+      "MANAGER": "Authorized Manager (Lease/POA)"
+    }
+  },
+  "toast": {
+    "genericError": "Something went wrong. Please try again.",
+    "savedSuccess": "Changes saved successfully."
+  },
+  "validation": {
+    "required": "Required field.",
+    "invalidEmail": "Invalid email address.",
+    "checkForm": "Please review your form entries."
+  },
+  "nav": {
+    "login": "Login",
+    "register": "Sign Up",
+    "catalog": "Browse Spaces",
+    "signIn": "Sign In",
+    "createAccount": "Create Account",
+    "footerCopyright": "© 2026 Aurora Time Space. Hourly Space & Studio Booking Marketplace."
+  },
+  "dashboardShell": {
+    "navAriaLabel": "Dashboard navigation",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "userMenu": "User profile menu",
+    "profilePhoto": "Profile photo",
+    "profileSettings": "Profile Settings",
+    "loadingMenu": "Loading menu...",
+    "logoutConfirmTitle": "Confirm Sign Out",
+    "logoutConfirmDesc": "Are you sure you want to sign out of your Aurora Time Space account?",
+    "loggingOut": "Signing out...",
+    "confirmLogout": "Yes, Sign Out"
+  },
+  "landing": {
+    "hero": {
+      "title": "Book Meeting Rooms, Coworking Spaces, and Music Studios in 2 Minutes.",
+      "exploreCta": "Explore Spaces",
+      "askAiCta": "Ask Aura AI",
+      "imageAlt1": "Bima Executive Boardroom interior",
+      "imageAlt2": "Coworking Space",
+      "imageAlt3": "Music Studio",
+      "slotLabel1": "Meeting Room",
+      "slotLabel2": "Image Slot 2",
+      "slotLabel3": "Image Slot 3"
+    },
+    "features": {
+      "title": "Key Features",
+      "subtitle": "Designed for a fast, transparent, and conflict-free room booking flow.",
+      "items": {
+        "aiBooking": {
+          "title": "AI Booking Assistant",
+          "desc": "Find spaces, check live availability, and lock slots through natural conversation with Aura AI."
+        },
+        "slotLock": {
+          "title": "Auto Slot Lock, Zero Conflicts",
+          "desc": "Every selected slot is automatically held for 15 minutes during checkout and released if unpaid."
+        },
+        "eTicket": {
+          "title": "E-Ticket & Booking Code Verification",
+          "desc": "Faster check-in simply by showing your booking code verified directly in the vendor dashboard."
+        },
+        "addonReview": {
+          "title": "Flexible Add-Ons & Verified Reviews",
+          "desc": "Add extras like a projector or refreshments while booking, and read authentic reviews from past guests."
+        }
+      },
+      "previews": {
+        "aiPrompt": "Meeting room for 6, tomorrow at 2 PM?",
+        "aiReady": "Ready to Lock",
+        "slotStatus": "Slot Status",
+        "slotRemaining": "14:58 left",
+        "slotLocked": "Locked",
+        "slotAutoRelease": "Auto-released if payment expires",
+        "eTicketLabel": "E-Ticket Code",
+        "verified": "Verified",
+        "eTicketMeta": "Acoustic Studio • 7:00 PM WIB",
+        "checkIn": "Check-In",
+        "addonProjector": "4K Projector",
+        "addonCoffee": "Coffee & Snacks",
+        "reviewCount": "({count} guest reviews)"
+      }
+    },
+    "catalogs": {
+      "title": "Space Categories",
+      "subtitle": "Choose the right room type for your work, team meeting, or music session.",
+      "startingFrom": "From {price}/hr",
+      "viewSchedule": "View Schedule",
+      "items": {
+        "MEETING_ROOM": {
+          "title": "Meeting Room",
+          "desc": "Private meeting rooms with a 4K presentation display, glass whiteboard, and HDMI connection.",
+          "alt": "Modern Meeting Room interior with presentation display"
+        },
+        "COWORKING_SPACE": {
+          "title": "Coworking Space",
+          "desc": "Ergonomic desks with symmetrical fiber Wi-Fi, individual power outlets, and a quiet zone.",
+          "alt": "Coworking Space interior with ergonomic desks"
+        },
+        "MUSIC_STUDIO": {
+          "title": "Music Studio",
+          "desc": "Soundproof acoustic rooms equipped with a drum kit, guitar/bass amps, and an audio mixer.",
+          "alt": "Soundproof acoustic Music Studio interior"
+        }
+      }
+    }
+  },
+  "auth": {
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "login": {
+      "title": "Aurora",
+      "subtitle": "Sign in to your account to continue.",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "forgotPassword": "Forgot your password?",
+      "submit": "Sign In",
+      "submitting": "Signing in...",
+      "divider": "Or continue with",
+      "google": "Google",
+      "demoTitle": "Quick Demo Login",
+      "demoBadge": "1-click access",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create account",
+      "verifiedBanner": "Email verified successfully. Please sign in with your account.",
+      "emailNotVerified": "Your email is not verified yet. Please verify the OTP code first.",
+      "invalidCredentials": "Invalid email or password.",
+      "googleError": "Failed to sign in with Google.",
+      "demoError": "Failed to sign in as Demo {label}. Make sure database seed has been run.",
+      "rateLimitError": "Too many sign-in attempts. Please try again in {seconds} seconds.",
+      "rateLimitWarningRemaining": "{remaining} attempts remaining before sign-in is temporarily paused.",
+      "rateLimitWarningExhausted": "Attempt limit reached. Your next attempt will be temporarily paused."
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Sign up to start exploring more features",
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submit": "Sign Up",
+      "submitting": "Creating account...",
+      "divider": "Or continue with",
+      "google": "Sign up with Google",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign In",
+      "termsPrefix": "By signing up, you agree to our",
+      "termsLink": "Terms of Service",
+      "termsAnd": "and",
+      "privacyLink": "Privacy Policy",
+      "registerError": "Registration failed. Please try again.",
+      "googleError": "Failed to sign up with Google.",
+      "otpSentInfo": "A 6-digit verification code has been sent. Check the backend console (development mode)."
+    },
+    "verifyEmail": {
+      "title": "Verify Email",
+      "subtitlePrefix": "Enter the verification code sent to",
+      "otpLabel": "Verification Code (OTP)",
+      "submit": "Verify",
+      "submitting": "Verifying...",
+      "resend": "Resend code",
+      "resending": "Sending...",
+      "changeEmail": "Change email",
+      "invalidOtp": "Invalid verification code.",
+      "resendError": "Failed to resend code.",
+      "resendSuccess": "A new verification code has been sent."
+    }
+  },
+  "becomeVendor": {
+    "badge": "Aurora Time Space Partnership",
+    "title": "Become a Vendor & Open a Venue",
+    "subtitle": "Complete your business profile, venue location, and upload your proposal plus ownership/management proof. Once reviewed and approved by an admin, your account will automatically become a Vendor.",
+    "alreadyVendor": {
+      "title": "Your Account Is Already a Vendor",
+      "desc": "The Vendor Dashboard is unlocked. You can manage venues, spaces, schedules, and customer bookings directly from the Vendor Portal.",
+      "cta": "Open Vendor Dashboard"
+    },
+    "pending": {
+      "title": "Application Under Review",
+      "desc": "Our admin team is verifying your venue details and legal documents. The Vendor Dashboard will unlock automatically once approved.",
+      "badge": "Pending Approval",
+      "viewLocation": "View Location",
+      "proposalDoc": "Venue Proposal (PDF)",
+      "proofDoc": "Ownership / Management Proof",
+      "submittedAt": "Submitted on {date}",
+      "backToSpaces": "Back to Browse Spaces",
+      "checkStatus": "Check Latest Status",
+      "stillPending": "Your application is still awaiting admin review.",
+      "approvedToast": "Your application has been approved! Your account is now a Vendor."
+    },
+    "approved": {
+      "title": "Vendor Application Approved!",
+      "descBefore": "Your account is now active as a Vendor and venue",
+      "descAfter": "has been created.",
+      "cta": "Open Vendor Dashboard"
+    },
+    "rejected": {
+      "title": "Previous Application Rejected",
+      "defaultReason": "Please update your details or documents and resubmit."
+    },
+    "fields": {
+      "businessName": "Business Name",
+      "venueName": "Venue Name",
+      "ownershipType": "Ownership Status",
+      "phoneNumber": "Phone Number",
+      "city": "City",
+      "googleMaps": "Google Maps",
+      "address": "Venue Address",
+      "description": "Description"
+    },
+    "form": {
+      "title": "Vendor & Venue Application Form",
+      "businessNameLabel": "Business / Legal Entity Name *",
+      "businessNamePlaceholder": "e.g., Aurora Creative Spaces Inc.",
+      "venueNameLabel": "First Venue Name *",
+      "venueNamePlaceholder": "e.g., Aurora Hub Kemang",
+      "ownershipTypeLabel": "Ownership / Management Status *",
+      "ownershipOwner": "Direct Owner",
+      "ownershipManager": "Authorized Manager (Lease / POA)",
+      "phoneLabel": "Phone Number *",
+      "phonePlaceholder": "e.g., 081234567890",
+      "cityLabel": "City *",
+      "cityPlaceholder": "e.g., South Jakarta",
+      "googleMapsLabel": "Venue Google Maps Link *",
+      "addressLabel": "Full Venue Address *",
+      "addressPlaceholder": "e.g., Jl. Kemang Raya No. 12, South Jakarta",
+      "descriptionLabel": "Short Venue Description (Optional)",
+      "descriptionPlaceholder": "Share your key facilities, available room types, or highlights...",
+      "documentsTitle": "Verification Documents (Max. 10 MB / file)",
+      "documentsSubtitle": "Upload your venue proposal and proof of ownership or management authorization so admins can verify your application.",
+      "uploadedBadge": "Uploaded",
+      "uploading": "Uploading...",
+      "proposalTitle": "Venue Proposal (PDF) *",
+      "proposalHint": "Format: .PDF (max. 10 MB). Includes venue profile, room photos, & facility list.",
+      "proposalChoose": "Choose PDF File",
+      "proposalReplace": "Replace Proposal File",
+      "proposalView": "View Proposal PDF",
+      "proofTitle": "Ownership / Management Proof *",
+      "proofHint": "Format: .PDF, .JPG, .PNG, .WEBP (max. 10 MB). E.g., deed, tax record, or lease agreement.",
+      "proofChoose": "Choose Document",
+      "proofReplace": "Replace Proof Document",
+      "proofView": "View Proof Document",
+      "termsLabel": "I confirm that all submitted information and documents are accurate and valid, and I agree to Aurora Time Space's partnership and verification terms.",
+      "submit": "Submit Vendor Application",
+      "submitting": "Submitting Application..."
+    },
+    "toasts": {
+      "proposalTypeError": "Venue proposal must be a PDF file (.pdf).",
+      "proofTypeError": "Ownership proof must be PDF, JPG, PNG, or WEBP.",
+      "fileSizeError": "Maximum document size is 10 MB.",
+      "uploadHttpError": "Document upload failed (HTTP {status})",
+      "proposalSuccess": "Proposal PDF uploaded successfully.",
+      "proofSuccess": "Ownership proof uploaded successfully.",
+      "uploadError": "Failed to upload document.",
+      "submitSuccess": "Vendor application submitted and is awaiting admin approval.",
+      "submitError": "Failed to submit vendor application."
+    }
+  },
+  "dashboardNav": {
+    "user": {
+      "title": "User Dashboard",
+      "ariaLabel": "User dashboard navigation",
+      "dashboard": "Dashboard",
+      "exploreSpaces": "Explore Spaces",
+      "profile": "Profile",
+      "adminTooltip": "Admin Dashboard",
+      "vendorPortalTooltip": "Vendor Portal",
+      "becomeVendorTooltip": "List your space! Become one of our vendors!"
+    },
+    "vendor": {
+      "title": "Vendor Dashboard",
+      "ariaLabel": "Vendor dashboard navigation",
+      "overview": "Overview & Check-In",
+      "venues": "Venues & Locations",
+      "spaces": "Spaces & Add-Ons",
+      "schedule": "Maintenance & Calendar",
+      "bookings": "Revenue & Bookings",
+      "profile": "Profile",
+      "backToUserTooltip": "Back to User Dashboard",
+      "adminTooltip": "Admin Dashboard"
+    },
+    "admin": {
+      "title": "Admin Dashboard",
+      "ariaLabel": "Admin dashboard navigation",
+      "overview": "Overview & Moderation",
+      "vendorApplications": "Vendor Applications",
+      "venues": "Partner Verification",
+      "spaces": "Space Catalog Audit",
+      "transactions": "Partner Transactions",
+      "users": "Users & Partners",
+      "ai": "AI Agent Settings",
+      "profile": "Profile",
+      "userTooltip": "User Dashboard",
+      "vendorTooltip": "Vendor Dashboard"
+    }
+  },
+  "ai": {
+    "openButton": "Ask Aura AI",
+    "closeButton": "Close Aura AI",
+    "drawerAriaLabel": "Aura AI Assistant",
+    "headerTitle": "Aura AI • Space Assistant",
+    "headerSubtitle": "Database Grounded + Midtrans Booking",
+    "resetChat": "Start new conversation",
+    "closeChat": "Close chat",
+    "loginRequiredTitle": "Sign In Required for AI Consultation",
+    "loginRequiredDesc": "Please sign in or create an account first to search spaces, check live schedules, and book via Aura AI.",
+    "welcomePrefix": "Hi! I'm",
+    "welcomeSuffix": ". Tell me the space category (Meeting Room, Coworking, or Music Studio), city, capacity, and schedule you're looking for.",
+    "typing": "Aura AI is typing...",
+    "placeholder": "Ask about schedules, pricing, or booking...",
+    "sendMessage": "Send message",
+    "quickPrompts": [
+      "Find a meeting room in Denpasar",
+      "Music studio for 6 people",
+      "Cheapest coworking space"
+    ],
+    "card": {
+      "maxCapacity": "Max {count} pax",
+      "perHour": "/hr",
+      "paymentLinkMissing": "Midtrans payment link is not available.",
+      "remaining": "{time} left",
+      "total": "Total",
+      "payNow": "Pay Now via Midtrans",
+      "eTicketConfirmed": "E-Ticket Confirmed",
+      "totalPaid": "Total Paid: {amount}",
+      "guardrail": "Guardrail ({category}):"
+    }
+  },
+  "spaces": {
+    "catalog": {
+      "title": "Space & Studio Catalog",
+      "subtitle": "Filter by category, city, and hourly rate limit.",
+      "totalAvailable": "Total {count} spaces available",
+      "showing": "Showing {count} spaces",
+      "emptyTitle": "No spaces match your filters",
+      "emptyDesc": "Try raising the hourly rate limit or resetting your filters to browse all available spaces.",
+      "resetAll": "Reset All Filters"
+    },
+    "filters": {
+      "title": "Search Filters",
+      "reset": "Reset",
+      "searchLabel": "Search Name / Building",
+      "searchPlaceholder": "e.g., Nakula, Bima...",
+      "categoryLabel": "Category",
+      "allCategories": "All Categories",
+      "cityLabel": "City",
+      "allCities": "All Cities",
+      "maxBudgetLabel": "Max Rate/Hr"
+    },
+    "card": {
+      "maxCapacity": "Max {count} pax",
+      "newRating": "New",
+      "reviews": "({count} reviews)",
+      "perHour": "/hr",
+      "viewDetail": "View Details"
+    },
+    "detail": {
+      "backToCatalog": "Back to Space Catalog",
+      "home": "Home",
+      "catalog": "Space Catalog",
+      "verified": "Verified",
+      "reviewsCount": "({count} reviews)",
+      "maxCapacity": "Max {count} People",
+      "rentalRate": "Rental Rate",
+      "perHour": "/ hr",
+      "facilitiesTitle": "Description & Facility Details",
+      "includedTitle": "Included Equipment & Facilities",
+      "addonsTitle": "Extra Equipment & Services",
+      "addonsSubtitle": "Add supporting equipment based on your event or session needs.",
+      "addonsSelected": "{count} items selected",
+      "unitHour": "hr",
+      "unitSession": "session",
+      "decreaseItem": "Decrease {name}",
+      "increaseItem": "Increase {name}",
+      "reviewsTitle": "Verified Guest Reviews",
+      "reviewsSubtitle": "Only guests with completed bookings can leave a review.",
+      "reviewsSummary": "/ 5.0 ({count} reviews)",
+      "noReviews": "No reviews for this space yet.",
+      "verifiedSession": "Verified Session",
+      "ratingAria": "Rating {rating} out of 5"
+    },
+    "slots": {
+      "title": "Slot Availability Calendar",
+      "subtitle": "Check available hourly slots in real time. Sign in required to lock a schedule.",
+      "pickDateAria": "Select booking date",
+      "legendAvailable": "Available",
+      "legendSelected": "Selected",
+      "legendLocked": "Held by Another User (15m)",
+      "legendBooked": "Booked / Maintenance",
+      "noSlots": "No operational slots available for this date.",
+      "maintenanceMsg": "Slot {label} is currently under maintenance.",
+      "bookedMsg": "Slot {label} is already booked.",
+      "lockedMsg": "Slot {label} is currently held by another user (awaiting payment for 15 min).",
+      "statusMaintenance": "Maintenance",
+      "statusBooked": "Booked",
+      "statusHold": "Hold 15m",
+      "statusSelected": "Selected",
+      "statusAvailable": "Open"
+    },
+    "summary": {
+      "title": "Estimated Booking Cost",
+      "date": "Date",
+      "duration": "Duration",
+      "hours": "{count} hr",
+      "selectedSlots": "Selected Slots:",
+      "noSlotsSelected": "No slots selected yet",
+      "addonsLabel": "Add-Ons:",
+      "roomSubtotal": "Room Rental ({count} hr)",
+      "totalEstimate": "Estimated Total",
+      "submitting": "Processing Booking...",
+      "ctaLockAndPay": "Lock Slots & Pay",
+      "ctaLoginToBook": "Sign In to Lock Slots",
+      "loggedInNote": "Signed in as {name}. Slots will be held for 15 minutes to complete Midtrans payment.",
+      "guestNote": "You are browsing as a Guest. Sign in or create an account first to hold a schedule for 15 minutes."
+    }
+  },
+  "userDashboard": {
+    "greeting": "Hi, {name}",
+    "defaultName": "User",
+    "defaultTenant": "Guest",
+    "newBooking": "New Booking",
+    "summary": {
+      "pending": "Awaiting Payment",
+      "active": "Active E-Tickets",
+      "completed": "Completed Sessions"
+    },
+    "tabs": {
+      "all": "All ({count})",
+      "confirmed": "Active ({count})",
+      "pending": "Awaiting Payment ({count})",
+      "history": "History ({count})"
+    },
+    "emptyTitle": "No bookings in this category yet",
+    "emptyDesc": "Browse available meeting rooms, coworking spaces, and music studios.",
+    "findSpaces": "Browse Spaces Now",
+    "status": {
+      "LOCKED": "Locked",
+      "CONFIRMED": "Active Ticket",
+      "PENDING_PAYMENT": "Awaiting Payment",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "card": {
+      "schedule": "Date:",
+      "time": "Time:",
+      "hours": "({count} hr)",
+      "totalPayment": "Total Payment",
+      "viewTicket": "View E-Ticket",
+      "remaining": "{time} left",
+      "continuePay": "Continue Payment (Midtrans)",
+      "cancel": "Cancel",
+      "reviewed": "Reviewed",
+      "writeReview": "Write Review",
+      "bookAgain": "Book Again"
+    },
+    "eTicket": {
+      "confirmedBadge": "E-Ticket Confirmed",
+      "checkInCode": "On-Site Check-In Code",
+      "instruction": "Show this code to the receptionist upon arrival",
+      "tenantName": "Guest Name",
+      "date": "Date",
+      "time": "Booking Time",
+      "city": "City",
+      "totalPaid": "Total Paid",
+      "paidBadge": "(Paid)",
+      "done": "Done"
+    },
+    "review": {
+      "heading": "Review Session #{code}",
+      "ratingLabel": "Rate Room & Facility Quality",
+      "starAria": "Give {count} stars",
+      "commentLabel": "Your Experience Using This Space",
+      "commentPlaceholder": "Share thoughts on cleanliness, Wi-Fi stability, or add-on equipment you used...",
+      "submit": "Submit Review",
+      "savedToast": "Your review has been saved. Thank you!",
+      "errorToast": "Failed to save review."
+    },
+    "payment": {
+      "openedTab": "Please complete payment #{code} in the Midtrans tab.",
+      "linkMissing": "Midtrans payment link is not available for this booking."
+    }
+  },
+  "profile": {
+    "title": "User Profile",
+    "subtitle": "Manage your personal details, contact info, password security, and account settings.",
+    "emptyTitle": "Profile not found",
+    "emptyDesc": "Please sign in again to load your profile data.",
+    "choosePhoto": "Choose Photo",
+    "removePhoto": "Reset Photo to Default",
+    "photoHint": "Max file size: 5 Megabytes. Allowed extensions: .JPG .JPEG .PNG .WEBP",
+    "changePassword": "Change Password",
+    "createPassword": "Set Password",
+    "bioTitle": "Edit Personal Details",
+    "nameLabel": "Name",
+    "contactTitle": "Edit Contact Info",
+    "emailLabel": "Email",
+    "verified": "Verified",
+    "phoneLabel": "Phone Number",
+    "phoneEmpty": "Not added yet",
+    "edit": "Edit",
+    "redZoneTitle": "Red Zone — Delete Account",
+    "redZoneDesc": "Deleting your account permanently removes your profile data, Aura AI chat history, and booking access. This action cannot be undone.",
+    "deleteAccount": "Delete Account",
+    "nameModal": {
+      "title": "Edit Name",
+      "desc": "Make sure your name matches your ID for smoother on-site check-in.",
+      "label": "Full Name",
+      "saving": "Saving..."
+    },
+    "emailModal": {
+      "step1Title": "Verify Current Email",
+      "step1Desc": "For security, we will send a 6-digit verification code to your current email ({email}).",
+      "sendOtp": "Send Verification Code",
+      "sendingOtp": "Sending Code...",
+      "step2Title": "Enter Code & New Email",
+      "step2Desc": "Enter the 6-digit code sent to {email}, then enter your new email address.",
+      "otpLabel": "Verification Code (6 Digits)",
+      "newEmailLabel": "New Email",
+      "resendOtp": "Resend Code",
+      "saveNewEmail": "Save New Email"
+    },
+    "phoneModal": {
+      "title": "Edit Phone Number",
+      "desc": "Enter your active phone number (e.g., 081234567890).",
+      "label": "Phone Number",
+      "saving": "Saving..."
+    },
+    "passwordModal": {
+      "changeTitle": "Change Password",
+      "createTitle": "Create Password",
+      "changeDesc": "Enter your current password and a new password of at least 8 characters.",
+      "createDesc": "You signed in with Google. Set a password so you can also sign in with email.",
+      "currentLabel": "Current Password",
+      "newLabel": "New Password",
+      "confirmLabel": "Confirm New Password",
+      "saving": "Saving...",
+      "save": "Save Password"
+    },
+    "deleteModal": {
+      "step1Title": "Permanently Delete Account?",
+      "step1Desc": "All account data, booking history, and Aura AI chats will be permanently deleted and cannot be recovered.",
+      "continue": "Continue",
+      "step2Title": "Final warning! Are you sure you want to delete your account?",
+      "step2Desc": "Type DELETE below to confirm permanent account deletion.",
+      "confirmLabel": "Type DELETE",
+      "passwordLabel": "Account Password",
+      "deleting": "Deleting...",
+      "confirmDelete": "Yes, Delete Permanently"
+    },
+    "toasts": {
+      "avatarFormatError": "Photo format must be .JPG, .JPEG, .PNG, or .WEBP.",
+      "avatarSizeError": "Maximum photo size is 5 MB.",
+      "avatarUploadError": "Photo upload failed (HTTP {status})",
+      "avatarUpdateError": "Failed to update profile photo.",
+      "avatarUpdated": "Profile photo updated successfully.",
+      "avatarRemoveError": "Failed to remove profile photo.",
+      "avatarReset": "Profile photo reset to default.",
+      "nameUpdateError": "Failed to update name.",
+      "nameUpdated": "Name updated successfully.",
+      "otpSent": "6-digit verification code sent to {email} (check console/inbox).",
+      "otpSendError": "Failed to send verification code.",
+      "emailUpdated": "Email updated successfully.",
+      "emailUpdateError": "Failed to change email.",
+      "phoneUpdated": "Phone number updated successfully.",
+      "phoneUpdateError": "Failed to update phone number.",
+      "passwordMin": "New password must be at least 8 characters.",
+      "passwordMismatch": "Password confirmation does not match.",
+      "passwordChanged": "Password changed successfully.",
+      "passwordChangeError": "Failed to change password.",
+      "passwordCreated": "Password created successfully.",
+      "passwordSaveError": "Failed to save password.",
+      "deleteConfirmError": "Type \"DELETE\" to confirm account deletion.",
+      "deleteSuccess": "Your account has been permanently deleted.",
+      "deleteError": "Failed to delete account."
+    }
+  },
+  "vendorOverview": {
+    "title": "Operations & On-Site Check-In",
+    "activeVenues": "Active venues: {names}",
+    "subtitleFallback": "Manage tenant E-Ticket verification and your space units.",
+    "addVenue": "Add Venue",
+    "addSpace": "Add Space Unit",
+    "stats": {
+      "activeBookings": "Active Bookings",
+      "confirmedSessions": "confirmed sessions",
+      "confirmedRevenue": "Confirmed Revenue",
+      "registeredSpaces": "Registered Space Units",
+      "liveSpaces": "spaces ({count} live)"
+    },
+    "checkInSectionTitle": "Confirmed Bookings (Ready for Check-In)",
+    "emptyCheckInTitle": "No active check-in schedule yet.",
+    "emptyCheckInDesc": "Paid customer bookings will appear in this list.",
+    "confirmedBadge": "Confirmed",
+    "hours": "({count} hr)",
+    "checkInNow": "Check In Now",
+    "spaceStatusTitle": "Space Submission Status",
+    "perHour": "/hr",
+    "status": {
+      "APPROVED": "Live",
+      "PENDING_REVIEW": "Pending Review",
+      "REJECTED": "Rejected"
+    },
+    "ticketForm": {
+      "title": "Validate Tenant E-Ticket Check-In",
+      "subtitle": "Enter the booking code shown by the guest (e.g.,",
+      "ariaLabel": "Guest booking code",
+      "placeholder": "Type booking code (ATS-2026-...)",
+      "verifying": "Verifying...",
+      "verify": "Verify Ticket"
+    },
+    "toasts": {
+      "venueAdded": "Venue \"{name}\" added successfully.",
+      "venueAddError": "Failed to add venue.",
+      "spaceSubmitted": "Space \"{name}\" submitted and awaiting Admin review.",
+      "spaceSubmitError": "Failed to submit space.",
+      "enterCodeFirst": "Please enter a booking code before verifying.",
+      "checkInSuccess": "Check-in successful! Code {code} ({spaceName}) verified.",
+      "checkInError": "Ticket verification failed."
+    }
+  },
+  "vendorVenues": {
+    "title": "Location & Venue Management",
+    "subtitle": "Manage all locations or buildings you own. One vendor account can manage multiple venues.",
+    "addVenue": "Add Venue",
+    "emptyTitle": "No venues registered yet.",
+    "emptyDesc": "Add your first venue so you can submit space units.",
+    "verified": "Verified",
+    "pending": "Pending",
+    "spaceUnits": "space units",
+    "editAria": "Edit {name}",
+    "deleteAria": "Delete {name}",
+    "deleteConfirm": "Delete venue \"{name}\"? All space units inside this venue will also be removed.",
+    "toasts": {
+      "created": "Venue \"{name}\" added successfully.",
+      "createError": "Failed to add venue.",
+      "updated": "Venue \"{name}\" updated successfully.",
+      "updateError": "Failed to update venue.",
+      "deleted": "Venue deleted successfully.",
+      "deleteError": "Failed to delete venue."
+    }
+  },
+  "vendorSpaces": {
+    "title": "Space Units & Add-Ons Management",
+    "subtitle": "Manage your venue spaces along with optional rental add-ons (Additional Items).",
+    "addVenue": "Add Venue",
+    "addSpace": "Add Space Unit",
+    "registeredVenuesTitle": "Registered Venues",
+    "registeredVenuesSubtitle": "Create at least one venue before adding space units.",
+    "noVenuesHint": "No venues yet. Click \"Add Venue\" to create your first location.",
+    "emptyTitle": "No space units registered yet.",
+    "emptyDesc": "Add your first space unit to start receiving bookings.",
+    "maxCapacity": "Max {count} pax",
+    "perHour": "/hr",
+    "addonsHeading": "Extra Equipment & Services — {name}",
+    "addonsSubtitle": "Items below appear as optional add-ons when guests book this space.",
+    "noAddons": "No add-ons for this space yet.",
+    "unitHour": "hr",
+    "unitSession": "session",
+    "maxQty": "Max {count} units",
+    "status": {
+      "APPROVED": "Active / Live",
+      "PENDING_REVIEW": "Pending Review",
+      "REJECTED": "Rejected"
+    },
+    "toasts": {
+      "venueCreated": "Venue \"{name}\" added successfully.",
+      "venueCreateError": "Failed to add venue.",
+      "venueUpdated": "Venue \"{name}\" updated successfully.",
+      "venueUpdateError": "Failed to update venue.",
+      "spaceCreated": "Space \"{name}\" added successfully.",
+      "spaceCreateError": "Failed to add space.",
+      "spaceUpdated": "Space \"{name}\" updated successfully.",
+      "spaceUpdateError": "Failed to update space.",
+      "addonSaved": "Add-on saved successfully.",
+      "addonSaveError": "Failed to add item.",
+      "addonDeleted": "Add-on removed.",
+      "addonDeleteError": "Failed to remove add-on."
+    }
+  },
+  "vendorSchedule": {
+    "title": "Occupancy Calendar & Maintenance Blocks",
+    "subtitle": "Monitor guest bookings and block specific hourly slots for room maintenance.",
+    "pickSpaceAria": "Select space",
+    "pickDateAria": "Select date",
+    "emptyTitle": "No spaces available yet.",
+    "emptyDesc": "Add a space unit first to manage occupancy schedules.",
+    "legendAvailable": "Open (click to block)",
+    "legendMaintenance": "Maintenance (click to unlock)",
+    "legendOccupied": "Booked / Held by Guest",
+    "statusMaintenance": "Maintenance",
+    "statusLocked": "Held",
+    "statusBooked": "Booked",
+    "statusAvailable": "Open",
+    "defaultReason": "Room maintenance",
+    "toasts": {
+      "blocked": "Slot blocked for maintenance.",
+      "blockError": "Failed to block slot.",
+      "unblocked": "Maintenance block removed.",
+      "unblockError": "Failed to unblock slot."
+    }
+  },
+  "vendorBookings": {
+    "title": "Booking History & Revenue Summary",
+    "subtitle": "Report of all room rental transactions and estimated venue payout.",
+    "stats": {
+      "grossRevenue": "Gross Revenue (Paid)",
+      "platformFee": "Platform Service Fee (5%)",
+      "netPayout": "Net Partner Payout"
+    },
+    "filterAll": "All",
+    "searchPlaceholder": "Search booking code / space...",
+    "emptyTitle": "No bookings found",
+    "emptyDesc": "No transactions match your current filter or search.",
+    "table": {
+      "code": "Booking Code",
+      "space": "Space",
+      "schedule": "Schedule",
+      "total": "Total",
+      "status": "Status"
+    },
+    "status": {
+      "LOCKED": "Locked",
+      "CONFIRMED": "Confirmed",
+      "PENDING_PAYMENT": "Awaiting Payment",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    }
+  },
+  "vendorModals": {
+    "venue": {
+      "editTitle": "Edit Venue Details",
+      "createTitle": "Add New Venue",
+      "desc": "A venue is the building or property where your space units are located.",
+      "nameLabel": "Venue Name",
+      "namePlaceholder": "e.g., Aurora Creative Hub",
+      "cityLabel": "City",
+      "cityPlaceholder": "e.g., South Jakarta",
+      "addressLabel": "Full Address",
+      "addressPlaceholder": "e.g., Jl. Kemang Raya No. 45, South Jakarta",
+      "descLabel": "Venue Description (Optional)",
+      "descPlaceholder": "Brief details about location, parking access, or building amenities...",
+      "saving": "Saving...",
+      "saveChanges": "Save Changes",
+      "saveNew": "Save Venue"
+    },
+    "space": {
+      "editTitle": "Edit Space Unit",
+      "createTitle": "Submit New Space Unit",
+      "editDesc": "Update room details, hourly rate, capacity, and photos.",
+      "createDesc": "New spaces start in PENDING_REVIEW status until verified by an Admin.",
+      "venueLabel": "Select Venue",
+      "nameLabel": "Space Name",
+      "namePlaceholder": "e.g., Arjuna Pod Meeting Room",
+      "descLabel": "Space Description",
+      "descPlaceholder": "Describe the key amenities and highlights of this space...",
+      "categoryLabel": "Category",
+      "priceLabel": "Rate / Hour (Rp)",
+      "capacityLabel": "Capacity (People)",
+      "photosLabel": "Space Photos (Max. {max} Images)",
+      "photosCount": "{count}/{max} attached",
+      "primaryBadge": "Primary",
+      "removePhotoAria": "Remove {name}",
+      "uploading": "Uploading...",
+      "addPhoto": "Add Photo",
+      "defaultPhotoName": "Primary Photo",
+      "maxPhotosNotice": "Maximum of {max} images per space reached.",
+      "invalidFormatNotice": "Image format must be JPG, PNG, or WebP.",
+      "maxSizeNotice": "File {name} exceeds the 5 MB limit.",
+      "uploadHttpError": "Upload failed (HTTP {status})",
+      "uploadError": "Failed to upload image to storage.",
+      "saving": "Saving...",
+      "saveChanges": "Save Changes",
+      "submitNew": "Submit Space"
+    },
+    "addon": {
+      "title": "Add New Equipment / Service to This Space",
+      "nameLabel": "Equipment / Service Name",
+      "namePlaceholder": "e.g., Wireless Clip-on Mic",
+      "priceLabel": "Rental Rate (Rp)",
+      "billingLabel": "Billing Unit",
+      "perBooking": "Flat per Session",
+      "perHour": "Per Hour",
+      "maxQtyLabel": "Max Units per Booking",
+      "notesLabel": "Specification Notes (Optional)",
+      "notesPlaceholder": "e.g., Includes 2 spare batteries",
+      "saving": "Saving...",
+      "save": "Save Add-On"
+    }
+  },
+  "admin": {
+    "overview": {
+      "title": "Platform Overview & Moderation Queue",
+      "subtitle": "Monitor GMV, users, Aura AI activity, and verify new space submissions.",
+      "manageAiCta": "Manage Aura AI →",
+      "stats": {
+        "gmv": "Total Platform GMV",
+        "pendingSpaces": "Spaces Pending Review",
+        "liveCount": "/ {count} live",
+        "usersAndPartners": "Users & Partners",
+        "vendorsCount": "({count} vendors)",
+        "aiConversations": "AI Chats & Guardrails",
+        "chatsAndBlocks": "chats ({count} blocks)"
+      },
+      "vendorAppBannerTitle": "New Vendor Applications",
+      "vendorAppBannerPending": "There are {count} vendor applications awaiting document review and approval.",
+      "vendorAppBannerEmpty": "No new vendor applications awaiting approval right now.",
+      "reviewVendorAppsCta": "Review Vendor Applications →",
+      "queueTitle": "Space Moderation Queue ({count})",
+      "allCatalogLink": "All Space Catalog →",
+      "emptyQueueTitle": "Moderation queue is empty.",
+      "emptyQueueDesc": "All vendor space submissions have been reviewed.",
+      "pendingBadge": "Pending Review",
+      "perHour": "/hr",
+      "maxCapacity": "Max {count} pax",
+      "approve": "Approve",
+      "reject": "Reject",
+      "defaultRejectReason": "Submitted information does not meet our standards yet.",
+      "toasts": {
+        "moderated": "Space \"{name}\" status changed to {status}.",
+        "moderateError": "Failed to moderate space."
+      }
+    },
+    "venues": {
+      "title": "Partner Venue Verification & Management",
+      "subtitle": "Approve new partner venues, update location details, or revoke/remove problematic venues.",
+      "searchPlaceholder": "Search venue name, city, or vendor email...",
+      "filterAria": "Filter partner verification status",
+      "filterAll": "All Statuses",
+      "filterPending": "Pending Verification",
+      "filterVerified": "Verified",
+      "emptyTitle": "No partner venues found.",
+      "emptyDesc": "Try changing the status filter or search keywords.",
+      "table": {
+        "venue": "Venue & Location",
+        "owner": "Owner (Vendor)",
+        "spaces": "Space Units",
+        "status": "Status",
+        "registered": "Registered",
+        "actions": "Actions"
+      },
+      "unitsCount": "{count} units",
+      "approve": "Approve",
+      "revokeVerification": "Revoke Verification",
+      "editAria": "Edit {name}",
+      "deleteAria": "Delete {name}",
+      "deleteConfirm": "Delete/revoke partner \"{name}\"? All space units in this venue will also be removed.",
+      "dialog": {
+        "title": "Edit Partner / Venue Details",
+        "desc": "Update partner location details or change verification status.",
+        "nameLabel": "Venue Name",
+        "cityLabel": "City",
+        "addressLabel": "Full Address",
+        "descLabel": "Description",
+        "verifiedLabel": "Verified Partner / Venue",
+        "saving": "Saving...",
+        "save": "Save Changes"
+      },
+      "toasts": {
+        "updated": "Partner \"{name}\" updated successfully.",
+        "updateError": "Failed to update partner.",
+        "deleted": "Partner / venue removed (revoked).",
+        "deleteError": "Failed to delete partner."
+      }
+    },
+    "spaces": {
+      "title": "Space Catalog Audit",
+      "subtitle": "Manage all space listings and update moderation status.",
+      "filterAll": "All",
+      "searchPlaceholder": "Search space or venue...",
+      "emptyTitle": "No spaces found",
+      "emptyDesc": "Adjust your filter or search query.",
+      "table": {
+        "space": "Space",
+        "category": "Category",
+        "venueCity": "Venue & City",
+        "rate": "Rate/Hr",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "toasts": {
+        "updated": "Status of \"{name}\" changed to {status}.",
+        "updateError": "Failed to update space status."
+      }
+    },
+    "users": {
+      "title": "Partner & User Management",
+      "subtitle": "Manage user roles (USER, VENDOR, ADMIN) and phone numbers.",
+      "filterAll": "All Roles",
+      "searchPlaceholder": "Search name or email...",
+      "emptyTitle": "No users found",
+      "emptyDesc": "Try changing the role filter or search query.",
+      "table": {
+        "nameEmail": "Name & Email",
+        "phone": "Phone Number",
+        "verified": "Email Verified",
+        "registered": "Registered",
+        "role": "Role"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "roleAria": "Change role for {name}",
+      "toasts": {
+        "updated": "Role for {name} changed to {role}.",
+        "updateError": "Failed to update role."
+      }
+    },
+    "transactions": {
+      "title": "Platform Midtrans Transactions",
+      "subtitle": "Audit all booking payment transactions and settlement status.",
+      "filterAll": "All",
+      "searchPlaceholder": "Search code / customer...",
+      "emptyTitle": "No transactions yet",
+      "emptyDesc": "Booking transactions will appear here.",
+      "table": {
+        "code": "Booking Code",
+        "customer": "Customer",
+        "spaceVenue": "Space & Venue",
+        "total": "Total",
+        "bookingStatus": "Booking Status",
+        "payment": "Payment",
+        "date": "Date"
+      }
+    },
+    "vendorApps": {
+      "title": "New Vendor Applications",
+      "subtitle": "Review user applications to become a Vendor and open their first venue.",
+      "searchPlaceholder": "Search business name, venue, city, or applicant...",
+      "statusPending": "Pending Approval",
+      "statusApproved": "Approved",
+      "statusRejected": "Rejected",
+      "statusAll": "All Statuses",
+      "badgeApproved": "Approved",
+      "badgeRejected": "Rejected",
+      "badgePending": "Pending",
+      "emptyTitle": "No vendor applications yet",
+      "emptyDesc": "No vendor applications match the current filter.",
+      "table": {
+        "applicant": "Applicant",
+        "businessVenue": "Business & Venue",
+        "locationDocs": "Location & Documents",
+        "status": "Status",
+        "date": "Date",
+        "actions": "Actions"
+      },
+      "owner": "Direct Owner",
+      "manager": "Authorized Manager",
+      "maps": "Maps",
+      "proposalPdf": "Proposal PDF",
+      "proof": "Ownership Proof",
+      "reject": "Reject",
+      "approve": "Approve",
+      "processed": "Processed",
+      "rejectDialog": {
+        "title": "Reject Vendor Application",
+        "descBefore": "Provide a rejection reason for",
+        "descBy": "by",
+        "placeholder": "e.g., Incomplete venue address or unreachable phone number...",
+        "submit": "Reject Application"
+      },
+      "toasts": {
+        "approved": "{name} is now a Vendor and venue \"{venue}\" has been created.",
+        "rejected": "Application from {name} was rejected.",
+        "error": "Failed to process application."
+      }
+    },
+    "ai": {
+      "title": "Aura AI Management & Guardrail Logs",
+      "subtitle": "Configure Aura AI model/persona and monitor Web chats and guardrail blocks.",
+      "emptyConfigTitle": "AI configuration not found",
+      "emptyConfigDesc": "Run the database seed to create the default Aura AI configuration.",
+      "configTitle": "Aura AI Persona & System Prompt Configuration",
+      "lastUpdated": "Last updated: {date}",
+      "active": "Active",
+      "inactive": "Inactive",
+      "nameLabel": "AI Agent Name",
+      "modelLabel": "OpenRouter Model",
+      "reasoningLabel": "Thinking / Reasoning Effort",
+      "reasoningOptions": {
+        "none": "None (No Thinking)",
+        "minimal": "Minimal",
+        "low": "Low (Default)",
+        "medium": "Medium",
+        "high": "High",
+        "xhigh": "Extra High"
+      },
+      "personaLabel": "Persona",
+      "systemPromptLabel": "System Prompt",
+      "welcomeLabel": "Welcome Message",
+      "saving": "Saving...",
+      "saveConfig": "Save AI Configuration",
+      "conversationsTitle": "Recent Conversation Logs ({count})",
+      "emptyConversationsTitle": "No AI conversation logs yet",
+      "emptyConversationsDesc": "User conversations from the Web will appear here.",
+      "newConversation": "New Conversation",
+      "guardrailTitle": "Guardrail Block Logs ({count})",
+      "emptyGuardrailTitle": "No guardrail violations yet",
+      "emptyGuardrailDesc": "Out-of-domain queries blocked by guardrails will be recorded here.",
+      "table": {
+        "id": "ID",
+        "channel": "Channel",
+        "topic": "Title / Topic",
+        "externalId": "External Chat ID",
+        "updatedAt": "Updated",
+        "category": "Category",
+        "userMessage": "User Message",
+        "reason": "Block Reason",
+        "time": "Time"
+      },
+      "toasts": {
+        "saved": "Aura AI configuration updated successfully.",
+        "saveError": "Failed to save AI configuration."
+      }
+    }
+  }
+}

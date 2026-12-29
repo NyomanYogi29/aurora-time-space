@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type { SpaceStatus } from "@aurora/types";
 import {
   DataState,
@@ -24,7 +25,7 @@ import { toast } from "@aurora/ui/components/ui/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
-import { CATEGORY_LABELS, formatRupiah } from "@/lib/constants";
+import { formatCurrencyRp } from "@/lib/format";
 import { adminService } from "@/service/admin.service";
 
 type StatusFilter = "ALL" | SpaceStatus;
@@ -37,6 +38,9 @@ const STATUS_BADGE: Record<SpaceStatus, "success" | "warning" | "destructive"> =
   };
 
 export default function AdminSpacesPage() {
+  const locale = useLocale();
+  const t = useTranslations("admin.spaces");
+  const tCategory = useTranslations("enums.spaceCategory");
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [search, setSearch] = useState("");
@@ -67,13 +71,15 @@ export default function AdminSpacesPage() {
       status: "APPROVED" | "REJECTED";
     }) => adminService.moderateSpace(id, { status }),
     onSuccess: (updated) => {
-      toast.success(`Status "${updated.name}" diubah ke ${updated.status}.`);
+      toast.success(
+        t("toasts.updated", { name: updated.name, status: updated.status }),
+      );
       void queryClient.invalidateQueries({ queryKey: ["admin", "spaces"] });
       void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] });
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Gagal memperbarui status ruang.",
+        err instanceof Error ? err.message : t("toasts.updateError"),
       );
     },
   });
@@ -85,11 +91,9 @@ export default function AdminSpacesPage() {
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-6">
       <div className="pb-6 border-b border-(--border-subtle)">
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-          Audit Katalog Ruang
+          {t("title")}
         </h1>
-        <p className="text-[13px] text-(--text-muted) mt-1">
-          Kelola seluruh listing ruangan dan ubah status moderasi.
-        </p>
+        <p className="text-[13px] text-(--text-muted) mt-1">{t("subtitle")}</p>
       </div>
 
       <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -109,7 +113,7 @@ export default function AdminSpacesPage() {
                     : "bg-(--bg-subtle) text-(--text-secondary)"
                 }`}
               >
-                {st === "ALL" ? "Semua" : st}
+                {st === "ALL" ? t("filterAll") : st}
               </button>
             ),
           )}
@@ -127,7 +131,7 @@ export default function AdminSpacesPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari ruang atau venue..."
+            placeholder={t("searchPlaceholder")}
             className="pl-9"
           />
         </div>
@@ -142,10 +146,7 @@ export default function AdminSpacesPage() {
         onRetry={() => void spacesQuery.refetch()}
         loadingFallback={<Skeleton className="h-64 w-full rounded-lg" />}
         emptyFallback={
-          <EmptyState
-            title="Tidak ada ruangan ditemukan"
-            description="Ubah filter atau kata kunci pencarian Anda."
-          />
+          <EmptyState title={t("emptyTitle")} description={t("emptyDesc")} />
         }
       >
         {(items) => (
@@ -154,12 +155,14 @@ export default function AdminSpacesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Ruangan</TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>Venue &amp; Kota</TableHead>
-                    <TableHead>Tarif/Jam</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Aksi</TableHead>
+                    <TableHead>{t("table.space")}</TableHead>
+                    <TableHead>{t("table.category")}</TableHead>
+                    <TableHead>{t("table.venueCity")}</TableHead>
+                    <TableHead>{t("table.rate")}</TableHead>
+                    <TableHead>{t("table.status")}</TableHead>
+                    <TableHead className="text-right">
+                      {t("table.actions")}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -167,13 +170,13 @@ export default function AdminSpacesPage() {
                     <TableRow key={space.id}>
                       <TableCell className="font-medium">{space.name}</TableCell>
                       <TableCell className="text-xs">
-                        {CATEGORY_LABELS[space.category]}
+                        {tCategory(space.category)}
                       </TableCell>
                       <TableCell className="text-xs text-(--text-muted)">
                         {space.venue.name} • {space.venue.city}
                       </TableCell>
                       <TableCell className="font-mono-tabular">
-                        {formatRupiah(space.pricePerHour)}
+                        {formatCurrencyRp(space.pricePerHour, locale)}
                       </TableCell>
                       <TableCell>
                         <Badge variant={STATUS_BADGE[space.status]}>
@@ -193,7 +196,7 @@ export default function AdminSpacesPage() {
                             }
                             className="h-8 px-2.5 text-xs"
                           >
-                            Approve
+                            {t("approve")}
                           </Button>
                         )}
                         {space.status !== "REJECTED" && (
@@ -209,7 +212,7 @@ export default function AdminSpacesPage() {
                             }
                             className="h-8 px-2.5 text-xs text-(--status-danger-text)"
                           >
-                            Reject
+                            {t("reject")}
                           </Button>
                         )}
                       </TableCell>

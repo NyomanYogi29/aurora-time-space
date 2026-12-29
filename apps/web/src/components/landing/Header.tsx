@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@aurora/ui/components/ui/button";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 
 export function Header() {
+  const t = useTranslations("nav");
   const [visible, setVisible] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const lastScrollY = useRef(0);
@@ -51,19 +54,20 @@ export function Header() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <LanguageSwitcher size="sm" />
           <Link
             href="/login"
             className="hidden md:inline-flex items-center px-3 py-1.5 text-[15px] font-semibold text-(--text-primary) hover:text-(--text-secondary) transition"
           >
-            Login
+            {t("login")}
           </Link>
           <Button
             nativeButton={false}
             render={<Link href="/register" />}
             className="bg-(--text-primary) hover:bg-(--text-secondary) text-white text-[15px] font-semibold"
           >
-            Daftar
+            {t("register")}
           </Button>
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   DataState,
   EmptyState,
@@ -15,6 +16,7 @@ import { useSpaces } from "@/hooks/useSpaces";
 import { useFilterStore } from "@/stores/useFilterStore";
 
 export default function SpacesCatalogClient() {
+  const t = useTranslations("spaces.catalog");
   const router = useRouter();
   const searchParams = useSearchParams();
   const initializedRef = useRef(false);
@@ -75,19 +77,15 @@ export default function SpacesCatalogClient() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-(--border-subtle)">
         <div>
           <h1 className="text-2xl font-bold tracking-[-0.02em] text-(--text-primary)">
-            Katalog Ruangan &amp; Studio
+            {t("title")}
           </h1>
           <p className="text-[13px] text-(--text-muted) mt-1">
-            Filter berdasarkan kategori, kota, dan batas tarif per jam.
+            {t("subtitle")}
           </p>
         </div>
         {pagination ? (
           <span className="text-[13px] text-(--text-muted)">
-            Total{" "}
-            <strong className="text-(--text-primary)">
-              {pagination.total}
-            </strong>{" "}
-            ruangan tersedia
+            {t("totalAvailable", { count: pagination.total })}
           </span>
         ) : null}
       </div>
@@ -122,15 +120,15 @@ export default function SpacesCatalogClient() {
             }
             emptyFallback={
               <EmptyState
-                title="Tidak ada ruangan yang sesuai dengan filter Anda"
-                description="Coba naikkan batas tarif per jam atau kembalikan filter ke pengaturan awal untuk melihat semua ruangan tersedia."
+                title={t("emptyTitle")}
+                description={t("emptyDesc")}
                 action={
                   <button
                     type="button"
                     onClick={handleReset}
                     className="min-h-11 px-4 py-2 rounded-md bg-(--accent-primary) hover:bg-(--accent-hover) text-(--accent-contrast) text-xs font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--text-primary)"
                   >
-                    Reset Semua Filter
+                    {t("resetAll")}
                   </button>
                 }
               />
@@ -139,13 +137,7 @@ export default function SpacesCatalogClient() {
             {(items) => (
               <div className="space-y-6">
                 <div className="flex items-center justify-between text-[13px] text-(--text-muted)">
-                  <span>
-                    Menampilkan{" "}
-                    <strong className="text-(--text-primary)">
-                      {items.length}
-                    </strong>{" "}
-                    ruangan
-                  </span>
+                  <span>{t("showing", { count: items.length })}</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
