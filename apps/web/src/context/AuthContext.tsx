@@ -21,7 +21,6 @@ export interface AuthUser {
   image?: string | null;
   role?: string | null;
   phoneNumber?: string | null;
-  whatsappVerified?: boolean | null;
 }
 
 export interface AuthContextValue {

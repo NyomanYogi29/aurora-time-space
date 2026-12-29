@@ -231,7 +231,7 @@ export default function AdminAiPage() {
         </h1>
         <p className="text-[13px] text-(--text-muted) mt-1">
           Kelola konfigurasi model/persona Aura AI serta pantau percakapan Web
-          &amp; WhatsApp dan blokir guardrail.
+          dan blokir guardrail.
         </p>
       </div>
 
@@ -275,7 +275,7 @@ export default function AdminAiPage() {
           emptyFallback={
             <EmptyState
               title="Belum ada log percakapan AI"
-              description="Percakapan pengguna dari Web dan WhatsApp akan muncul di sini."
+              description="Percakapan pengguna dari Web akan muncul di sini."
             />
           }
         >
@@ -298,13 +298,7 @@ export default function AdminAiPage() {
                         {conv.id.slice(0, 10)}...
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={
-                            conv.channel === "WHATSAPP" ? "success" : "secondary"
-                          }
-                        >
-                          {conv.channel}
-                        </Badge>
+                        <Badge variant="secondary">{conv.channel}</Badge>
                       </TableCell>
                       <TableCell className="text-xs">
                         {conv.title ?? "Percakapan Baru"}

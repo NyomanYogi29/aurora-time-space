@@ -26,7 +26,6 @@ export class PaymentRepository
             name: true,
             email: true,
             phoneNumber: true,
-            whatsappVerified: true,
           },
         },
         space: {

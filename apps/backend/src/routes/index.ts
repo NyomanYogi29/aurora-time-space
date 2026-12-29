@@ -2,7 +2,10 @@ import { Role } from "@aurora/database";
 import { Hono, type MiddlewareHandler } from "hono";
 import { auth } from "../lib/betterAuth";
 import { requireAuth, requireRole } from "../middleware/authMiddleware";
-import { rateLimit } from "../middleware/rateLimitMiddleware";
+import {
+  rateLimit,
+  type RateLimitTier,
+} from "../middleware/rateLimitMiddleware";
 import { adminRoute } from "./admin.route";
 import { aiRoute } from "./ai.route";
 import { bookingRoute } from "./booking.route";
@@ -15,7 +18,6 @@ import { spaceRoute } from "./space.route";
 import { vendorRoute } from "./vendor.route";
 import { vendorApplicationRoute } from "./vendorApplication.route";
 import { webhookRoute } from "./webhook.route";
-import { whatsappRoute } from "./whatsapp.route";
 
 type RouteEntry = {
   path: string;
@@ -30,7 +32,6 @@ const featureRoutes: RouteEntry[] = [
   { path: "/api/docs", router: docsRoute },
   { path: "/api/spaces", router: spaceRoute, middlewares: [rateLimit("api")] },
   { path: "/api/webhooks", router: webhookRoute },
-  { path: "/api/whatsapp", router: whatsappRoute },
 
   // 2. Protected Route
   {
@@ -81,8 +82,24 @@ const featureRoutes: RouteEntry[] = [
   },
 ];
 
+function resolveAuthRateLimitTier(path: string): RateLimitTier {
+  if (
+    path.startsWith("/api/auth/email-otp/") ||
+    path === "/api/auth/sign-in/email-otp"
+  ) {
+    return "authOtp";
+  }
+  if (path === "/api/auth/sign-in/email") {
+    return "authSignIn";
+  }
+  return "auth";
+}
+
 export function registerRoutes(app: Hono) {
-  app.use("/api/auth/*", rateLimit("auth"));
+  app.use(
+    "/api/auth/*",
+    rateLimit((c) => resolveAuthRateLimitTier(c.req.path)),
+  );
   app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
   for (const { path, router, middlewares } of featureRoutes) {

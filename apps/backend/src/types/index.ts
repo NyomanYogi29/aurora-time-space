@@ -6,4 +6,3 @@ export * from "./admin.types";
 export * from "./payment.types";
 export * from "./profile.types";
 export * from "./ai.types";
-export * from "./whatsapp.types";

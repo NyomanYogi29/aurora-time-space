@@ -16,7 +16,7 @@ export const DEMO_ACCOUNTS: readonly DemoAccount[] = [
     subtitle: "Browse, book & AI chat",
     email: "user@auroratimespace.com",
     password: "Password123!",
-    defaultRedirect: "/spaces",
+    defaultRedirect: "/dashboard",
   },
   {
     role: "VENDOR",

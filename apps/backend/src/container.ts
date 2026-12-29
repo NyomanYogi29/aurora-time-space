@@ -12,7 +12,6 @@ import type { IProfileHandler } from "./handler/IProfileHandler";
 import type { ISpaceHandler } from "./handler/ISpaceHandler";
 import type { IVendorApplicationHandler } from "./handler/IVendorApplicationHandler";
 import type { IVendorHandler } from "./handler/IVendorHandler";
-import type { IWhatsAppHandler } from "./handler/IWhatsAppHandler";
 import { PaymentHandler, paymentHandler } from "./handler/payment.handler";
 import { ProfileHandler, profileHandler } from "./handler/profile.handler";
 import { SpaceHandler, spaceHandler } from "./handler/space.handler";
@@ -21,7 +20,6 @@ import {
   VendorApplicationHandler,
   vendorApplicationHandler,
 } from "./handler/vendorApplication.handler";
-import { WhatsAppHandler, whatsappHandler } from "./handler/whatsapp.handler";
 import { AdminRepository, adminRepository } from "./repository/admin.repository";
 import { AiRepository, aiRepository } from "./repository/ai.repository";
 import {
@@ -36,7 +34,6 @@ import type { IProfileRepository } from "./repository/IProfileRepository";
 import type { ISpaceRepository } from "./repository/ISpaceRepository";
 import type { IVendorApplicationRepository } from "./repository/IVendorApplicationRepository";
 import type { IVendorRepository } from "./repository/IVendorRepository";
-import type { IWhatsAppRepository } from "./repository/IWhatsAppRepository";
 import {
   PaymentRepository,
   paymentRepository,
@@ -54,10 +51,6 @@ import {
   VendorApplicationRepository,
   vendorApplicationRepository,
 } from "./repository/vendorApplication.repository";
-import {
-  WhatsAppRepository,
-  whatsappRepository,
-} from "./repository/whatsapp.repository";
 import { AdminService, adminService } from "./service/admin.service";
 import { AiService, aiService } from "./service/ai/ai.service";
 import type { IAiService } from "./service/ai/IAiService";
@@ -81,11 +74,6 @@ import {
   VendorApplicationService,
   vendorApplicationService,
 } from "./service/vendorApplication.service";
-import type { IWhatsAppService } from "./service/whatsapp/IWhatsAppService";
-import {
-  WhatsAppService,
-  whatsappService,
-} from "./service/whatsapp/whatsapp.service";
 
 export interface BackendContainer {
   repositories: {
@@ -97,7 +85,6 @@ export interface BackendContainer {
     admin: IAdminRepository;
     profile: IProfileRepository;
     ai: IAiRepository;
-    whatsapp: IWhatsAppRepository;
   };
   services: {
     email: IEmailService;
@@ -110,7 +97,6 @@ export interface BackendContainer {
     admin: IAdminService;
     profile: IProfileService;
     ai: IAiService;
-    whatsapp: IWhatsAppService;
   };
   handlers: {
     health: IHealthHandler;
@@ -122,7 +108,6 @@ export interface BackendContainer {
     admin: IAdminHandler;
     profile: IProfileHandler;
     ai: IAiHandler;
-    whatsapp: IWhatsAppHandler;
   };
 }
 
@@ -140,7 +125,6 @@ export function createContainer(db: typeof prisma = prisma): BackendContainer {
   const adminRepository: IAdminRepository = new AdminRepository(db);
   const profileRepository: IProfileRepository = new ProfileRepository(db);
   const aiRepository: IAiRepository = new AiRepository(db);
-  const whatsappRepository: IWhatsAppRepository = new WhatsAppRepository(db);
 
   // 2. Services
   const emailService: IEmailService = new EmailService();
@@ -162,12 +146,6 @@ export function createContainer(db: typeof prisma = prisma): BackendContainer {
     emailService,
   );
   const aiService: IAiService = new AiService(aiRepository);
-  const whatsappService: IWhatsAppService = new WhatsAppService(
-    whatsappRepository,
-    aiService,
-    undefined,
-    db,
-  );
 
   // 3. Handlers
   const healthHandler: IHealthHandler = new HealthHandler();
@@ -186,9 +164,6 @@ export function createContainer(db: typeof prisma = prisma): BackendContainer {
     storageService,
   );
   const aiHandler: IAiHandler = new AiHandler(aiService);
-  const whatsappHandler: IWhatsAppHandler = new WhatsAppHandler(
-    whatsappService,
-  );
 
   return {
     repositories: {
@@ -200,7 +175,6 @@ export function createContainer(db: typeof prisma = prisma): BackendContainer {
       admin: adminRepository,
       profile: profileRepository,
       ai: aiRepository,
-      whatsapp: whatsappRepository,
     },
     services: {
       email: emailService,
@@ -213,7 +187,6 @@ export function createContainer(db: typeof prisma = prisma): BackendContainer {
       admin: adminService,
       profile: profileService,
       ai: aiService,
-      whatsapp: whatsappService,
     },
     handlers: {
       health: healthHandler,
@@ -225,7 +198,6 @@ export function createContainer(db: typeof prisma = prisma): BackendContainer {
       admin: adminHandler,
       profile: profileHandler,
       ai: aiHandler,
-      whatsapp: whatsappHandler,
     },
   };
 }
@@ -240,7 +212,6 @@ export const container: BackendContainer = {
     admin: adminRepository,
     profile: profileRepository,
     ai: aiRepository,
-    whatsapp: whatsappRepository,
   },
   services: {
     email: emailService,
@@ -253,7 +224,6 @@ export const container: BackendContainer = {
     admin: adminService,
     profile: profileService,
     ai: aiService,
-    whatsapp: whatsappService,
   },
   handlers: {
     health: healthHandler,
@@ -265,6 +235,5 @@ export const container: BackendContainer = {
     admin: adminHandler,
     profile: profileHandler,
     ai: aiHandler,
-    whatsapp: whatsappHandler,
   },
 };

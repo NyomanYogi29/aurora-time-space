@@ -29,6 +29,7 @@ export interface LoginFormProps {
   onGoogleLogin?: () => void;
   onClearFeedback?: () => void;
   errorMessage?: string | null;
+  warningMessage?: string | null;
   successMessage?: string | null;
   forgotPasswordHref?: string;
   registerHref?: string;
@@ -41,6 +42,7 @@ export function LoginForm({
   onGoogleLogin,
   onClearFeedback,
   errorMessage,
+  warningMessage,
   successMessage,
   forgotPasswordHref = "/forgot-password",
   registerHref = "/register",
@@ -78,7 +80,7 @@ export function LoginForm({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center bg-background px-4 py-8">
+    <div className="flex min-h-screen w-full items-center justify-center px-4 py-8">
       <div
         className={cn(
           "w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8",
@@ -110,6 +112,15 @@ export function LoginForm({
               className="rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
             >
               {errorMessage}
+            </div>
+          ) : null}
+
+          {warningMessage ? (
+            <div
+              role="status"
+              className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-800 dark:text-amber-200"
+            >
+              {warningMessage}
             </div>
           ) : null}
 

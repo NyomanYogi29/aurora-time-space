@@ -6,7 +6,6 @@ import "./globals.css";
 import { AIChatDrawer } from "@/components/ai/AIChatDrawer";
 
 import { Providers } from "@/components/Providers";
-import Navbar from "@/components/layout/Navbar";
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -72,7 +71,6 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-(--bg-canvas) text-(--text-primary)">
         <Providers>
-          <Navbar />
           <div className="flex-1">{children}</div>
           <AIChatDrawer />
           <Toaster />

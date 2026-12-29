@@ -88,14 +88,6 @@ export const env = Object.freeze({
   MIDTRANS_SERVER_KEY: getEnvOrDefault("MIDTRANS_SERVER_KEY", ""),
   MIDTRANS_CLIENT_KEY: getEnvOrDefault("MIDTRANS_CLIENT_KEY", ""),
   MIDTRANS_IS_PRODUCTION: getEnvBoolean("MIDTRANS_IS_PRODUCTION", false),
-  WHATSAPP_PROVIDER: getEnvOrDefault("WHATSAPP_PROVIDER", "fonnte"),
-  WHATSAPP_API_URL: getEnvOrDefault(
-    "WHATSAPP_API_URL",
-    "https://api.fonnte.com/send",
-  ),
-  WHATSAPP_API_TOKEN: getEnvOrDefault("WHATSAPP_API_TOKEN", ""),
-  WHATSAPP_WEBHOOK_SECRET: getEnvOrDefault("WHATSAPP_WEBHOOK_SECRET", ""),
-  WHATSAPP_BOT_NUMBER: getEnvOrDefault("WHATSAPP_BOT_NUMBER", ""),
   RESEND_API_KEY: getEnvOrDefault("RESEND_API_KEY", ""),
   RESEND_FROM_EMAIL: getEnvOrDefault(
     "RESEND_FROM_EMAIL",

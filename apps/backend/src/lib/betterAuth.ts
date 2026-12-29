@@ -24,6 +24,9 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  rateLimit: {
+    enabled: false,
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -64,12 +67,6 @@ export const auth = betterAuth({
       phoneNumber: {
         type: "string",
         required: false,
-        input: false,
-      },
-      whatsappVerified: {
-        type: "boolean",
-        required: false,
-        defaultValue: false,
         input: false,
       },
     },

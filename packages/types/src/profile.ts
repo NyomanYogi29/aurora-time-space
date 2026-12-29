@@ -8,7 +8,6 @@ export interface UserProfileDto {
   image: string | null;
   role: UserRole;
   phoneNumber: string | null;
-  whatsappVerified: boolean;
   hasPassword: boolean;
   createdAt: string;
 }

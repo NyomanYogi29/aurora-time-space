@@ -37,6 +37,19 @@ describe("rateLimitMiddleware", () => {
 
     app.get("/ai", rateLimit("ai"), (c) => c.json({ ok: true }));
     app.get("/auth", rateLimit("auth"), (c) => c.json({ ok: true }));
+    app.get("/auth/otp", rateLimit("authOtp"), (c) => c.json({ ok: true }));
+    app.get("/auth/signin", rateLimit("authSignIn"), (c) =>
+      c.json({ ok: true }),
+    );
+    app.get(
+      "/auth/dynamic/*",
+      rateLimit((c) => {
+        if (c.req.path.includes("email-otp")) return "authOtp";
+        if (c.req.path.endsWith("/sign-in/email")) return "authSignIn";
+        return "auth";
+      }),
+      (c) => c.json({ ok: true }),
+    );
     app.get("/api", rateLimit("api"), (c) => c.json({ ok: true }));
     return app;
   }
@@ -117,6 +130,61 @@ describe("rateLimitMiddleware", () => {
     expect(res.status).toBe(200);
     expect(limitSpy).toHaveBeenCalledTimes(1);
     expect(limitSpy).toHaveBeenCalledWith("auth", "ip:5.5.5.5");
+
+    limitSpy.mockRestore();
+  });
+
+  it("checks only IP for authOtp and authSignIn tiers", async () => {
+    const limitSpy = spyOn(rateLimitExecutor, "limit").mockResolvedValue({
+      success: true,
+      limit: 5,
+      remaining: 4,
+      reset: Date.now() + 180_000,
+      pending: Promise.resolve(),
+    });
+
+    const app = createTestApp("user_1");
+
+    const otpRes = await app.request("/auth/otp", {
+      headers: { "x-forwarded-for": "7.7.7.7" },
+    });
+    expect(otpRes.status).toBe(200);
+    expect(limitSpy).toHaveBeenCalledWith("authOtp", "ip:7.7.7.7");
+
+    const signInRes = await app.request("/auth/signin", {
+      headers: { "x-forwarded-for": "8.8.8.8" },
+    });
+    expect(signInRes.status).toBe(200);
+    expect(limitSpy).toHaveBeenCalledWith("authSignIn", "ip:8.8.8.8");
+
+    expect(limitSpy).toHaveBeenCalledTimes(2);
+    limitSpy.mockRestore();
+  });
+
+  it("supports dynamic tier resolver callback", async () => {
+    const limitSpy = spyOn(rateLimitExecutor, "limit").mockResolvedValue({
+      success: true,
+      limit: 7,
+      remaining: 3,
+      reset: Date.now() + 60_000,
+      pending: Promise.resolve(),
+    });
+
+    const app = createTestApp("user_1");
+
+    const otpRes = await app.request(
+      "/auth/dynamic/email-otp/send-verification-otp",
+      { headers: { "x-real-ip": "1.1.1.1" } },
+    );
+    expect(otpRes.status).toBe(200);
+    expect(limitSpy).toHaveBeenCalledWith("authOtp", "ip:1.1.1.1");
+
+    const signInRes = await app.request("/auth/dynamic/sign-in/email", {
+      headers: { "x-real-ip": "2.2.2.2" },
+    });
+    expect(signInRes.status).toBe(200);
+    expect(signInRes.headers.get("X-RateLimit-Remaining")).toBe("3");
+    expect(limitSpy).toHaveBeenCalledWith("authSignIn", "ip:2.2.2.2");
 
     limitSpy.mockRestore();
   });

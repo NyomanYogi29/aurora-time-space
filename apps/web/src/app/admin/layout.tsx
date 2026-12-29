@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { AdminSubNavbar } from "@/components/admin/AdminSubNavbar";
 import { RoleGuard } from "@/components/auth/RoleGuard";
+import { AdminDashboardShell } from "@/components/layout/AdminDashboardShell";
 
 export const instant = false;
 
@@ -17,10 +17,7 @@ export default function AdminPortalLayout({
 }) {
   return (
     <RoleGuard allowedRoles={["ADMIN"]}>
-      <div className="min-h-screen">
-        <AdminSubNavbar />
-        {children}
-      </div>
+      <AdminDashboardShell>{children}</AdminDashboardShell>
     </RoleGuard>
   );
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function Footers() {
   return (
-    <footer className="border-t border-(--border-subtle) bg-(--bg-surface) py-8 px-6 text-xs text-(--text-muted)">
+    <footer className="border-t border-(--border-subtle) bg-transparent py-8 px-6 text-xs text-(--text-muted)">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <span>
           © 2026 Aurora Time Space. Marketplace Sewa Ruang &amp; Studio Per Jam.

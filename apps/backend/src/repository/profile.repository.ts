@@ -19,7 +19,6 @@ export class ProfileRepository
         image: true,
         role: true,
         phoneNumber: true,
-        whatsappVerified: true,
         createdAt: true,
         accounts: {
           where: { providerId: "credential" },
@@ -44,18 +43,13 @@ export class ProfileRepository
     });
   }
 
-  async updateUserPhone(
-    userId: string,
-    phoneNumber: string,
-    whatsappVerified: boolean,
-  ) {
+  async updateUserPhone(userId: string, phoneNumber: string) {
     return this.db.user.update({
       where: { id: userId },
-      data: { phoneNumber, whatsappVerified },
+      data: { phoneNumber },
       select: {
         id: true,
         phoneNumber: true,
-        whatsappVerified: true,
       },
     });
   }
