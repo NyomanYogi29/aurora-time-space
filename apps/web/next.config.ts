@@ -21,12 +21,6 @@ const nextConfig: NextConfig = {
     ),
     NEXT_PUBLIC_DEMO_MODE: getEnvOrDefault("NEXT_PUBLIC_DEMO_MODE", "true"),
   },
-  cacheComponents: true,
-  experimental: {
-    instantInsights: {
-      validationLevel: "manual-warning",
-    },
-  },
   images: {
     remotePatterns: [
       {
